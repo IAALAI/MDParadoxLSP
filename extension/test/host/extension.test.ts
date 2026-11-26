@@ -39,18 +39,18 @@ suite("Activation", function () {
 		await activate();
 		const commands = await vscode.commands.getCommands();
 		const required = [
-			"cwtools.showReferences",
-			"cwtools.showOutput",
-			"cwtools.showSetupReport",
-			"cwtools.copySetupReport",
-			"cwtools.restartServer",
-			"cwtools.showGraph",
-			"cwtools.setGraphDepth",
-			"cwtools.graphFromJson",
-			"cwtools.exportProfilingLog",
-			"cwtools.fixAllWorkspace",
-			"cwtools.formatWorkspace",
-			"cwtools.statusBarMenu",
+			"cwt.showReferences",
+			"cwt.showOutput",
+			"cwt.showSetupReport",
+			"cwt.copySetupReport",
+			"cwt.restartServer",
+			"cwt.showGraph",
+			"cwt.setGraphDepth",
+			"cwt.graphFromJson",
+			"cwt.exportProfilingLog",
+			"cwt.fixAllWorkspace",
+			"cwt.formatWorkspace",
+			"cwt.statusBarMenu",
 			"genlocall",
 		];
 		assert.deepStrictEqual(
@@ -111,7 +111,7 @@ suite("Activation", function () {
 			const warn = sandbox.stub(vscode.window, "showWarningMessage");
 			const err = sandbox.stub(vscode.window, "showErrorMessage");
 			try {
-				await vscode.commands.executeCommand(`cwtools.${command}`);
+				await vscode.commands.executeCommand(`cwt.${command}`);
 			} finally {
 				sandbox.restore();
 			}
@@ -233,7 +233,7 @@ suite("GraphPanel", function () {
 		sandbox.stub(vscode.window, "showOpenDialog").resolves([
 			vscode.Uri.file(tempFile),
 		]);
-		return vscode.commands.executeCommand("cwtools.graphFromJson");
+		return vscode.commands.executeCommand("cwt.graphFromJson");
 	};
 
 	async function waitForRenderedGraph(panel: GraphPanelNamespace.GraphPanel) {
@@ -247,14 +247,14 @@ suite("GraphPanel", function () {
 		);
 	}
 
-	type SaveCommand = "cwtools.saveGraphImage" | "cwtools.saveGraphJson";
+	type SaveCommand = "cwt.saveGraphImage" | "cwt.saveGraphJson";
 	type SaveMessage = "saveImage" | "saveJson";
 	type SavePayload =
 		| { command: "saveImage"; image: string }
 		| { command: "saveJson"; json: string };
 	const saves: readonly (readonly [SaveCommand, SaveMessage])[] = [
-		["cwtools.saveGraphImage", "saveImage"],
-		["cwtools.saveGraphJson", "saveJson"],
+		["cwt.saveGraphImage", "saveImage"],
+		["cwt.saveGraphJson", "saveJson"],
 	];
 
 	// Awaits the host's handler, not just the message, so the disk is settled before it is read.
@@ -291,7 +291,7 @@ suite("GraphPanel", function () {
 	async function assertRenderedGraph(panel: GraphPanelNamespace.GraphPanel) {
 		await waitForRenderedGraph(panel);
 		const dest = path.join(tempDir, "export.json");
-		const payload = await runSave(panel, "cwtools.saveGraphJson", "saveJson", dest);
+		const payload = await runSave(panel, "cwt.saveGraphJson", "saveJson", dest);
 		assert.strictEqual(payload.command, "saveJson");
 		const bytes = fs.readFileSync(dest);
 		assert.deepStrictEqual(bytes, Buffer.from(payload.json, "utf8"));
@@ -330,7 +330,7 @@ suite("GraphPanel", function () {
 		);
 	});
 
-	test("renders server graph data and cwtools.saveGraphJson writes the nodes and edges it rendered", async function () {
+	test("renders server graph data and cwt.saveGraphJson writes the nodes and edges it rendered", async function () {
 		const panel = createPanel();
 
 		panel.initialiseGraph(graphData, 1.0);
@@ -338,13 +338,13 @@ suite("GraphPanel", function () {
 		await assertRenderedGraph(panel);
 	});
 
-	test("cwtools.saveGraphImage writes a PNG of the rendered graph", async function () {
+	test("cwt.saveGraphImage writes a PNG of the rendered graph", async function () {
 		const panel = createPanel();
 		panel.initialiseGraph(graphData, 1.0);
 		await waitForRenderedGraph(panel);
 		const dest = path.join(tempDir, "export.png");
 
-		const payload = await runSave(panel, "cwtools.saveGraphImage", "saveImage", dest);
+		const payload = await runSave(panel, "cwt.saveGraphImage", "saveImage", dest);
 		assert.strictEqual(payload.command, "saveImage");
 
 		const png = fs.readFileSync(dest);
@@ -434,8 +434,8 @@ suite("GraphPanel", function () {
 	}
 
 	for (const [command, kind] of [
-		["cwtools.saveGraphImage", "an image"],
-		["cwtools.saveGraphJson", "a JSON file"],
+		["cwt.saveGraphImage", "an image"],
+		["cwt.saveGraphJson", "a JSON file"],
 	]) {
 		test(`${command} reports an unavailable graph through the webview`, async function () {
 			const panel = createPanel();

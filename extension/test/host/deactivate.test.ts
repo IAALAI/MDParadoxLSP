@@ -53,7 +53,7 @@ suite("deactivate", function () {
 				);
 			}
 
-			await vscode.commands.executeCommand("cwtools.formatWorkspace");
+			await vscode.commands.executeCommand("cwt.formatWorkspace");
 		} finally {
 			sandbox.restore();
 		}

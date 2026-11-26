@@ -10,7 +10,9 @@ mod snippets;
 pub use builders::{
     ValueCompletionSets, completions_from_rules, expanded_modifier_scopes, value_completions,
 };
-pub(crate) use builders::{apply_label_details, root_type_snippets, value_rules_need_loc_keys};
+pub(crate) use builders::{
+    apply_label_details, link_prefix_completions, root_type_snippets, value_rules_need_loc_keys,
+};
 pub use loc_keys::{LocKeyIndex, select_loc_keys};
 pub(crate) use scope_names::loc_completions;
 

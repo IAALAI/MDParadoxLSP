@@ -77,7 +77,7 @@ async function clientFacts(
 		managedDir,
 	);
 	const vanilla = workspace
-		.getConfiguration("cwtools")
+		.getConfiguration("cwt")
 		.get<string>(`cache.${setup.language}`)
 		?.trim();
 	return {
@@ -142,13 +142,13 @@ function registerReportCommands(
 			onDidChange: changed.event,
 			provideTextDocumentContent: render,
 		}),
-		commands.registerCommand("cwtools.showSetupReport", async () => {
+		commands.registerCommand("cwt.showSetupReport", async () => {
 			// An open report refreshes when the provider answers, just after it shows.
 			changed.fire(uri);
 			const document = await workspace.openTextDocument(uri);
 			await window.showTextDocument(document, { preview: false });
 		}),
-		commands.registerCommand("cwtools.copySetupReport", async () => {
+		commands.registerCommand("cwt.copySetupReport", async () => {
 			const document = workspace.textDocuments.find(
 				(open) => open.uri.scheme === SETUP_REPORT_SCHEME,
 			);

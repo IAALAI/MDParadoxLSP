@@ -1,0 +1,95 @@
+types = {
+    ## type_key_filter = pdxmesh
+    type[pdxmesh] = {
+        path = "gfx/models"
+        path_extension = .asset
+        name_field = "name"
+    }
+}
+
+pdxmesh = {
+    name = scalar
+
+    file = scalar
+
+    ## cardinality = 0..1
+    scale = float
+
+    ## cardinality = 0..1
+    cull_distance = float
+
+    ## cardinality = 0..1
+    lod_percentages = {
+        ## cardinality = 0..inf
+        lod = {
+            index = int
+
+            percent = float
+            percent = inf
+        }
+    }
+
+    ## cardinality = 0..inf
+    animation = {
+        id = value_set[pdxmesh_animation]
+        type = scalar
+    }
+
+    ## cardinality = 0..inf
+    additive_animation = {
+        id = scalar
+        type = scalar
+    }
+
+    ## cardinality = 0..inf
+    blend_shape = {
+        id = scalar
+        type = scalar
+    }
+
+    ## cardinality = 0..inf
+    meshsettings = {
+        ## cardinality = 0..1
+        name = scalar
+
+        ## cardinality = 0..1
+        index = int
+
+        ## cardinality = 0..1
+        texture_diffuse = scalar
+
+        ## cardinality = 0..1
+        texture_normal = scalar
+
+        ## cardinality = 0..1
+        texture_specular = scalar
+
+        ## cardinality = 0..1
+        shader = $shader_effect # effects in .shader files (since chronicle v2.1.9)
+
+        ## cardinality = 0..1
+        shadow_shader = $shader_effect # effects in .shader files (since chronicle v2.1.9)
+
+        ## cardinality = 0..inf
+        additional_shader_defines = {
+            ## cardinality = 0..inf
+            scalar
+        }
+
+        ## cardinality = 0..1
+        shader_file = filepath
+
+        ## cardinality = 0..inf
+        texture = {
+            index = int
+
+            file = scalar
+
+            ## cardinality = 0..1
+            srgb = bool
+        }
+
+        ## cardinality = 0..1
+        subpass = scalar
+    }
+}

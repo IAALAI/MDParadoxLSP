@@ -95,16 +95,10 @@ def check_package(root: Path, vsix: Path, expected_version: str | None) -> None:
         raise SystemExit(1)
 
     require_file(root, package.get("main"), vsix)
-    require_file(root, package.get("icon"), vsix)
+    if package.get("icon") is not None:
+        require_file(root, package.get("icon"), vsix)
     # vsce normalizes the root README and changelog names in the archive.
-    for relative in [
-        "bin/client/webview/graph.js",
-        "bin/client/webview/graph.css",
-        "bin/client/webview/site.css",
-        "readme.md",
-        "changelog.md",
-        "LICENSE.md",
-    ]:
+    for relative in ["readme.md", "changelog.md", "LICENSE.md"]:
         require_file(root, relative, vsix)
 
     l10n = package.get("l10n")

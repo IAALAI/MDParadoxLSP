@@ -1,0 +1,139 @@
+single_alias[range] = {
+    ## cardinality = 2..2
+    float
+}
+
+single_alias[formula] = {
+    ## cardinality = 0..inf
+    alias_name[arithmetic_operation] = alias_match_left[arithmetic_operation]
+}
+
+alias[arithmetic_operation:add] = value_field
+alias[arithmetic_operation:add] = scope_field
+alias[arithmetic_operation:add] = single_alias_right[formula]
+alias[arithmetic_operation:subtract] = value_field
+alias[arithmetic_operation:subtract] = scope_field
+alias[arithmetic_operation:subtract] = single_alias_right[formula]
+alias[arithmetic_operation:multiply] = value_field
+alias[arithmetic_operation:multiply] = scope_field
+alias[arithmetic_operation:multiply] = single_alias_right[formula]
+alias[arithmetic_operation:divide] = value_field
+alias[arithmetic_operation:divide] = scope_field
+alias[arithmetic_operation:divide] = single_alias_right[formula]
+alias[arithmetic_operation:modulo] = value_field
+alias[arithmetic_operation:modulo] = scope_field
+alias[arithmetic_operation:modulo] = single_alias_right[formula]
+alias[arithmetic_operation:value] = value_field
+alias[arithmetic_operation:value] = scope_field
+alias[arithmetic_operation:value] = single_alias_right[formula]
+alias[arithmetic_operation:max] = value_field
+alias[arithmetic_operation:max] = scope_field
+alias[arithmetic_operation:max] = single_alias_right[formula]
+alias[arithmetic_operation:min] = value_field
+alias[arithmetic_operation:min] = scope_field
+alias[arithmetic_operation:min] = single_alias_right[formula]
+alias[arithmetic_operation:round_to] = value_field
+alias[arithmetic_operation:round_to] = scope_field
+alias[arithmetic_operation:round_to] = single_alias_right[formula]
+
+alias[arithmetic_operation:abs] = yes
+alias[arithmetic_operation:abs] = value_field
+alias[arithmetic_operation:round] = yes
+alias[arithmetic_operation:round] = value_field
+alias[arithmetic_operation:ceiling] = yes
+alias[arithmetic_operation:ceiling] = value_field
+alias[arithmetic_operation:floor] = yes
+alias[arithmetic_operation:floor] = value_field
+
+alias[arithmetic_operation:save_temporary_value_as] = value_set[variable]
+alias[arithmetic_operation:save_temporary_scope_as] = value_set[event_target]
+
+# Maybe split this out into its own thing
+alias[arithmetic_operation:progress_condition] = {
+    limit = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..inf
+    alias_name[arithmetic_operation] = alias_match_left[arithmetic_operation]
+}
+
+alias[arithmetic_operation:fixed_range] = {
+    min = value_field
+    min = single_alias_right[formula]
+
+    max = value_field
+    max = single_alias_right[formula]
+}
+
+alias[arithmetic_operation:integer_range] = {
+    min = value_field
+    min = single_alias_right[formula]
+
+    max = value_field
+    max = single_alias_right[formula]
+}
+
+alias[arithmetic_operation:if] = {
+    ## cardinality = 0..1
+    limit = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..inf
+    alias_name[arithmetic_operation] = alias_match_left[arithmetic_operation]
+}
+
+alias[arithmetic_operation:else_if] = {
+    ## cardinality = 0..1
+    limit = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..inf
+    alias_name[arithmetic_operation] = alias_match_left[arithmetic_operation]
+}
+
+alias[arithmetic_operation:else] = {
+    ## cardinality = 0..inf
+    alias_name[arithmetic_operation] = alias_match_left[arithmetic_operation]
+}
+
+alias[arithmetic_operation:desc] = localisation
+alias[arithmetic_operation:format] = localisation
+
+single_alias[weight] = {
+    ## cardinality = 0..inf
+    alias_name[weight_operation] = alias_match_left[weight_operation]
+}
+
+alias[weight_operation:<scripted_modifier>] = bool
+alias[weight_operation:<scripted_modifier>] = {
+    ## cardinality = 0..inf
+    $parameter = $parameter_value
+}
+
+alias[weight_operation:base] = value_field
+alias[weight_operation:base] = scope_field
+alias[weight_operation:base] = single_alias_right[formula]
+
+alias[weight_operation:factor] = value_field
+alias[weight_operation:factor] = scope_field
+alias[weight_operation:factor] = single_alias_right[formula]
+
+alias[weight_operation:modifier] = value_field
+alias[weight_operation:modifier] = {
+    ## cardinality = 0..1
+    add = value_field
+    ## cardinality = 0..1
+    add = scope_field
+    ## cardinality = 0..1
+    add = single_alias_right[formula]
+
+    ## cardinality = 0..1
+    factor = value_field
+    ## cardinality = 0..1
+    factor = scope_field
+    ## cardinality = 0..1
+    factor = single_alias_right[formula]
+
+    ## cardinality = 0..1
+    trigger = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..inf
+    alias_name[trigger] = alias_match_left[trigger]
+}

@@ -85,6 +85,9 @@ const gateDescriptorWorkspace =
 	"./extension/test/workspaces/gate-descriptor/gate-descriptor.code-workspace";
 const gateDisabledWorkspace = "./extension/test/workspaces/gate-disabled";
 const sampleFile = "./extension/test/workspaces/stellaris/events/irm.txt";
+const vic3Workspace = "./extension/test/workspaces/vic3";
+const vic3SampleFile =
+	"./extension/test/workspaces/vic3/events/32_revolution_origin.txt";
 const multiRootSampleFile =
 	"./extension/test/workspaces/multiroot-stellaris/events/selected.txt";
 const liveSampleFile = "./extension/test/workspaces/live/events/irm.txt";
@@ -162,6 +165,21 @@ const base = {
 
 export default defineConfig({
 	tests: [
+		{
+			...base,
+			label: "vic3-smoke",
+			files: [
+				abortDiagnostics,
+				"./dist/extension/bin/client/test/host/vic3Smoke.test.js",
+			],
+			workspaceFolder: vic3Workspace,
+			launchArgs: [
+				vic3SampleFile,
+				softwareRendering,
+				disableCrashReporter,
+				...headless,
+			],
+		},
 		{
 			...base,
 			label: "watched",

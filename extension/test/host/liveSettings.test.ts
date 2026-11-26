@@ -83,7 +83,7 @@ suite("Live settings", function () {
 	let document: vscode.TextDocument;
 
 	function cwtoolsConfig(): vscode.WorkspaceConfiguration {
-		return vscode.workspace.getConfiguration("cwtools");
+		return vscode.workspace.getConfiguration("cwt");
 	}
 
 	async function resetLiveSettings(): Promise<void> {
@@ -110,9 +110,9 @@ suite("Live settings", function () {
 		const cfg = cwtoolsConfig();
 		await activate();
 		assert.notStrictEqual(
-			cfg.get<string>("rules_folder"),
+			cfg.get<string>("rulesFolder"),
 			workspaceRulesFolder,
-			"workspace-supplied rules_folder should not be effective",
+			"workspace-supplied rulesFolder should not be effective",
 		);
 		document = await vscode.workspace.openTextDocument(settingsFile);
 		await vscode.window.showTextDocument(document);
@@ -215,7 +215,7 @@ suite("Live settings", function () {
 		sawWatcher: (root: string) => boolean;
 	}
 
-	// Points rules_folder at a temp folder outside the workspace and returns once
+	// Points rulesFolder at a temp folder outside the workspace and returns once
 	// the watcher on it is live. Each reload logs one "Loaded rules from" line
 	// carrying the type count, which is how the callers tell reloads apart.
 	async function withExternalRules(
@@ -223,7 +223,7 @@ suite("Live settings", function () {
 	): Promise<void> {
 		const cfg = cwtoolsConfig();
 		assert.strictEqual(cfg.get<boolean>("rules.autoReload"), true);
-		const previousFolder = cfg.get<string>("rules_folder");
+		const previousFolder = cfg.get<string>("rulesFolder");
 		const previousTestFolder = process.env.CWTOOLS_TEST_RULES_FOLDER;
 		const rulesRoot = await fs.mkdtemp(
 			path.join(os.tmpdir(), "cwtools-rules-live-"),
@@ -256,13 +256,13 @@ suite("Live settings", function () {
 			await fs.writeFile(rulesFile, rulesText("first"));
 			process.env.CWTOOLS_TEST_RULES_FOLDER = rulesRoot;
 			await cfg.update(
-				"rules_folder",
+				"rulesFolder",
 				rulesRoot,
 				vscode.ConfigurationTarget.Global,
 			);
 			assert.ok(
 				await waitUntil(() => matchingLoads().length >= 1, 15_000),
-				"a valid rules_folder change should load rules without restarting",
+				"a valid rulesFolder change should load rules without restarting",
 			);
 			assert.ok(
 				await waitUntil(() => messages.includes(watcherReadyMessage), 15_000),
@@ -290,7 +290,7 @@ suite("Live settings", function () {
 		} finally {
 			process.env.CWTOOLS_TEST_RULES_FOLDER = previousTestFolder;
 			await cfg.update(
-				"rules_folder",
+				"rulesFolder",
 				previousFolder,
 				vscode.ConfigurationTarget.Global,
 			);
@@ -335,7 +335,7 @@ safety_thing = { x = scalar }\n`);
 						actions = await vscode.commands.executeCommand<vscode.CodeAction[]>(
 							"vscode.executeCodeActionProvider", document.uri, diagnostic.range, vscode.CodeActionKind.QuickFix.value,
 						);
-						action = actions?.find((candidate) => candidate.command?.command === "cwtools.applyCodeAction");
+						action = actions?.find((candidate) => candidate.command?.command === "cwt.applyCodeAction");
 						return action !== undefined;
 					}), `versioned localisation edits must use the guarded command: ${JSON.stringify(actions)}`);
 					assert.ok(action?.command);
@@ -396,7 +396,7 @@ safety_thing = { x = scalar }\n`);
 			try {
 				await fs.writeFile(path.join(replacement, "replacement.cwt"), rulesText("replacement"));
 				process.env.CWTOOLS_TEST_RULES_FOLDER = replacement;
-				await cfg.update("rules_folder", replacement, vscode.ConfigurationTarget.Global);
+				await cfg.update("rulesFolder", replacement, vscode.ConfigurationTarget.Global);
 				assert.ok(
 					await waitUntil(() => sawWatcher(replacement), 15_000),
 					"the replacement folder watcher should be installed",

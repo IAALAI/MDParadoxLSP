@@ -58,48 +58,38 @@ export interface LiveServerSettings {
 // and trace settings are handled by their respective VS Code clients; the
 // remaining keys are sent in the mapped didChangeConfiguration payload.
 export const LIVE_SETTINGS_KEYS = [
-	"cwtools.errors.ignore",
-	"cwtools.errors.ignorefiles",
-	"cwtools.diagnostics.workspaceWide",
-	"cwtools.diagnostics.baselineFile",
-	"cwtools.ignore_patterns",
-	"cwtools.backgroundReindex.intervalMinutes",
-	"cwtools.backgroundReindex.idleSeconds",
-	"cwtools.localisation.languages",
-	"cwtools.localisation.hoverShowAllLanguages",
-	"cwtools.hover.debug",
-	"cwtools.hover.scopeDisplay",
-	"cwtools.formatting.indentStyle",
-	"cwtools.formatting.indentSize",
-	"cwtools.formatting.maxLineWidth",
-	"cwtools.formatting.trimTrailingWhitespace",
-	"cwtools.formatting.insertFinalNewline",
-	"cwtools.graph.zoomSensitivity",
-	"cwtools.trace.server",
+	"cwt.errors.ignore",
+	"cwt.errors.ignorefiles",
+	"cwt.diagnostics.workspaceWide",
+	"cwt.diagnostics.baselineFile",
+	"cwt.ignore_patterns",
+	"cwt.backgroundReindex.intervalMinutes",
+	"cwt.backgroundReindex.idleSeconds",
+	"cwt.localisation.languages",
+	"cwt.localisation.hoverShowAllLanguages",
+	"cwt.hover.debug",
+	"cwt.hover.scopeDisplay",
+	"cwt.formatting.indentStyle",
+	"cwt.formatting.indentSize",
+	"cwt.formatting.maxLineWidth",
+	"cwt.formatting.trimTrailingWhitespace",
+	"cwt.formatting.insertFinalNewline",
+	"cwt.trace.server",
 	// Consumed locally by the rules-file watcher; it needs no server setting.
-	"cwtools.rules.autoReload",
+	"cwt.rules.autoReload",
 	// Resolved into `rulesCache` and reloaded by the server configuration path.
-	"cwtools.rules_folder",
+	"cwt.rulesFolder",
 ] as const;
 
 // These settings are read only while the extension or server starts. Keep this
 // list disjoint from LIVE_SETTINGS_KEYS so every contributed setting has one
 // clear change path.
 export const RELOAD_SETTINGS_KEYS = [
-	"cwtools.enable",
-	"cwtools.inlayHints.locTitles",
-	"cwtools.inlayHints.scopes",
-	"cwtools.cache.eu4",
-	"cwtools.cache.hoi4",
-	"cwtools.cache.stellaris",
-	"cwtools.cache.ck2",
-	"cwtools.cache.imperator",
-	"cwtools.cache.vic2",
-	"cwtools.cache.ck3",
-	"cwtools.cache.vic3",
-	"cwtools.cache.eu5",
-	"cwtools.parentMods",
-	"cwtools.profiling",
+	"cwt.enable",
+	"cwt.inlayHints.locTitles",
+	"cwt.inlayHints.scopes",
+	"cwt.cache.vic3",
+	"cwt.profiling",
 ] as const;
 
 export function isLiveSettingsChange(e: {

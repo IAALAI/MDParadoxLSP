@@ -1,0 +1,41 @@
+types = {
+    type[law_group] = {
+        path = "game/common/law_groups"
+        path_extension = .txt
+        localisation = {
+            ## required
+            name = "$"
+            ## required
+            desc = "$_desc"
+        }
+    }
+}
+
+## replace_scope = { ROOT = country THIS = country }
+law_group = {
+    law_group_category = enum[law_group_categories]
+
+    ### the length of the enactment cycle (in days) prior to taking Legitimacy into account. If not specified, this value will be dictated by the LAW_ENACTMENT_DEFAULT_BASE_DAYS define. If specified, this overrides the define.
+    ## cardinality = 0..1
+    base_enactment_days = int
+
+    ### multiplier to the approval effects changing this law has on IGs, default 1.0
+    ## cardinality = 0..1
+    enactment_approval_mult = value_field
+
+    ## cardinality = 0..1
+    affected_by_regime_change = bool
+
+    ## cardinality = 0..1
+    ideological_opinion_impact = value_field
+
+    ## cardinality = 0..1
+    linked_social_hierarchy = <social_hierarchy>
+
+    ## cardinality = 0..1
+    change_allowed_trigger = single_alias_right[trigger_clause]
+
+    ### trigger for whether laws in this group should be possible at all
+    ## cardinality = 0..1
+    enable = single_alias_right[trigger_clause]
+}

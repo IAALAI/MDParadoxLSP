@@ -75,6 +75,14 @@ export interface ClientConfig {
 	workspaceFolder: WorkspaceFolder;
 }
 
+/** Current Vic3 install setting, with a one-time fallback for migrated users. */
+export function readVic3CacheSetting(): string | undefined {
+	const current = workspace.getConfiguration("cwt").get<string>("cache.vic3");
+	if (typeof current === "string" && current.trim() !== "") return current;
+	const legacy = workspace.getConfiguration("cwtools").get<string>("cache.vic3");
+	return typeof legacy === "string" && legacy.trim() !== "" ? legacy : undefined;
+}
+
 let watchedFileEventObserver: { uri: string; count: number } | undefined;
 let rulesNotificationObserver:
 	| { notifications: Array<Array<{ uri: string; type: 1 | 2 | 3 }>> }
@@ -116,11 +124,11 @@ function readIgnoreOptions(workspaceFolder: WorkspaceFolder): {
 	ignoreFilePatterns: string[];
 	ignoredErrorCodes: string[];
 } {
-	const cfg = workspace.getConfiguration("cwtools");
+	const cfg = workspace.getConfiguration("cwt");
 	return mapIgnoreOptions(
 		cfg.get<string[]>("ignore_patterns"),
 		cfg.get<string[]>("errors.ignorefiles"),
-		workspace.getConfiguration("cwtools", workspaceFolder.uri).get<string[]>("errors.ignore"),
+		workspace.getConfiguration("cwt", workspaceFolder.uri).get<string[]>("errors.ignore"),
 	);
 }
 
@@ -130,7 +138,7 @@ function readIgnoreOptions(workspaceFolder: WorkspaceFolder): {
 function readBackgroundReindexMinutes(): number {
 	return normalizeBackgroundReindexMinutes(
 		workspace
-			.getConfiguration("cwtools")
+			.getConfiguration("cwt")
 			.get<number>("backgroundReindex.intervalMinutes"),
 	);
 }
@@ -139,13 +147,13 @@ function readBackgroundReindexMinutes(): number {
 function readBackgroundReindexIdleSeconds(): number {
 	return normalizeBackgroundReindexIdleSeconds(
 		workspace
-			.getConfiguration("cwtools")
+			.getConfiguration("cwt")
 			.get<number>("backgroundReindex.idleSeconds"),
 	);
 }
 
 function readLiveServerSettings(workspaceFolder: WorkspaceFolder): LiveServerSettings {
-	const cfg = workspace.getConfiguration("cwtools");
+	const cfg = workspace.getConfiguration("cwt");
 	const rawScope = cfg.get<string>("hover.scopeDisplay");
 	const hoverScopeDisplay: HoverScopeDisplay =
 		rawScope === "resolved" || rawScope === "context" ? rawScope : "context";
@@ -155,7 +163,7 @@ function readLiveServerSettings(workspaceFolder: WorkspaceFolder): LiveServerSet
 	return {
 		diagnosticsBaseline:
 			workspace
-				.getConfiguration("cwtools", workspaceFolder.uri)
+				.getConfiguration("cwt", workspaceFolder.uri)
 				.get<string>("diagnostics.baselineFile") ?? "",
 		localisationLanguages: cfg.get<string[]>("localisation.languages") ?? [
 			"English",
@@ -266,7 +274,7 @@ function showWorkspaceValidationResult(
 	// Totals cover the whole workspace; Problems lists only open files with workspace-wide diagnostics off.
 	const workspaceWide =
 		workspace
-			.getConfiguration("cwtools")
+			.getConfiguration("cwt")
 			.get<boolean>("diagnostics.workspaceWide") ?? true;
 	let caveat: string | undefined;
 	if (!workspaceWide) {
@@ -308,7 +316,7 @@ async function openGeneratedLoc(result: unknown): Promise<void> {
 		const content = "\uFEFF" + stub.content;
 		const doc = await workspace.openTextDocument({
 			content,
-			language: "paradox-localisation",
+			language: "cwt-localisation",
 		});
 		await window.showTextDocument(doc, { preview: false });
 	}
@@ -368,7 +376,7 @@ export function createLanguageClient(
 	// a buffer the 'Export profiling log' command can save. Takes effect on the
 	// next server start, so toggling it needs a reload.
 	const profilingEnabled =
-		workspace.getConfiguration("cwtools").get<boolean>("profiling") ?? false;
+		workspace.getConfiguration("cwt").get<boolean>("profiling") ?? false;
 	const serverEnv = profilingEnabled
 		? { ...process.env, CWTOOLS_PROFILE: "1" }
 		: process.env;
@@ -427,7 +435,7 @@ export function createLanguageClient(
 	};
 	const scheduleRulesReload = () => {
 		if (
-			workspace.getConfiguration("cwtools").get<boolean>("rules.autoReload") ===
+			workspace.getConfiguration("cwt").get<boolean>("rules.autoReload") ===
 			false
 		) {
 			return;
@@ -438,7 +446,7 @@ export function createLanguageClient(
 			if (
 				rulesWatcherDisposed ||
 				workspace
-					.getConfiguration("cwtools")
+					.getConfiguration("cwt")
 					.get<boolean>("rules.autoReload") === false
 			) {
 				return;
@@ -543,11 +551,10 @@ export function createLanguageClient(
 	const diagnosticsCache = new DiagnosticsSignatureCache();
 	const workspaceRoot = cfg.workspaceFolder.uri.fsPath;
 	const readStartupRoots = () => {
-		const settings = workspace.getConfiguration("cwtools");
 		return gameContentRoots(
 			workspaceRoot,
-			settings.get<string[]>("parentMods"),
-			settings.get<string>("cache." + cfg.language),
+			[],
+			readVic3CacheSetting(),
 		);
 	};
 	let startupRoots = readStartupRoots();
@@ -684,18 +691,8 @@ export function createLanguageClient(
 
 	const clientOptions: LanguageClientOptions = {
 		documentSelector: [
-			{ scheme: "file", language: "paradox" },
-			// .cwt rule-config files: the server lints them structurally
-			// (undefined type/enum/single_alias refs + parse errors) rather
-			// than running the game-script validator. See cwtools-vscode#43.
-			{ scheme: "file", language: "cwt" },
-			// Localisation .yml files: under a localisation* folder they open as
-			// our dedicated 'paradox-localisation' language (Paradox loc is not
-			// real YAML: strings run to the last quote, KEY:0 version suffixes,
-			// embedded [cmd]/$ref$/§colour/£icon). The server routes loc by path,
-			// not language id, so it attaches the same. The 'yaml'+pattern entry
-			// stays as a fallback for any loc file VS Code still opens as YAML.
-			{ scheme: "file", language: "paradox-localisation" },
+			{ scheme: "file", language: "cwt-victoria3" },
+			{ scheme: "file", language: "cwt-localisation" },
 			{
 				scheme: "file",
 				language: "yaml",
@@ -716,26 +713,18 @@ export function createLanguageClient(
 				// reload, which the setting descriptions say.
 				inlayHintsLocTitles:
 					workspace
-						.getConfiguration("cwtools")
+						.getConfiguration("cwt")
 						.get<boolean>("inlayHints.locTitles") ?? true,
 				inlayHintsScopes:
 					workspace
-						.getConfiguration("cwtools")
+						.getConfiguration("cwt")
 						.get<boolean>("inlayHints.scopes") ?? false,
 				// Persistent cache dir + the user's vanilla install path. The Rust
 				// server caches the base-game index here keyed by game version, so
 				// it isn't re-parsed every startup. Passing the explicit install
 				// path avoids relying on Steam auto-discovery.
 				cacheDir: path.join(cfg.cacheDir, "vanilla"),
-				vanilla: workspace
-					.getConfiguration("cwtools")
-					.get("cache." + cfg.language),
-				// Parent mods of a submod, in load order (#786). The server indexes
-				// them between the base game and the workspace at startup only.
-				parentMods:
-					workspace
-						.getConfiguration("cwtools")
-						.get<string[]>("parentMods") ?? [],
+				vanilla: readVic3CacheSetting(),
 				ignoreFilePatterns: ignoreOptions.ignoreFilePatterns,
 				ignoredErrorCodes: ignoreOptions.ignoredErrorCodes,
 				backgroundReindexIntervalMinutes: readBackgroundReindexMinutes(),
@@ -753,9 +742,7 @@ export function createLanguageClient(
 		// them ourselves too makes client.start() throw "command already exists",
 		// so the UX (result toasts, opening the generated loc) lives here instead.
 		middleware,
-		// Lock the client to the same descriptor-bearing root selected by
-		// activation. This makes initialize.rootUri/workspaceFolders contain only
-		// that root, so the server's first-root scan cannot drift to another folder.
+		// Lock the client to the metadata-bearing root selected by activation.
 		workspaceFolder: cfg.workspaceFolder,
 		errorHandler: createRestartLimitingErrorHandler(
 			onStopped,
@@ -764,8 +751,8 @@ export function createLanguageClient(
 	};
 
 	const client = new LanguageClient(
-		"cwtools",
-		"Paradox Language Server",
+		"cwt",
+		"CWT Victoria 3 Language Server",
 		serverOptions,
 		clientOptions,
 	);
@@ -816,7 +803,7 @@ export function createLanguageClient(
 						logError("Failed to reload window after settings change", err),
 					);
 			}
-			const rulesFolderChanged = e.affectsConfiguration("cwtools.rules_folder");
+			const rulesFolderChanged = e.affectsConfiguration("cwt.rulesFolder");
 			if (!isLiveSettingsChange(e) && !rulesFolderChanged) {
 				return;
 			}

@@ -1,12 +1,15 @@
+use std::path::PathBuf;
+
 use tower_lsp::jsonrpc::Result;
 use tower_lsp::lsp_types::{
     Hover, HoverContents, HoverParams, MarkupContent, MarkupKind, Position, Range,
 };
 
 use cwtools_info::{PositionElement, ReferenceHint};
+use cwtools_rules::rules_types::CwtDefKind;
 
 use crate::RuleCursorInfo;
-use crate::paths::{lang_display_name, logical_path_from_uri};
+use crate::paths::{lang_display_name, logical_path_from_uri, path_to_uri, uri_to_path_str};
 use crate::{Backend, LocText};
 
 impl Backend {
@@ -32,6 +35,9 @@ impl Backend {
         let logical_path = logical_path_from_uri(&uri, &ws_prefix);
 
         tokio::task::block_in_place(|| {
+            if let Some(hover) = self.scope_token_hover(&uri, pos, &logical_path) {
+                return Ok(Some(hover));
+            }
             if let Some(RuleCursorInfo {
                 element,
                 hint,
@@ -78,6 +84,7 @@ impl Backend {
                         md.push_str(&format!("\n\nSet to: {}{}", joined, suffix));
                     }
                 }
+                self.append_hover_source(&mut md, &hint, category.as_deref());
                 let type_ref = match &hint {
                     ReferenceHint::TypeRef { type_name, value } => {
                         Some((type_name.as_str(), value.as_str()))
@@ -126,8 +133,215 @@ impl Backend {
         })
     }
 
+    fn scope_token_hover(&self, uri: &str, pos: Position, logical_path: &str) -> Option<Hover> {
+        let text = {
+            let docs = self.state.documents.lock();
+            docs.get(uri).map(|doc| std::sync::Arc::clone(&doc.text))
+        }?;
+        let encoding = self.state.config.read().position_encoding.clone();
+        let (token, range) = crate::paths::token_at_position_with_encoding(&text, pos, &encoding)?;
+        let lower = token.to_ascii_lowercase();
+        let context = self.rule_info_at_cursor(uri, pos, logical_path);
+
+        let keyword_target = match lower.as_str() {
+            "root" => Some((
+                "ROOT",
+                context.as_ref().and_then(|c| c.root_scope.as_deref()),
+            )),
+            "this" => Some((
+                "THIS",
+                context.as_ref().and_then(|c| c.current_scope.as_deref()),
+            )),
+            "prev" | "previous" => Some((
+                "PREV",
+                context.as_ref().and_then(|c| c.prev_scope.as_deref()),
+            )),
+            "prevprev" | "prev_prev" => Some((
+                "PREVPREV",
+                context
+                    .as_ref()
+                    .and_then(|c| c.from_scopes.get(1).map(String::as_str)),
+            )),
+            "from" => Some((
+                "FROM",
+                context
+                    .as_ref()
+                    .and_then(|c| c.from_scopes.first().map(String::as_str)),
+            )),
+            "fromfrom" | "from_from" => Some((
+                "FROMFROM",
+                context
+                    .as_ref()
+                    .and_then(|c| c.from_scopes.get(1).map(String::as_str)),
+            )),
+            _ => None,
+        };
+        if let Some((label, resolves_to)) = keyword_target {
+            let mut md = format!("**Scope keyword** `{}`", label);
+            if let Some(scope) = resolves_to {
+                md.push_str(&format!("\n\nResolves to: `{}`", scope));
+            } else {
+                md.push_str("\n\nResolves to: the script context at this position");
+            }
+            if let Some(current) = context.as_ref().and_then(|c| c.current_scope.as_deref()) {
+                md.push_str(&format!("\n\nCurrent scope: `{}`", current));
+            }
+            return Some(Hover {
+                contents: HoverContents::Markup(MarkupContent {
+                    kind: MarkupKind::Markdown,
+                    value: md,
+                }),
+                range: Some(range),
+            });
+        }
+
+        if let Some(name) = token
+            .get(4..)
+            .filter(|name| !name.is_empty() && lower.starts_with("scope:"))
+        {
+            let info = self.state.info_service.read();
+            let definition = info.files.iter().find_map(|(source_uri, file)| {
+                file.saved_event_targets_detailed
+                    .iter()
+                    .find(|target| target.name.eq_ignore_ascii_case(name))
+                    .map(|target| (source_uri.clone(), target.location.line, target.is_global))
+            });
+            let mut md = format!("**Saved scope** `{}`", name);
+            if let Some((source_uri, line, is_global)) = definition {
+                md.push_str(if is_global {
+                    "\n\nKind: global event target"
+                } else {
+                    "\n\nKind: event target"
+                });
+                drop(info);
+                self.append_hover_file_source(
+                    &mut md,
+                    &PathBuf::from(uri_to_path_str(&source_uri)),
+                    line,
+                );
+            } else {
+                drop(info);
+                md.push_str("\n\nNo saved definition was found in the current workspace.");
+            }
+            return Some(Hover {
+                contents: HoverContents::Markup(MarkupContent {
+                    kind: MarkupKind::Markdown,
+                    value: md,
+                }),
+                range: Some(range),
+            });
+        }
+
+        for prefix in ["global_var:", "local_var:", "var:"] {
+            if let Some(name) = token
+                .get(prefix.len()..)
+                .filter(|name| !name.is_empty() && lower.starts_with(prefix))
+            {
+                let info = self.state.info_service.read();
+                let definitions = info.find_variable_definitions(name);
+                let (values, more) = info.variable_values(name, 5);
+                let mut md = format!("**Variable** `{}`", name);
+                md.push_str(if prefix == "global_var:" {
+                    "\n\nKind: global variable"
+                } else if prefix == "local_var:" {
+                    "\n\nKind: local variable"
+                } else {
+                    "\n\nKind: variable"
+                });
+                if !values.is_empty() {
+                    let joined = values
+                        .iter()
+                        .map(|value| format!("`{}`", value))
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    md.push_str(&format!(
+                        "\n\nSet to: {}{}",
+                        joined,
+                        if more { ", +more" } else { "" }
+                    ));
+                }
+                let definition = definitions.first().cloned();
+                drop(info);
+                if let Some((source_uri, location)) = definition {
+                    self.append_hover_file_source(
+                        &mut md,
+                        &PathBuf::from(uri_to_path_str(&source_uri)),
+                        location.line,
+                    );
+                }
+                return Some(Hover {
+                    contents: HoverContents::Markup(MarkupContent {
+                        kind: MarkupKind::Markdown,
+                        value: md,
+                    }),
+                    range: Some(range),
+                });
+            }
+        }
+
+        // Prefixed data links: c:BAF, cu:british, s:STATE_…, sr:region_…,
+        // law_type:…, and the rest of the ruleset's link catalogue.
+        let rules = self.state.rules.read();
+        let link = rules.ruleset.as_ref().and_then(|ruleset| {
+            ruleset.link_inputs.iter().find_map(|link| {
+                let prefix = link.prefix.as_deref()?;
+                (!prefix.is_empty() && lower.starts_with(&prefix.to_ascii_lowercase()))
+                    .then_some((prefix, link))
+            })
+        });
+        let (prefix, link) = link?;
+        let member = token.get(prefix.len()..).unwrap_or("");
+        if member.is_empty() {
+            return None;
+        }
+        let mut md = format!("**Link member** `{}`", token);
+        md.push_str(&format!("\n\nMember: `{}`", member));
+        md.push_str(&format!("\n\nLink: `{}`", link.name));
+        if let Some(scope) = link.output_scope.as_deref() {
+            md.push_str(&format!("\n\nResolves to: `{}`", scope));
+        }
+        let info = self.state.info_service.read();
+        let mut source = None;
+        for data_source in &link.data_source {
+            if let Some(type_name) = data_source
+                .strip_prefix('<')
+                .and_then(|source| source.strip_suffix('>'))
+                && let Some((source_uri, instance)) = info
+                    .type_index
+                    .instances(type_name)
+                    .iter()
+                    .find(|(_, instance)| instance.name.eq_ignore_ascii_case(member))
+            {
+                md.push_str(&format!("\n\nType: `{}`", type_name));
+                source = Some((source_uri.to_string(), instance.location.line));
+                break;
+            }
+        }
+        drop(info);
+        drop(rules);
+        if let Some((source_uri, line)) = source {
+            self.append_hover_file_source(
+                &mut md,
+                &PathBuf::from(uri_to_path_str(&source_uri)),
+                line,
+            );
+        }
+        Some(Hover {
+            contents: HoverContents::Markup(MarkupContent {
+                kind: MarkupKind::Markdown,
+                value: md,
+            }),
+            range: Some(range),
+        })
+    }
+
+    fn append_hover_file_source(&self, md: &mut String, file: &std::path::Path, line: u32) {
+        let ws_prefix = self.state.config.read().workspace_prefix.clone();
+        let relative = logical_path_from_uri(&path_to_uri(file), &ws_prefix);
+        md.push_str(&format!("\n\nSource: `{}:{}`", relative, line));
+    }
+
     async fn cwt_hover(&self, uri: &str, pos: Position) -> Option<Hover> {
-        use cwtools_rules::rules_types::CwtDefKind;
         // Keep asynchronous CWT document lookup outside the blocking section.
         let (kind, name) = self.cwt_ref_at_cursor(uri, pos).await?;
         tokio::task::block_in_place(|| {
@@ -166,7 +380,9 @@ impl Backend {
                 .iter()
                 .find(|d| d.kind == kind && d.name == name)
             {
-                md.push_str(&format!("\n\ndefined in `{}`", def.file.display()));
+                let ws_prefix = self.state.config.read().workspace_prefix.clone();
+                let relative = logical_path_from_uri(&path_to_uri(&def.file), &ws_prefix);
+                md.push_str(&format!("\n\nSource: `{}:{}`", relative, def.line));
             }
             Some(Hover {
                 contents: HoverContents::Markup(MarkupContent {
@@ -176,6 +392,65 @@ impl Backend {
                 range: None,
             })
         })
+    }
+
+    fn append_hover_source(&self, md: &mut String, hint: &ReferenceHint, category: Option<&str>) {
+        let source = match hint {
+            ReferenceHint::Variable { name, .. } => {
+                let info = self.state.info_service.read();
+                info.find_variable_definitions(name)
+                    .into_iter()
+                    .next()
+                    .map(|(uri, loc)| (PathBuf::from(uri_to_path_str(&uri)), loc.line))
+            }
+            ReferenceHint::TypeRef { type_name, value } => {
+                let name = value.trim_matches('"');
+                let info = self.state.info_service.read();
+                info.type_index
+                    .instances(type_name)
+                    .iter()
+                    .find(|(_, inst)| inst.name == name)
+                    .map(|(uri, inst)| (PathBuf::from(uri_to_path_str(uri)), inst.location.line))
+            }
+            ReferenceHint::EnumRef { enum_name, .. } => {
+                let rules = self.state.rules.read();
+                rules
+                    .ruleset
+                    .as_ref()
+                    .and_then(|rs| {
+                        rs.def_positions
+                            .iter()
+                            .find(|d| d.kind == CwtDefKind::Enum && d.name == enum_name.as_str())
+                    })
+                    .map(|def| (def.file.clone(), def.line))
+            }
+            ReferenceHint::LocRef { key } => {
+                let locations = self.state.loc_locations.read();
+                locations.get(&key.to_ascii_lowercase()).map(|(uri, line)| {
+                    (PathBuf::from(uri_to_path_str(uri)), line.saturating_add(1))
+                })
+            }
+            _ => None,
+        }
+        .or_else(|| {
+            let category = category?;
+            let rules = self.state.rules.read();
+            rules
+                .ruleset
+                .as_ref()
+                .and_then(|rs| {
+                    rs.def_positions.iter().find(|d| {
+                        d.kind == CwtDefKind::SingleAlias && d.name.eq_ignore_ascii_case(category)
+                    })
+                })
+                .map(|def| (def.file.clone(), def.line))
+        });
+
+        if let Some((file, line)) = source {
+            let ws_prefix = self.state.config.read().workspace_prefix.clone();
+            let relative = logical_path_from_uri(&path_to_uri(&file), &ws_prefix);
+            md.push_str(&format!("\n\nSource: `{}:{}`", relative, line));
+        }
     }
 
     fn loc_ref_hover(&self, uri: &str, pos: Position) -> Option<Hover> {

@@ -66,7 +66,7 @@ suite("Ignore diagnostic code", function () {
 	}
 
 	async function ignore(code: unknown = "CW100", uri: unknown = folder.toString()): Promise<boolean | undefined> {
-		const result = await vscode.commands.executeCommand<boolean>("cwtools.ignoreDiagnosticCode", uri, code);
+		const result = await vscode.commands.executeCommand<boolean>("cwt.ignoreDiagnosticCode", uri, code);
 		if (result && !vscode.workspace.textDocuments.some((doc) => doc.uri.toString() === settings.toString() && doc.isDirty)) {
 			assert.ok(await waitUntil(() => {
 				const codes = ignored();
@@ -77,14 +77,14 @@ suite("Ignore diagnostic code", function () {
 	}
 
 	function ignored(): unknown {
-		return vscode.workspace.getConfiguration("cwtools", folder).get("errors.ignore");
+		return vscode.workspace.getConfiguration("cwt", folder).get("errors.ignore");
 	}
 
 	test("creates missing folder settings in the diagnostic's workspace", async () => {
 		await attachWorkspace();
 		assert.strictEqual(await ignore(), true);
 		const content = JSON.parse(await fs.readFile(settings.fsPath, "utf8")) as Record<string, unknown>;
-		assert.deepStrictEqual(content["cwtools.errors.ignore"], ["CW100"]);
+		assert.deepStrictEqual(content["cwt.errors.ignore"], ["CW100"]);
 		assert.deepStrictEqual(ignored(), ["CW100"]);
 	});
 
@@ -106,7 +106,7 @@ suite("Ignore diagnostic code", function () {
 		await attachWorkspace(`{
 	// Keep this comment.
 	"editor.formatOnSave": false,
-	"cwtools.errors.ignore": ["CW200"],
+	"cwt.errors.ignore": ["CW200"],
 }\n`);
 		assert.strictEqual(await ignore(), true);
 		const text = await fs.readFile(settings.fsPath, "utf8");
@@ -116,7 +116,7 @@ suite("Ignore diagnostic code", function () {
 	});
 
 	test("preserves comments within an existing ignore array", async () => {
-		await attachWorkspace('{"cwtools.errors.ignore": [\n // Keep the reason.\n "CW200",\n]}\n');
+		await attachWorkspace('{"cwt.errors.ignore": [\n // Keep the reason.\n "CW200",\n]}\n');
 		assert.strictEqual(await ignore(), true);
 		assert.deepStrictEqual(ignored(), ["CW200", "CW100"]);
 		assert.ok((await fs.readFile(settings.fsPath, "utf8")).includes("// Keep the reason."));
@@ -125,8 +125,8 @@ suite("Ignore diagnostic code", function () {
 	test("preserves comments when flattening and moving legacy ignore lists", async () => {
 		await attachWorkspace(`{
 	// Above the flat key.
-	"cwtools.errors.ignore": [/* Inside flat */ "CW200"],
-	"cwtools": { "errors": {
+	"cwt.errors.ignore": [/* Inside flat */ "CW200"],
+	"cwt": { "errors": {
 		// Above the nested key.
 		"ignore": [/* Inside nested */ "CW300"]
 	} }
@@ -140,29 +140,29 @@ suite("Ignore diagnostic code", function () {
 	});
 
 	test("updates the effective flat setting rather than a shadowed nested list", async () => {
-		await attachWorkspace('{"cwtools.errors.ignore":["CW200"],"cwtools":{"errors":{"ignore":["CW300"],"keep":true}}}\n');
+		await attachWorkspace('{"cwt.errors.ignore":["CW200"],"cwt":{"errors":{"ignore":["CW300"],"keep":true}}}\n');
 		assert.strictEqual(await ignore(), true);
 		assert.deepStrictEqual(ignored(), ["CW200", "CW300", "CW100"]);
-		const content = JSON.parse(await fs.readFile(settings.fsPath, "utf8")) as { cwtools: { errors: Record<string, unknown> } };
-		assert.deepStrictEqual(content.cwtools.errors, { keep: true });
+		const content = JSON.parse(await fs.readFile(settings.fsPath, "utf8")) as { cwt: { errors: Record<string, unknown> } };
+		assert.deepStrictEqual(content.cwt.errors, { keep: true });
 	});
 
 	test("moves an existing flat code past a shadowing namespace", async () => {
-		await attachWorkspace('{"cwtools.errors.ignore":["CW100"],"cwtools":{"hover":{"debug":true}}}\n');
+		await attachWorkspace('{"cwt.errors.ignore":["CW100"],"cwt":{"hover":{"debug":true}}}\n');
 		assert.strictEqual(await ignore(), true);
 		assert.deepStrictEqual(ignored(), ["CW100"]);
-		const content = JSON.parse(await fs.readFile(settings.fsPath, "utf8")) as { cwtools: { hover: { debug: boolean } } };
-		assert.strictEqual(content.cwtools.hover.debug, true);
+		const content = JSON.parse(await fs.readFile(settings.fsPath, "utf8")) as { cwt: { hover: { debug: boolean } } };
+		assert.strictEqual(content.cwt.hover.debug, true);
 	});
 
 	test("keeps effective legacy nested entries when adding a flat setting", async () => {
-		await attachWorkspace('{"cwtools":{"errors":{"ignore":["CW200"]}}}\n');
+		await attachWorkspace('{"cwt":{"errors":{"ignore":["CW200"]}}}\n');
 		assert.strictEqual(await ignore(), true);
 		assert.deepStrictEqual(ignored(), ["CW200", "CW100"]);
 	});
 
 	test("deduplicates codes case-insensitively without rewriting the file", async () => {
-		const original = '{"cwtools.errors.ignore":["cw100"]}\n';
+		const original = '{"cwt.errors.ignore":["cw100"]}\n';
 		await attachWorkspace(original);
 		assert.strictEqual(await ignore(), true);
 		assert.strictEqual(await fs.readFile(settings.fsPath, "utf8"), original);
@@ -175,9 +175,9 @@ suite("Ignore diagnostic code", function () {
 	});
 
 	test("uses settings at command execution rather than action creation", async () => {
-		await attachWorkspace('{"cwtools.errors.ignore":["CW200"]}\n');
+		await attachWorkspace('{"cwt.errors.ignore":["CW200"]}\n');
 		const action = [folder.toString(), "CW100"];
-		await vscode.workspace.getConfiguration("cwtools", folder).update("errors.ignore", ["CW200", "CW300"], vscode.ConfigurationTarget.WorkspaceFolder);
+		await vscode.workspace.getConfiguration("cwt", folder).update("errors.ignore", ["CW200", "CW300"], vscode.ConfigurationTarget.WorkspaceFolder);
 		assert.strictEqual(await ignore(action[1], action[0]), true);
 		assert.deepStrictEqual(ignored(), ["CW200", "CW300", "CW100"]);
 	});
@@ -194,14 +194,14 @@ suite("Ignore diagnostic code", function () {
 		assert.strictEqual(await ignore(), true);
 		assert.ok(document.getText().startsWith("// Unsaved user edit\n"));
 		assert.match(document.getText(), /"editor.formatOnSave"\s*:\s*false/);
-		assert.ok(document.getText().includes('"cwtools.errors.ignore"'));
+		assert.ok(document.getText().includes('"cwt.errors.ignore"'));
 		assert.ok(document.isDirty);
 		assert.strictEqual(await fs.readFile(settings.fsPath, "utf8"), original);
 		assert.ok(await document.save());
 		assert.ok(await waitUntil(() => JSON.stringify(ignored()) === '["CW100"]'));
 	});
 
-	for (const original of ['{"broken":', "[]", "null", '{"cwtools.errors.ignore":"CW200"}', '{"cwtools":false}']) {
+	for (const original of ['{"broken":', "[]", "null", '{"cwt.errors.ignore":"CW200"}', '{"cwt":false}']) {
 		test(`refuses invalid settings without overwriting: ${original}`, async () => {
 			await attachWorkspace(original);
 			assert.strictEqual(await ignore(), false);

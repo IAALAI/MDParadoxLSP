@@ -1,6 +1,5 @@
 import * as path from "path";
 import { existsSync as fsExistsSync } from "fs";
-import * as fsPromises from "fs/promises";
 import { workspace, window, ProgressLocation, l10n } from "vscode";
 import type { Memento } from "vscode";
 import { ExecuteCommandRequest } from "vscode-languageclient/node";
@@ -41,7 +40,7 @@ export interface RulesSetup {
 export function readRulesFolderSetting(workspaceRoot: string, managedDir: string) {
 	const raw =
 		process.env.CWTOOLS_TEST_RULES_FOLDER ??
-		workspace.getConfiguration("cwtools").get<string>("rules_folder");
+		workspace.getConfiguration("cwt").get<string>("rulesFolder");
 	const resolved = resolveRulesFolder(raw, { workspaceRoot });
 	return {
 		setting: raw !== undefined && raw.trim() !== "" ? raw : undefined,
@@ -52,11 +51,11 @@ export function readRulesFolderSetting(workspaceRoot: string, managedDir: string
 
 // Resolve the rules cache path (after creating the dir). No network access, so
 // activation and the LSP start are never blocked here.
-export async function resolveRulesCache(
+export function resolveRulesCache(
 	language: string,
-	cacheDir: string,
 	workspaceRoot: string,
-): Promise<RulesSetup> {
+	bundledRulesDir: string,
+): RulesSetup {
 	const rules = LANGUAGE_REPOS[language];
 	if (!rules) {
 		logWarn(
@@ -67,37 +66,28 @@ export async function resolveRulesCache(
 		`${language} ${rules ? `${rules.repo}@${rules.ref}` : "(no remote)"}`,
 	);
 
-	await fsPromises.mkdir(cacheDir, { recursive: true });
-	const languageRulesCache = path.join(cacheDir, language);
-
-	const {
-		setting: rawManualRules,
-		resolved: manualRules,
-		dir: effectiveRulesCache,
-	} = readRulesFolderSetting(workspaceRoot, languageRulesCache);
-	if (!manualRules.existed) {
-		// LSP configuration only accepts an existing rules cache directory.
-		await fsPromises.mkdir(languageRulesCache, { recursive: true });
-	}
+	const { setting: rawManualRules, resolved: manualRules } =
+		readRulesFolderSetting(workspaceRoot, bundledRulesDir);
 	if (manualRules.existed) {
 		logInfo(`Using manual rules folder: ${manualRules.path}`);
-	} else if (rawManualRules !== undefined) {
-		// rules_folder is set but unusable. Warn loudly instead of silently
-		// cloning upstream, so the user knows their local rules were ignored.
+		return { rulesCache: manualRules.path!, fetchUpstream: false };
+	}
+	if (rawManualRules !== undefined) {
 		logWarn(
-			`rules_folder "${rawManualRules}" does not exist (tried "${manualRules.path}"); falling back to bundled/upstream rules.`,
+			`rulesFolder "${rawManualRules}" does not exist (tried "${manualRules.path}"); falling back to bundled rules.`,
 		);
 		void window.showWarningMessage(
 			l10n.t(
-				'CWTools: the rules_folder "{0}" could not be found (tried "{1}"). Falling back to the bundled/upstream rules.',
+				'CWT Victoria 3: the rulesFolder "{0}" could not be found (tried "{1}"). Falling back to the bundled rules.',
 				rawManualRules,
 				manualRules.path!,
 			),
 		);
 	}
+	logInfo(`Using bundled Vic3 rules: ${bundledRulesDir}`);
 	return {
-		rulesCache: effectiveRulesCache,
-		fetchUpstream: !manualRules.existed && !!rules,
+		rulesCache: bundledRulesDir,
+		fetchUpstream: false,
 	};
 }
 

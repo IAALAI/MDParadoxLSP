@@ -8,7 +8,7 @@ suite("resolved parent language roots", function () {
 
 	test("promotes scripts from a launcher-discovered dependency with parentMods empty", async function () {
 		assert.deepStrictEqual(
-			vscode.workspace.getConfiguration("cwtools").get<string[]>("parentMods"),
+			vscode.workspace.getConfiguration("cwt").get<string[]>("parentMods"),
 			[],
 			"fixture must exercise descriptor dependency discovery",
 		);
@@ -27,7 +27,7 @@ suite("resolved parent language roots", function () {
 			await waitForServerReady(api),
 			`server did not finish its scan: ${api.serverStatusText()}`,
 		);
-		await vscode.commands.executeCommand("cwtools.restartServer");
+		await vscode.commands.executeCommand("cwt.restartServer");
 		assert.ok(
 			await waitForServerReady(api),
 			`restarted server did not finish its scan: ${api.serverStatusText()}`,

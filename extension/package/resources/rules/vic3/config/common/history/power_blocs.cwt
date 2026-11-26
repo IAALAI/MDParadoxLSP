@@ -1,0 +1,12 @@
+types = {
+    ## type_key_filter = POWER_BLOCS
+    type[history_power_bloc] = {
+        path = "game/common/history/power_blocs"
+        path_extension = .txt
+
+    }
+}
+
+history_power_bloc = {
+    alias_name[effect] = alias_match_left[effect]
+}

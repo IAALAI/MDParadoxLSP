@@ -1,6 +1,62 @@
-### Unreleased
+### 0.1.5
 
-### 4.0.10
+* Stop contributing colour themes. The extension now owns syntax and semantic
+  classification only; the editor's selected theme (for example Dark+) owns
+  the colours for variables, functions, operators and other semantic tokens.
+
+### 0.1.4
+
+* Avoid letting generated prefixed aliases flood empty-key completion. Ordinary
+  effect suggestions such as `set_variable` remain in the first list, while
+  typing `any_` still expands regional and subject iterators.
+
+### 0.1.3
+
+* Expand prefixed pattern aliases in completion. Iterators such as
+  `any_state_in_india`, `every_state_in_north_africa`,
+  `any_subject_of_subject` and the rest of the generated list catalogue now
+  appear as candidates instead of being skipped when their alias pattern has a
+  non-empty prefix.
+
+### 0.1.2
+
+* Fix Victoria 3 geographic-region iterators such as
+  `every_state_in_north_africa` and `every_state_in_greater_persia`. The
+  bundled rules now index `short_key` and no longer skip or filter every
+  `geographic_region` definition.
+* Complete data-link members (`c:`, `cu:`, `s:`, `sr:`, `g:`, `law_type:`,
+  `scope:`, `var:`, and the rest of the link catalogue) even while the script
+  tree is mid-edit. Country tags now appear immediately after `c:`.
+* Show source information for ROOT/THIS/PREV/FROM, saved scopes, variables, and
+  prefixed link members such as `c:BAF`.
+* Make Ctrl+Click on `c:BAF` and similar link members resolve to the indexed
+  definition.
+
+### 0.1.1
+
+* Keep every `alias[trigger:scope_field]` overload in the rules index. Scope
+  comparisons such as `c:BAF ?= ROOT` no longer depend on declaration order or
+  produce a false CW240 "expected Bool" diagnostic.
+* Enable Tab completion for `cwt-victoria3` documents.
+
+### 0.1.0
+
+#### CWT Victoria 3
+
+* Rebrand the extension as `ialaai.cwt-victoria3`, with the `cwt.*` settings and
+  command namespace.
+* Activate only for one workspace root containing `.metadata/metadata.json`.
+* Bundle the Victoria 3 rules, including the restored `terrain_manipulator`
+  definition, so first use does not depend on a network fetch.
+* Ship the `cwt-core` Rust server with a dedicated Victoria 3 language ID.
+* Add semantic `macro` tokens for `@constants`, colour operators and literal
+  types explicitly, and add source locations to reference hovers.
+* Add the built-in `CWT Victoria 3 Dark` theme derived from the Paradox
+  Highlight palette.
+* Remove graph, multi-game, multi-root and parent-mod functionality from the
+  user-facing extension.
+
+### Unreleased
 
 #### Tooling
 

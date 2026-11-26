@@ -102,15 +102,15 @@ pub(crate) fn alias_overloads_with_confidence<'a>(
                 PatternMatch::No => {}
             }
         }
-        if let Some(sf_idx) = cat.scope_field_idx
-            && is_scope_key(key, ruleset, type_index)
-        {
-            push_overload(
-                &mut overloads,
-                &ruleset.aliases[sf_idx].1,
-                true,
-                coalesce_equivalent,
-            );
+        if !cat.scope_field_indices.is_empty() && is_scope_key(key, ruleset, type_index) {
+            for &sf_idx in &cat.scope_field_indices {
+                push_overload(
+                    &mut overloads,
+                    &ruleset.aliases[sf_idx].1,
+                    true,
+                    coalesce_equivalent,
+                );
+            }
         }
     }
     overloads
@@ -496,6 +496,26 @@ alias[effect:recurse] = { alias_name[effect] = alias_match_left[effect] }
         (table, ruleset)
     }
 
+    fn errors_for_script(rules_src: &str, script: &str) -> Vec<ValidationError> {
+        let (table, ruleset) = prepared_for(rules_src);
+        let parsed = parse_string(script, &table);
+        let registry = build_scope_registry_arc(&ruleset, None);
+        let prepared = Prepared {
+            ruleset: &ruleset,
+            table: &table,
+            game: None,
+            type_index: None,
+            modifier_keys: None,
+            loc_index: None,
+            extra_loc_keys: None,
+            inline_scripts: None,
+            registry: registry.as_ref(),
+            scope_checks: false,
+            var_checks: false,
+        };
+        validate_prepared_inner(&parsed, "game/common/foo/test.txt", &prepared, None, None).0
+    }
+
     fn branches_for(depth: usize) -> (Vec<ValidationError>, usize) {
         let (table, ruleset) = prepared_for(RECURSIVE_RULES);
         let parsed = parse_string(&recursive_script(depth), &table);
@@ -540,6 +560,21 @@ alias[effect:recurse] = { alias_name[effect] = alias_match_left[effect] }
         assert!(
             deeper - shallow <= 32,
             "four more levels should cost a few branches, went from {shallow} to {deeper}"
+        );
+    }
+
+    #[test]
+    fn scope_field_comparison_keeps_every_overload() {
+        let rules = r#"
+types = { type[foo] = { path = "game/common/foo" } }
+foo = { alias_name[trigger] = alias_match_left[trigger] }
+alias[trigger:scope_field] = scope_field
+alias[trigger:scope_field] == bool
+"#;
+        let errors = errors_for_script(rules, "foo = { c:BAF ?= ROOT }\n");
+        assert!(
+            errors.iter().all(|error| error.code != Some("CW240")),
+            "a scope target must match the scope_field overload, got {errors:?}"
         );
     }
 

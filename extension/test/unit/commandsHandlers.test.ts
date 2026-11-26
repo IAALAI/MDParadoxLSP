@@ -255,7 +255,7 @@ suite("registered workspace commands", () => {
 			);
 			register(fakeClient([]), "", "hoi4");
 
-			await handler("cwtools.selectBaseGame")();
+			await handler("cwt.selectBaseGame")();
 
 			assert.deepStrictEqual(state.updateConfiguration.mock.calls, [
 				["cache.hoi4", install, ConfigurationTarget.Global],
@@ -271,7 +271,7 @@ suite("registered workspace commands", () => {
 			state.showOpenDialog.mockResolvedValue([{ fsPath: path.join("games", "ck3") }]);
 			register(fakeClient([]), "", "ck3");
 
-			await handler("cwtools.selectBaseGame")();
+			await handler("cwt.selectBaseGame")();
 
 			assert.deepStrictEqual(state.updateConfiguration.mock.calls, [
 				["cache.ck3", path.join("games", "ck3", "game"), ConfigurationTarget.Global],
@@ -298,7 +298,7 @@ suite("registered workspace commands", () => {
 			state.resolvedGraphEntity = { entityType: "focus", name: "FOCUS_B" };
 			register(fakeClient(["getGraphData", "getGraphEntityAtPosition"]), "focus");
 
-			const pending = handler("cwtools.showGraphFromHere")();
+			const pending = handler("cwt.showGraphFromHere")();
 			await vi.waitFor(() => assert.strictEqual(requests.length, 1));
 			assert.deepStrictEqual(state.executeCommand.mock.calls[0], [
 				"getGraphEntityAtPosition",
@@ -313,7 +313,7 @@ suite("registered workspace commands", () => {
 			requests[0].result.resolve([{ id: "FOCUS_B" }]);
 			await pending;
 			state.showInputBox.mockResolvedValue("1");
-			const recut = handler("cwtools.setGraphDepth")();
+			const recut = handler("cwt.setGraphDepth")();
 			await vi.waitFor(() => assert.strictEqual(requests.length, 2));
 			assert.deepStrictEqual(
 				[requests[1].entityType, requests[1].depth, requests[1].rootInstance],
@@ -328,7 +328,7 @@ suite("registered workspace commands", () => {
 			state.resolvedGraphEntity = { entityType: "decision", name: "my_decision" };
 			register(fakeClient(["getGraphData", "getGraphEntityAtPosition"]), "focus");
 
-			const pending = handler("cwtools.showGraphFromHere")();
+			const pending = handler("cwt.showGraphFromHere")();
 			await vi.waitFor(() => assert.strictEqual(requests.length, 1));
 			assert.deepStrictEqual(
 				[requests[0].entityType, requests[0].rootInstance],
@@ -343,7 +343,7 @@ suite("registered workspace commands", () => {
 			client.isRunning.mockReturnValue(false);
 			register(client);
 
-			await handler("cwtools.showGraph")();
+			await handler("cwt.showGraph")();
 
 			assert.deepStrictEqual(state.showWarningMessage.mock.calls, [[STOPPED]]);
 			assert.deepStrictEqual(state.executeCommand.mock.calls, []);
@@ -354,9 +354,9 @@ suite("registered workspace commands", () => {
 			state.showInputBox.mockResolvedValue("1");
 			register(fakeClient(["getGraphData"]), "event");
 
-			const oldRequest = handler("cwtools.showGraph")();
+			const oldRequest = handler("cwt.showGraph")();
 			await vi.waitFor(() => assert.strictEqual(requests.length, 1));
-			const newRequest = handler("cwtools.setGraphDepth")();
+			const newRequest = handler("cwt.setGraphDepth")();
 			await vi.waitFor(() => assert.strictEqual(requests.length, 2));
 
 			assert.deepStrictEqual(
@@ -381,9 +381,9 @@ suite("registered workspace commands", () => {
 			state.showInputBox.mockResolvedValue("1");
 			register(fakeClient(["getGraphData"]), "event");
 
-			const oldRequest = handler("cwtools.showGraph")();
+			const oldRequest = handler("cwt.showGraph")();
 			await vi.waitFor(() => assert.strictEqual(requests.length, 1));
-			const newRequest = handler("cwtools.setGraphDepth")();
+			const newRequest = handler("cwt.setGraphDepth")();
 			await vi.waitFor(() => assert.strictEqual(requests.length, 2));
 
 			requests[1].result.reject(new CancellationError());
@@ -399,9 +399,9 @@ suite("registered workspace commands", () => {
 			state.showInputBox.mockResolvedValue("1");
 			register(fakeClient(["getGraphData"]), "event");
 
-			const oldRequest = handler("cwtools.showGraph")();
+			const oldRequest = handler("cwt.showGraph")();
 			await vi.waitFor(() => assert.strictEqual(requests.length, 1));
-			const newRequest = handler("cwtools.setGraphDepth")();
+			const newRequest = handler("cwt.setGraphDepth")();
 			await vi.waitFor(() => assert.strictEqual(requests.length, 2));
 
 			requests[1].result.reject(new Error("newest failed"));
@@ -417,9 +417,9 @@ suite("registered workspace commands", () => {
 			state.showInputBox.mockResolvedValue("1");
 			register(fakeClient(["getGraphData"]), "event");
 
-			const oldRequest = handler("cwtools.showGraph")();
+			const oldRequest = handler("cwt.showGraph")();
 			await vi.waitFor(() => assert.strictEqual(requests.length, 1));
-			const newRequest = handler("cwtools.setGraphDepth")();
+			const newRequest = handler("cwt.setGraphDepth")();
 			await vi.waitFor(() => assert.strictEqual(requests.length, 2));
 
 			requests[1].result.resolve([{ id: "new" }]);
@@ -435,12 +435,12 @@ suite("registered workspace commands", () => {
 		test("keeps a newer import when an older server graph completes", async () => {
 			const requests = mockGraphRequests();
 			register(fakeClient(["getGraphData"]), "event");
-			const server = handler("cwtools.showGraph")();
+			const server = handler("cwt.showGraph")();
 			await vi.waitFor(() => assert.strictEqual(requests.length, 1));
 			state.showOpenDialog.mockResolvedValue([{ fsPath: "/tmp/graph.json" }]);
 			state.readFile.mockResolvedValue(bytes("new json"));
 
-			await handler("cwtools.graphFromJson")();
+			await handler("cwt.graphFromJson")();
 			requests[0].result.resolve([{ id: "old" }]);
 			await server;
 
@@ -456,9 +456,9 @@ suite("registered workspace commands", () => {
 			const importBytes = deferred<Uint8Array>();
 			state.readFile.mockReturnValue(importBytes.promise);
 
-			const imported = handler("cwtools.graphFromJson")();
+			const imported = handler("cwt.graphFromJson")();
 			await vi.waitFor(() => assert.strictEqual(state.readFile.mock.calls.length, 1));
-			const server = handler("cwtools.showGraph")();
+			const server = handler("cwt.showGraph")();
 			await vi.waitFor(() => assert.strictEqual(requests.length, 1));
 			requests[0].result.resolve([{ id: "new" }]);
 			await server;
@@ -481,9 +481,9 @@ suite("registered workspace commands", () => {
 				.mockReturnValueOnce(firstBytes.promise)
 				.mockReturnValueOnce(secondBytes.promise);
 
-			const first = handler("cwtools.graphFromJson")();
+			const first = handler("cwt.graphFromJson")();
 			await vi.waitFor(() => assert.strictEqual(state.readFile.mock.calls.length, 1));
-			const second = handler("cwtools.graphFromJson")();
+			const second = handler("cwt.graphFromJson")();
 			await vi.waitFor(() => assert.strictEqual(state.readFile.mock.calls.length, 2));
 			secondBytes.resolve(bytes("second"));
 			await second;
@@ -498,11 +498,11 @@ suite("registered workspace commands", () => {
 		test("does not supersede a pending server graph when the import dialog is cancelled", async () => {
 			const requests = mockGraphRequests();
 			register(fakeClient(["getGraphData"]), "event");
-			const server = handler("cwtools.showGraph")();
+			const server = handler("cwt.showGraph")();
 			await vi.waitFor(() => assert.strictEqual(requests.length, 1));
 			state.showOpenDialog.mockResolvedValue(undefined);
 
-			await handler("cwtools.graphFromJson")();
+			await handler("cwt.graphFromJson")();
 			requests[0].result.resolve([{ id: "pending" }]);
 			await server;
 
@@ -518,10 +518,10 @@ suite("registered workspace commands", () => {
 			const importBytes = deferred<Uint8Array>();
 			state.readFile.mockReturnValue(importBytes.promise);
 
-			const imported = handler("cwtools.graphFromJson")();
+			const imported = handler("cwt.graphFromJson")();
 			await vi.waitFor(() => assert.strictEqual(state.readFile.mock.calls.length, 1));
 			state.showOpenDialog.mockResolvedValueOnce(undefined);
-			await handler("cwtools.graphFromJson")();
+			await handler("cwt.graphFromJson")();
 			importBytes.resolve(bytes("pending"));
 			await imported;
 
@@ -534,13 +534,13 @@ suite("registered workspace commands", () => {
 		test("a failed selected import still suppresses an older server result", async () => {
 			const requests = mockGraphRequests();
 			register(fakeClient(["getGraphData"]), "event");
-			const server = handler("cwtools.showGraph")();
+			const server = handler("cwt.showGraph")();
 			await vi.waitFor(() => assert.strictEqual(requests.length, 1));
 			state.showOpenDialog.mockResolvedValue([{ fsPath: "broken.json" }]);
 			const read = deferred<Uint8Array>();
 			state.readFile.mockReturnValue(read.promise);
 
-			const selectedImport = handler("cwtools.graphFromJson")();
+			const selectedImport = handler("cwt.graphFromJson")();
 			await vi.waitFor(() => assert.strictEqual(state.readFile.mock.calls.length, 1));
 			read.reject(new Error("unreadable import"));
 			await assert.rejects(selectedImport, /unreadable import/);
@@ -551,7 +551,7 @@ suite("registered workspace commands", () => {
 		});
 	});
 
-	suite("cwtools.setGraphDepth", () => {
+	suite("cwt.setGraphDepth", () => {
 		interface InputBoxOptions {
 			value: string;
 			validateInput: (value: string) => string | undefined;
@@ -562,7 +562,7 @@ suite("registered workspace commands", () => {
 		async function redrawAt(requests: GraphRequest[], answer: string): Promise<void> {
 			const before = requests.length;
 			state.showInputBox.mockResolvedValueOnce(answer);
-			const pending = handler("cwtools.setGraphDepth")();
+			const pending = handler("cwt.setGraphDepth")();
 			await vi.waitFor(() => assert.strictEqual(requests.length, before + 1));
 			requests[before].result.resolve([]);
 			await pending;
@@ -571,7 +571,7 @@ suite("registered workspace commands", () => {
 		test("the prompt accepts only whole numbers of at least 1", async () => {
 			register(fakeClient(["getGraphData"]), "event");
 
-			await handler("cwtools.setGraphDepth")();
+			await handler("cwt.setGraphDepth")();
 
 			const { validateInput } = prompts()[0];
 			for (const input of ["", " ", "0", "-2", "1.5", "abc", "9007199254740993"]) {
@@ -592,8 +592,8 @@ suite("registered workspace commands", () => {
 			await redrawAt(requests, "2");
 
 			state.showInputBox.mockResolvedValueOnce(answer);
-			await handler("cwtools.setGraphDepth")();
-			await handler("cwtools.setGraphDepth")();
+			await handler("cwt.setGraphDepth")();
+			await handler("cwt.setGraphDepth")();
 
 			assert.deepStrictEqual(
 				requests.map((request) => [request.entityType, request.depth]),
@@ -700,7 +700,7 @@ suite("registered workspace commands", () => {
 			const serializer = await serializerFor(
 				fakeClient(["getGraphData", "getGraphEntityAtPosition"]), "focus",
 			);
-			const pending = handler("cwtools.showGraphFromHere")();
+			const pending = handler("cwt.showGraphFromHere")();
 			await vi.waitFor(() => assert.strictEqual(requests.length, 1));
 			const selection = deferred<undefined>();
 			state.showOpenDialog.mockReturnValue(selection.promise);
@@ -713,7 +713,7 @@ suite("registered workspace commands", () => {
 			selection.resolve(undefined);
 			await restoring;
 			state.showInputBox.mockResolvedValue("1");
-			const recut = handler("cwtools.setGraphDepth")();
+			const recut = handler("cwt.setGraphDepth")();
 			await vi.waitFor(() => assert.strictEqual(requests.length, 2));
 			assert.strictEqual(requests[1].rootInstance, "FOCUS_B");
 			requests[1].result.resolve([]);
@@ -725,7 +725,7 @@ suite("registered workspace commands", () => {
 			const client = fakeClient(["getGraphData"]);
 			const serializer = await serializerFor(client, "latest-type");
 			state.showInputBox.mockResolvedValue("2");
-			const depthChange = handler("cwtools.setGraphDepth")();
+			const depthChange = handler("cwt.setGraphDepth")();
 			await vi.waitFor(() => assert.strictEqual(requests.length, 1));
 			requests[0].result.resolve([{ id: "depth-update" }]);
 			await depthChange;
@@ -808,7 +808,7 @@ suite("registered workspace commands", () => {
 				depth: 4,
 			});
 			await vi.waitFor(() => assert.strictEqual(requests.length, 1));
-			const show = handler("cwtools.showGraph")();
+			const show = handler("cwt.showGraph")();
 			await vi.waitFor(() => assert.strictEqual(requests.length, 2));
 
 			requests[1].result.resolve([{ id: "new" }]);
@@ -844,13 +844,13 @@ suite("registered workspace commands", () => {
 		["fixAllWorkspace", "fixing the workspace"],
 		["formatWorkspace", "formatting the workspace"],
 	]) {
-		suite(`cwtools.${command}`, () => {
+		suite(`cwt.${command}`, () => {
 			test("reports that the server stopped instead of sending a request", async () => {
 				const client = fakeClient([command]);
 				client.isRunning.mockReturnValue(false);
 				register(client);
 
-				await handler(`cwtools.${command}`)();
+				await handler(`cwt.${command}`)();
 
 				assert.deepStrictEqual(state.showWarningMessage.mock.calls, [[STOPPED]]);
 				assert.deepStrictEqual(client.sendRequest.mock.calls, []);
@@ -860,7 +860,7 @@ suite("registered workspace commands", () => {
 				const client = fakeClient(["getGraphData"]);
 				register(client);
 
-				await handler(`cwtools.${command}`)();
+				await handler(`cwt.${command}`)();
 
 				assert.deepStrictEqual(state.showWarningMessage.mock.calls, [
 					[
@@ -875,7 +875,7 @@ suite("registered workspace commands", () => {
 				client.sendRequest.mockRejectedValue(new Error("boom"));
 				register(client);
 
-				await handler(`cwtools.${command}`)();
+				await handler(`cwt.${command}`)();
 
 				assert.deepStrictEqual(state.showErrorMessage.mock.calls, [
 					[`CWTools: ${command} failed: boom`],
@@ -890,7 +890,7 @@ suite("registered workspace commands", () => {
 				});
 				register(client);
 
-				await handler(`cwtools.${command}`)();
+				await handler(`cwt.${command}`)();
 
 				assert.deepStrictEqual(state.showErrorMessage.mock.calls, []);
 				assert.deepStrictEqual(state.showInformationMessage.mock.calls, []);
@@ -905,7 +905,7 @@ suite("registered workspace commands", () => {
 		client.sendRequest.mockResolvedValue("Fixed 12 problem(s) in 3 file(s).");
 		register(client);
 
-		await handler("cwtools.fixAllWorkspace")();
+		await handler("cwt.fixAllWorkspace")();
 
 		assert.deepStrictEqual(state.withProgress.mock.calls[0]?.[0], {
 			location: 15,
@@ -929,7 +929,7 @@ suite("registered workspace commands", () => {
 		client.sendRequest.mockResolvedValue("Formatted 2 file(s)");
 		register(client);
 
-		await handler("cwtools.formatWorkspace")();
+		await handler("cwt.formatWorkspace")();
 
 		const [type, params, cancellation] = client.sendRequest.mock.calls[0] as [
 			unknown,
@@ -945,7 +945,7 @@ suite("registered workspace commands", () => {
 		]);
 	});
 
-	suite("cwtools.exportProfilingLog", () => {
+	suite("cwt.exportProfilingLog", () => {
 		test("sends the exact request and saves the fetched log", async () => {
 			const client = fakeClient(["exportProfilingLog"]);
 			const log = "phase=parse 12ms\nrss=31MB";
@@ -953,7 +953,7 @@ suite("registered workspace commands", () => {
 			state.showSaveDialog.mockResolvedValue({ fsPath: "/tmp/prof.log" });
 			register(client);
 
-			await handler("cwtools.exportProfilingLog")();
+			await handler("cwt.exportProfilingLog")();
 
 			assert.deepStrictEqual(client.sendRequest.mock.calls, [
 				[
@@ -975,11 +975,11 @@ suite("registered workspace commands", () => {
 			client.sendRequest.mockResolvedValue("");
 			register(client);
 
-			await handler("cwtools.exportProfilingLog")();
+			await handler("cwt.exportProfilingLog")();
 
 			assert.deepStrictEqual(state.showWarningMessage.mock.calls, [
 				[
-					"CWTools: profiling log is empty. Turn on 'cwtools.profiling', reload the window, reproduce the slowdown, then export.",
+					"CWTools: profiling log is empty. Turn on 'cwt.profiling', reload the window, reproduce the slowdown, then export.",
 				],
 			]);
 			assert.deepStrictEqual(state.showSaveDialog.mock.calls, []);
@@ -991,7 +991,7 @@ suite("registered workspace commands", () => {
 			client.sendRequest.mockRejectedValue(new Error("boom"));
 			register(client);
 
-			await handler("cwtools.exportProfilingLog")();
+			await handler("cwt.exportProfilingLog")();
 
 			assert.deepStrictEqual(state.showErrorMessage.mock.calls, [
 				["CWTools: could not fetch profiling log: boom"],

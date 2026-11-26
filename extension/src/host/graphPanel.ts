@@ -170,12 +170,12 @@ export class GraphPanel {
 
 		// Set up commands
 		this._disposables.push(
-			vscode.commands.registerCommand("cwtools.saveGraphImage", () => {
+			vscode.commands.registerCommand("cwt.saveGraphImage", () => {
 				this._panel.webview.postMessage({ command: "exportImage" });
 			}),
 		);
 		this._disposables.push(
-			vscode.commands.registerCommand("cwtools.saveGraphJson", () => {
+			vscode.commands.registerCommand("cwt.saveGraphJson", () => {
 				this._panel.webview.postMessage({ command: "exportJson" });
 			}),
 		);

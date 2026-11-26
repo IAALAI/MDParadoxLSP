@@ -185,6 +185,7 @@ types = {
     type[oob] = { path = "game/history/units" }
     type[character] = { path = "game/common/characters" }
     type[special_project] = { path = "game/common/special_projects" }
+    type[country_definition] = { path = "game/common/countries" }
     type[scripted_effect] = { path = "game/common/scripted_effects" }
     type[decision] = { path = "game/common/decisions" }
     type[on_action] = { path = "game/common/on_actions" }
@@ -195,6 +196,12 @@ types = {
     }
 }
 links = {
+    c = {
+        prefix = c:
+        output_scope = country
+        from_data = yes
+        data_source = <country_definition>
+    }
     sp = {
         prefix = sp:
         output_scope = special_project

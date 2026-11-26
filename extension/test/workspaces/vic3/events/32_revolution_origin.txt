@@ -1,0 +1,13 @@
+﻿namespace = ttl_revolution_origin_maintenance
+
+# Only award recipients run this daily loop; ordinary countries do not poll daily.
+ttl_revolution_origin_maintenance.1 = {
+    type = country_event
+    hidden = yes
+    trigger = {
+        has_variable = ttl_revolution_origin
+    }
+    immediate = {
+        ttl_revolution_origin_refresh = yes
+    }
+}

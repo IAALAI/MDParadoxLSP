@@ -10,7 +10,7 @@ import type * as GraphPanelNamespace from "../../src/host/graphPanel";
 export { extractCompletionLabel } from "./labels";
 
 // The published extension id: publisher.name from extension/package/package.json.
-export const EXTENSION_ID = "milleniumdawnmodteam.cwtools-md-edition";
+export const EXTENSION_ID = "ialaai.cwt-victoria3";
 
 /** Resolved path to the sample mod used by all test suites.
  *
@@ -78,7 +78,7 @@ export async function assertGateRefused(): Promise<void> {
 
 /** Open the setup report in a workspace the activation gate refused. */
 export async function showNotStartedReport(): Promise<string> {
-	await vscode.commands.executeCommand("cwtools.showSetupReport");
+	await vscode.commands.executeCommand("cwt.showSetupReport");
 	const document = vscode.window.activeTextEditor?.document;
 	assert.ok(document, "the report should open in the active editor");
 	assert.strictEqual(document.uri.scheme, "cwtools-setup-report");

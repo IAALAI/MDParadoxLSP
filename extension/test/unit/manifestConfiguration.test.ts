@@ -34,28 +34,28 @@ function configurationScope(setting: string): string | undefined {
 }
 
 suite("manifest — configuration scopes", () => {
-	test("rules_folder is application-scoped and cannot be set per workspace", () => {
+	test("rulesFolder is application-scoped and cannot be set per workspace", () => {
 		assert.strictEqual(
-			configurationScope("cwtools.rules_folder"),
+			configurationScope("cwt.rulesFolder"),
 			"application",
 		);
 	});
 
 	test("enable is a window-scoped boolean enabled by default", () => {
-		assert.deepStrictEqual(configurationProperty("cwtools.enable"), {
+		assert.deepStrictEqual(configurationProperty("cwt.enable"), {
 			scope: "window",
 			type: "boolean",
 			default: true,
-			description: "%configuration.cwtools.enable.description%",
+			description: "%configuration.cwt.enable.description%",
 		});
 	});
 
 	test("automatic rules reload is enabled by default", () => {
-		assert.deepStrictEqual(configurationProperty("cwtools.rules.autoReload"), {
+		assert.deepStrictEqual(configurationProperty("cwt.rules.autoReload"), {
 			scope: "window",
 			type: "boolean",
 			default: true,
-			description: "%configuration.cwtools.rules.autoReload.description%",
+			description: "%configuration.cwt.rules.autoReload.description%",
 		});
 	});
 });

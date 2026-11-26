@@ -68,14 +68,14 @@ suite("LSP Diagnostics Tests", function () {
 	});
 
 	test("ignores a diagnostic through the server's client command", async function () {
-		const cfg = vscode.workspace.getConfiguration("cwtools", diagnosticsDocument.uri);
+		const cfg = vscode.workspace.getConfiguration("cwt", diagnosticsDocument.uri);
 		const previous = cfg.inspect<string[]>("errors.ignore")?.workspaceValue;
 		try {
 			const diagnostic = vscode.languages.getDiagnostics(diagnosticsDocument.uri).find(isCW263)!;
 			const actions = await vscode.commands.executeCommand<vscode.CodeAction[]>(
 				"vscode.executeCodeActionProvider", diagnosticsDocument.uri, diagnostic.range, vscode.CodeActionKind.QuickFix.value,
 			);
-			const action = actions?.find((candidate) => candidate.command?.command === "cwtools.ignoreDiagnosticCode");
+			const action = actions?.find((candidate) => candidate.command?.command === "cwt.ignoreDiagnosticCode");
 			assert.ok(action?.command, "server should offer the client-owned ignore action");
 			assert.strictEqual(action.edit, undefined, "the server must not supply a settings replacement");
 			const args = action.command.arguments as unknown[] | undefined;
@@ -102,7 +102,7 @@ suite("LSP Diagnostics Tests", function () {
 		try {
 			for (const [candidate, versions, message] of cases) {
 				errors.resetHistory();
-				assert.strictEqual(await vscode.commands.executeCommand("cwtools.applyCodeAction", candidate, versions), false);
+				assert.strictEqual(await vscode.commands.executeCommand("cwt.applyCodeAction", candidate, versions), false);
 				assert.strictEqual(diagnosticsDocument.getText(), original);
 				assert.strictEqual(errors.callCount, 1);
 				assert.strictEqual(errors.firstCall.args[0], `CWTools: could not apply quick fix: ${message}`);
@@ -119,7 +119,7 @@ suite("LSP Diagnostics Tests", function () {
 		edit.createFile(diagnosticsDocument.uri, { overwrite: false, ignoreIfExists: false });
 		const errors = sinon.stub(vscode.window, "showErrorMessage").resolves(undefined);
 		try {
-			assert.strictEqual(await vscode.commands.executeCommand("cwtools.applyCodeAction", edit, [
+			assert.strictEqual(await vscode.commands.executeCommand("cwt.applyCodeAction", edit, [
 				{ uri: diagnosticsDocument.uri.toString(), version: diagnosticsDocument.version },
 			]), false);
 			assert.strictEqual(diagnosticsDocument.getText(), original);
@@ -132,15 +132,15 @@ suite("LSP Diagnostics Tests", function () {
 	});
 
 	test("writes a baseline, suppresses old errors, and restores them when cleared", async function () {
-		const cfg = vscode.workspace.getConfiguration("cwtools", diagnosticsDocument.uri);
+		const cfg = vscode.workspace.getConfiguration("cwt", diagnosticsDocument.uri);
 		const baselineSetting = "diagnostics.baselineFile";
 		const target = ".cwtools-baseline";
 		const originalText = diagnosticsDocument.getText();
 		try {
-			await vscode.commands.executeCommand("cwtools.writeDiagnosticsBaseline", target);
+			await vscode.commands.executeCommand("cwt.writeDiagnosticsBaseline", target);
 			assert.ok(
 				await waitUntil(() => vscode.workspace
-					.getConfiguration("cwtools", diagnosticsDocument.uri)
+					.getConfiguration("cwt", diagnosticsDocument.uri)
 					.get<string>(baselineSetting) === target, 10_000),
 				"the selected folder should enable the written baseline",
 			);
@@ -188,11 +188,11 @@ suite("LSP Diagnostics Tests", function () {
 	});
 
 	test("rejects an absolute baseline target without changing the setting", async function () {
-		const before = vscode.workspace.getConfiguration("cwtools", diagnosticsDocument.uri)
+		const before = vscode.workspace.getConfiguration("cwt", diagnosticsDocument.uri)
 			.get<string>("diagnostics.baselineFile", "");
 		const target = path.resolve(SAMPLE_ROOT, "outside-baseline");
-		await vscode.commands.executeCommand("cwtools.writeDiagnosticsBaseline", target);
-		assert.strictEqual(vscode.workspace.getConfiguration("cwtools", diagnosticsDocument.uri)
+		await vscode.commands.executeCommand("cwt.writeDiagnosticsBaseline", target);
+		assert.strictEqual(vscode.workspace.getConfiguration("cwt", diagnosticsDocument.uri)
 			.get<string>("diagnostics.baselineFile", ""), before);
 		await assert.rejects(fs.stat(target), { code: "ENOENT" });
 	});

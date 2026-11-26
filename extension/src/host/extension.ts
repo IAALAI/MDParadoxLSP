@@ -10,14 +10,13 @@ import { workspace, window, commands, l10n } from "vscode";
 import type { LanguageClient } from "vscode-languageclient/node";
 
 import { serverExe as resolveServerExe } from "./engine";
-import { detectGameAndVanilla } from "./detectGame";
-import type { GameDetection } from "./detectGame";
 import { resolveRulesCache, fetchRulesInBackground } from "./rulesSetup";
 import { prepareClientStart } from "./startupPreparation";
 import {
 	createLanguageClient,
 	observeRulesFileNotifications,
 	observeWatchedFileEvents,
+	readVic3CacheSetting,
 } from "./lspClient";
 import { registerServerNotifications, type InitialScanOutcome } from "./serverNotifications";
 import { registerDocumentLanguage } from "./documentLanguage";
@@ -38,15 +37,9 @@ let rulesCacheRoot: string | undefined;
 let statusText: (() => string | undefined) | undefined;
 let notifyStopped: (() => void) | undefined;
 
-// What activate() hands back to other extensions and to the host tests. The
-// tests can't import graphPanel.ts directly: the extension host runs the
-// esbuild bundle, so a direct import would give them a second copy of the
-// module with its own GraphPanel.currentPanel, and the panel they inspect
-// would never be the one the extension opened.
+// What activate() hands back to the host tests.
 export interface CwtoolsApi {
 	graphPanel(): Promise<typeof GraphPanelModule>;
-	/** Classify a workspace through the bundled detector, also used by host tests. */
-	detectGameAndVanilla(root: WorkspaceFolder): Promise<GameDetection>;
 	/** Commands the running server advertised, empty if it never started. */
 	serverCommands(): readonly string[];
 	/** The running client's output, without exposing the client itself. */
@@ -73,7 +66,6 @@ export interface CwtoolsApi {
 export async function activate(context: ExtensionContext): Promise<CwtoolsApi> {
 	const api: CwtoolsApi = {
 		graphPanel: () => import("./graphPanel"),
-		detectGameAndVanilla,
 		serverCommands: () =>
 			defaultClient?.initializeResult?.capabilities.executeCommandProvider
 				?.commands ?? [],
@@ -86,67 +78,60 @@ export async function activate(context: ExtensionContext): Promise<CwtoolsApi> {
 		deactivate,
 	};
 	if (
-		workspace.getConfiguration("cwtools").get<boolean>("enable", true) === false
+		workspace.getConfiguration("cwt").get<boolean>("enable", true) === false
 	) {
-		registerNotStartedReport(context, "the cwtools.enable setting is false");
+		registerNotStartedReport(context, "the cwt.enable setting is false");
 		return api;
 	}
-	// The first workspace folder containing a root descriptor is the one CWTools
-	// serves. Keep this selection together with the gate: otherwise a descriptor
-	// in a later folder could authorize the unrelated first folder, which the
-	// language client and game detection would then select independently.
-	let selectedRoot: WorkspaceFolder | undefined;
-	for (const folder of workspace.workspaceFolders ?? []) {
+	const folders = workspace.workspaceFolders ?? [];
+	const selectedRoot = folders.length === 1 ? folders[0] : undefined;
+	let hasMetadata = false;
+	if (selectedRoot) {
 		try {
 			const stat = await workspace.fs.stat(
-				vscode.Uri.joinPath(folder.uri, "descriptor.mod"),
+				vscode.Uri.joinPath(selectedRoot.uri, ".metadata", "metadata.json"),
 			);
-			if ((stat.type & vscode.FileType.File) !== 0) {
-				selectedRoot = folder;
-				break;
-			}
+			hasMetadata = (stat.type & vscode.FileType.File) !== 0;
 		} catch {
-			// This folder does not contain a descriptor; try the next root.
+			hasMetadata = false;
 		}
 	}
 	void commands.executeCommand(
 		"setContext",
-		"cwtoolsEnabled",
-		selectedRoot !== undefined,
+		"cwtEnabled",
+		hasMetadata,
 	);
-	if (!selectedRoot) {
+	if (!selectedRoot || !hasMetadata) {
 		registerNotStartedReport(
 			context,
-			"no workspace folder has a descriptor.mod file at its root",
+			selectedRoot
+				? "the workspace root has no .metadata/metadata.json file"
+				: "CWT Victoria 3 requires exactly one workspace folder",
 		);
 		return api;
 	}
 	const root = selectedRoot;
-	// The editor/title graph button is gated on `cwtoolsWebview == false`, which an
-	// unset key does not satisfy. Only GraphPanel ever wrote this key, so without a
-	// seed the button could not appear until a panel had opened and closed once.
-	void commands.executeCommand("setContext", "cwtoolsWebview", false);
 
-	const outputChannel = window.createOutputChannel("CWTools", { log: true });
+	const outputChannel = window.createOutputChannel("CWT Victoria 3", { log: true });
 	context.subscriptions.push(outputChannel);
 	initializeLogger(outputChannel);
 
 	// Writable, per-extension cache dir. globalStorage survives extension
 	// updates and is writable everywhere; the install dir (extensionPath) is
 	// wiped on every update and can be read-only.
-	const cacheDir = path.join(context.globalStorageUri.fsPath, ".cwtools");
+	const cacheDir = path.join(context.globalStorageUri.fsPath, ".cwt");
 	rulesCacheRoot = cacheDir;
 
 	const init = async function (
 		language: string,
 		workspaceFolder: WorkspaceFolder,
-		detectedBy: GameDetection["source"],
+		detectedBy: "markers" | "executable" | "default",
 	) {
 		// Include `.` in the word pattern so a dotted event/decision id
 		// (`namespace.1`) selects whole on double-click and resolves via
 		// go-to-definition, instead of splitting at the dot. (#39)
 		const langConfigDisposable = vscode.languages.setLanguageConfiguration(
-			"paradox",
+			"cwt-victoria3",
 			{ wordPattern: /"?([^\s]+)"?/ },
 		);
 		context.subscriptions.push(langConfigDisposable);
@@ -174,8 +159,15 @@ export async function activate(context: ExtensionContext): Promise<CwtoolsApi> {
 		}
 		logInfo(`Using server: ${serverExe}`);
 
+		const bundledRules = context.asAbsolutePath(
+			path.join("resources", "rules", "vic3"),
+		);
 		const resolveRules = () =>
-			resolveRulesCache(language, cacheDir, workspaceFolder.uri.fsPath);
+			Promise.resolve(resolveRulesCache(
+				language,
+				workspaceFolder.uri.fsPath,
+				bundledRules,
+			));
 		const { rulesCache, fetchUpstream } = await prepareClientStart(
 			serverExe,
 			resolveRules,
@@ -187,7 +179,7 @@ export async function activate(context: ExtensionContext): Promise<CwtoolsApi> {
 			setTrustedRoots([
 				cacheDir,
 				rulesPath,
-				workspace.getConfiguration("cwtools").get<string>(`cache.${language}`),
+				readVic3CacheSetting(),
 			]);
 		trustedRulesRoots(rulesCache);
 		// No notifications yet, so nothing may authorize a rules reload.
@@ -224,17 +216,12 @@ export async function activate(context: ExtensionContext): Promise<CwtoolsApi> {
 		client.registerProposedFeatures();
 
 		const readContentRoots = () => {
-			const settings = workspace.getConfiguration("cwtools");
-			return gameContentRoots(
-				workspaceFolder.uri.fsPath,
-				settings.get<string[]>("parentMods"),
-				settings.get<string>(`cache.${language}`),
-			);
+			return gameContentRoots(workspaceFolder.uri.fsPath, [], undefined);
 		};
 		const tracker = await registerDocumentLanguage(
 			context,
 			client,
-			"paradox",
+			"cwt-victoria3",
 			readContentRoots,
 		);
 		const notifications = registerServerNotifications(context, client, tracker.updateServerContentRoots);
@@ -243,10 +230,10 @@ export async function activate(context: ExtensionContext): Promise<CwtoolsApi> {
 		notifyStopped = notifications.markStopped;
 
 		registerCommands(context, client, tracker, serverExe, language, workspaceFolder);
-		// Activation returns before this point when CWTools is disabled, has no
-		// descriptor, or has no server binary. The palette hides the client-owned
+		// Activation returns before this point when CWT Victoria 3 is disabled,
+		// has no metadata marker, or has no server binary. The palette hides the client-owned
 		// commands until they exist, so they cannot dead-end in "command not found".
-		void commands.executeCommand("setContext", "cwtoolsCommandsRegistered", true);
+		void commands.executeCommand("setContext", "cwtCommandsRegistered", true);
 
 		// Subscriptions are pushed here so the client is disposed with the extension.
 		context.subscriptions.push(client);
@@ -271,9 +258,7 @@ export async function activate(context: ExtensionContext): Promise<CwtoolsApi> {
 		}
 	};
 
-	const { languageId, source } = await detectGameAndVanilla(root);
-
-	await init(languageId, root, source);
+	await init("vic3", root, "markers");
 
 	return api;
 }

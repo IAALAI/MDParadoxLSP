@@ -108,7 +108,7 @@ export interface ResolvedRulesFolder {
 }
 
 /**
- * Resolve the user's `cwtools.rules_folder` setting to a usable on-disk path.
+ * Resolve the user's `cwt.rulesFolder` setting to a usable on-disk path.
  *
  * The raw setting value is tried first and, if it is a directory, returned
  * UNCHANGED — so every configuration that works today short-circuits before any

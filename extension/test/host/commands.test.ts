@@ -133,7 +133,7 @@ suite("workspace commands cross the LSP boundary", function () {
 			.resolves(true);
 		const info = sandbox.stub(vscode.window, "showInformationMessage");
 		try {
-			await vscode.commands.executeCommand("cwtools.formatWorkspace");
+			await vscode.commands.executeCommand("cwt.formatWorkspace");
 		} finally {
 			sandbox.restore();
 		}
@@ -269,8 +269,8 @@ suite("lspClient user-facing results", function () {
 			assert.deepStrictEqual(
 				opened.getCalls().map((call) => call.args[0]),
 				[
-					{ content: `\uFEFF${english}`, language: "paradox-localisation" },
-					{ content: `\uFEFF${french}`, language: "paradox-localisation" },
+					{ content: `\uFEFF${english}`, language: "cwt-localisation" },
+					{ content: `\uFEFF${french}`, language: "cwt-localisation" },
 				],
 			);
 			assert.deepStrictEqual(
@@ -370,7 +370,7 @@ suite("lspClient user-facing results", function () {
 
 	test("a reload-only settings change prompts once and reloads the window when accepted", async function () {
 		const setting = "inlayHints.scopes";
-		const config = vscode.workspace.getConfiguration("cwtools");
+		const config = vscode.workspace.getConfiguration("cwt");
 		const previous = config.inspect(setting)?.globalValue;
 		const prompt = sandbox
 			.stub(vscode.window, "showInformationMessage")
@@ -414,7 +414,7 @@ suite("setup report", function () {
 
 	// An already open report refreshes just after the command returns.
 	async function showReport(expected: string): Promise<string> {
-		await vscode.commands.executeCommand("cwtools.showSetupReport");
+		await vscode.commands.executeCommand("cwt.showSetupReport");
 		const document = vscode.window.activeTextEditor?.document;
 		assert.ok(document, "the report should open in the active editor");
 		assert.strictEqual(document.uri.scheme, "cwtools-setup-report");
@@ -449,28 +449,28 @@ suite("setup report", function () {
 		}
 	}
 
-	test("says so when rules_folder points at a path that does not exist", async function () {
+	test("says so when rulesFolder points at a path that does not exist", async function () {
 		const missing = path.join(os.tmpdir(), "cwtools-setup-report-no-such-rules");
 
-		const expected = `- rules_folder setting: \`${missing}\` does not exist (tried \`${missing}\`)`;
+		const expected = `- rulesFolder setting: \`${missing}\` does not exist (tried \`${missing}\`)`;
 
 		const text = await reportWithRulesFolder(missing, expected);
 
 		assert.ok(text.includes(expected), text);
 	});
 
-	test("reads the git HEAD of a rules_folder inside a checkout", async function () {
-		const text = await reportWithRulesFolder(SAMPLE_ROOT, "- Source: rules_folder setting");
+	test("reads the git HEAD of a rulesFolder inside a checkout", async function () {
+		const text = await reportWithRulesFolder(SAMPLE_ROOT, "- Source: rulesFolder setting");
 
-		assert.ok(text.includes("- Source: rules_folder setting"), text);
+		assert.ok(text.includes("- Source: rulesFolder setting"), text);
 		assert.match(text, /- Git HEAD: [0-9a-f]{40}/);
 	});
 
-	test("cwtools.copySetupReport puts the report text on the clipboard", async function () {
+	test("cwt.copySetupReport puts the report text on the clipboard", async function () {
 		const text = await showReport("- Source: managed clone");
 		await vscode.env.clipboard.writeText("");
 
-		await vscode.commands.executeCommand("cwtools.copySetupReport");
+		await vscode.commands.executeCommand("cwt.copySetupReport");
 
 		assert.strictEqual(await vscode.env.clipboard.readText(), text);
 	});

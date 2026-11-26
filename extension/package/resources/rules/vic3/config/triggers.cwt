@@ -1,0 +1,4062 @@
+## scopes = { law }
+### Checks whether the scoped law is approved by an interest group law_approved_by = ig_rural_folk
+alias[trigger:law_approved_by] = <interest_group>
+
+## scopes = { character interest_group political_movement }
+### Check if scoped object has ideology
+alias[trigger:has_ideology] = scope[ideology]
+
+## scopes = { character interest_group political_movement }
+### Compares the stance of the scoped character or interest group about the specified law
+alias[trigger:law_stance] = {
+    law = scope[law_type]
+
+    value == enum[law_stance_values]
+    value == int
+}
+
+## scopes = { country market province state state_region strategic_region theater }
+### Compares areas of object to another object
+alias[trigger:check_area] = {
+    mode = adjacent
+
+    target = scope[theater]
+}
+
+## scopes = { state }
+### Checks that a state's population has a certain percentage of a specific pop type
+alias[trigger:pop_type_percent_state] = {
+    target = scope[pop_type]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { civil_war }
+### Check if the scoped civil war is of a specific type is_civil_war_type = revolution / secession
+alias[trigger:is_civil_war_type] = enum[civil_war_type]
+
+## scopes = { country interest_group political_movement }
+### Check if the country is revolutionary
+alias[trigger:is_revolutionary] = bool
+
+### Checks if scoped culture or religion has the given discrimination trait has_trait = trait
+## scopes = { culture religion }
+alias[trigger:has_discrimination_trait] = <discrimination_trait>
+
+### Checks if scoped culture or religion has the given discrimination trait has_trait = trait
+## scopes = { culture religion }
+alias[trigger:has_discrimination_trait_group] = <discrimination_trait_group>
+
+## scopes = { culture }
+### Checks the culture's progress percentage towards secession in a country. 0 if no secession movement is active for the culture. culture_secession_progress = { target = scope:example_country value > 0.5 }
+alias[trigger:culture_secession_progress] = {
+    target = scope[country]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { culture }
+### Checks if a culture has a certain goods as obsession has_cultural_obsession = <goods key>
+alias[trigger:has_cultural_obsession] = <good>
+
+## scopes = { culture }
+### Checks if a culture has a certain culture_graphics has_culture_graphics = <culture graphics key>
+alias[trigger:has_culture_graphics] = <culture_graphic>
+
+## scopes = { culture }
+### Checks if scoped culture has a homeland in target state or state region has_homeland = state/state region/country
+alias[trigger:has_homeland] = scope[state]
+## scopes = { culture }
+### Checks if scoped culture has a homeland in target state or state region has_homeland = state/state region/country
+alias[trigger:has_homeland] = scope[state_region]
+## scopes = { culture }
+### Checks if scoped culture has a homeland in target state or state region has_homeland = state/state region/country
+alias[trigger:has_homeland] = scope[country]
+
+## scopes = { culture }
+### Checks if culture is any of a country's primary cultures is_primary_culture_of = <country>
+alias[trigger:is_primary_culture_of] = <country_definition>
+## scopes = { culture }
+### Checks if culture is any of a country's primary cultures is_primary_culture_of = <country>
+alias[trigger:is_primary_culture_of] = scope[country]
+
+## scopes = { market }
+### Check if market has a shortage on any of its building inputs market_has_goods_shortage = yes/no
+alias[trigger:market_has_goods_shortage] = bool
+
+## scopes = { character }
+### Checks characters order has_order = order key/order scope
+alias[trigger:has_commander_order] = <commander_order>
+## scopes = { character }
+### Checks characters order has_order = order key/order scope
+alias[trigger:has_commander_order] = scope[commander_order]
+
+## scopes = { character }
+### Checks characters culture has_culture = culture scope or character scope
+alias[trigger:has_culture] = scope[culture]
+## scopes = { character }
+### Checks characters culture has_culture = culture scope or character scope
+alias[trigger:has_culture] = <culture>
+## scopes = { character }
+### Checks characters culture has_culture = culture scope or character scope
+alias[trigger:has_culture] = scope[character]
+
+## scopes = { military_formation }
+### Checks if a Commander's attrition is higher than defined NORMAL_ATTRITION has_high_attrition = bool
+alias[trigger:has_high_attrition] = bool
+
+## scopes = { character }
+### Checks characters religion has_religion = religion/character scope
+alias[trigger:has_religion] = scope[character]
+## scopes = { character }
+### Checks characters religion has_religion = religion/character scope
+alias[trigger:has_religion] = scope[religion]
+## scopes = { character }
+### Checks characters religion has_religion = religion/character scope
+alias[trigger:has_religion] = <religion>
+
+## scopes = { character }
+### Checks if character has the specified role has_role = role
+alias[trigger:has_role] = <character_role>
+
+## scopes = { character }
+### Checks if character has specific trait has_trait = trait
+alias[trigger:has_trait] = <character_trait>
+
+## scopes = { character }
+### Checks if a commander is advancing on a front is_advancing_on_front = front
+alias[trigger:is_advancing_on_front] = scope[front]
+
+## scopes = { character ship }
+### Checks if a Commander is attacker in a battle is_attacker_in_battle = bool
+alias[trigger:is_attacker_in_battle] = bool
+
+## scopes = { character }
+### Check if character is busy is_busy = bool
+alias[trigger:is_busy] = bool
+
+## scopes = { character }
+### Checks if the scoped character is alive is_character_alive = bool
+alias[trigger:is_character_alive] = bool
+
+## scopes = { character ship }
+### Checks if a Commander is defender in a battle is_defender_in_battle = bool
+alias[trigger:is_defender_in_battle] = bool
+
+## scopes = { character }
+### Check if character is female is_female = bool
+alias[trigger:is_female] = bool
+
+## scopes = { character ship }
+### Checks if a Commander is engaged in battle is_in_battle = bool
+alias[trigger:is_in_battle] = bool
+
+## scopes = { character }
+### Check if character is in the void is_in_void = bool
+alias[trigger:is_in_void] = bool
+
+## scopes = { military_formation }
+### Checks if the commander is mobilized is_mobilized = bool
+alias[trigger:is_mobilized] = bool
+
+## scopes = { character }
+### Checks if character is a monarch of a country with hereditary succession is_monarch = bool
+alias[trigger:is_monarch] = bool
+
+## scopes = { character military_formation }
+### Checks is a character has been assigned to a Front and has arrived there is_on_front = yes/no
+alias[trigger:is_on_front] = bool
+
+## scopes = { law_type }
+### Checks if scope law type is in the same group as the target law type scope is_same_law_group_as = <law type scope>
+alias[trigger:is_same_law_group_as] = scope[law_type]
+
+## scopes = { country market state state_region }
+### True if a state/market/state region/country has a building type has_building = building
+alias[trigger:has_building] = <building>
+
+## scopes = { country_definition }
+### Checks if a culture is one of the cultures of the country definition country_definition_has_culture = <culture>
+alias[trigger:country_definition_has_culture] = scope[culture]
+## scopes = { country_definition }
+### Checks if a culture is one of the cultures of the country definition country_definition_has_culture = <culture>
+alias[trigger:country_definition_has_culture] = <culture>
+
+## scopes = { front }
+### Whether the scoped Front doesn't have any Battalions nor Generals on target side, and the enemy has at least one General. is_vulnerable_front = scope:example_country
+alias[trigger:is_vulnerable_front] = <country_definition>
+## scopes = { front }
+### Whether the scoped Front doesn't have any Battalions nor Generals on target side, and the enemy has at least one General. is_vulnerable_front = scope:example_country
+alias[trigger:is_vulnerable_front] = scope[country]
+
+## scopes = { strategic_region }
+### Check if strategic region has a diplomatic play or not
+alias[trigger:has_diplomatic_play] = bool
+
+## scopes = { religion }
+### Checks if the religion is the state religion in a country is_accepted_religion = <country>
+alias[trigger:is_state_religion] = <country_definition>
+## scopes = { religion }
+### Checks if the religion is the state religion in a country is_accepted_religion = <country>
+alias[trigger:is_state_religion] = scope[country]
+
+## scopes = { any }
+### Checks if the specified lens is open active_lens = lens An interface trigger, can only be used in specific places
+alias[trigger:active_lens] = scalar
+
+## scopes = { any }
+### Checks if the specified lens option is activated active_lens_option = lens_option_key An interface trigger, can only be used in specific places
+alias[trigger:active_lens_option] = scalar
+
+## scopes = { any }
+### Saves a temporary target for use during the trigger execution This is used to build lists in triggers. If used within an any-trigger, placement within the trigger is quite important. The game will iterate through every instance of the any-trigger until it finds a single instance that fulfills the requirements, and then it will stop. In order to add every instance of a scope that fulfills certain conditions, use "count = all" while also placing this "effect" at the very end of the any-trigger (so that every condition is evaluated for every iteration).
+alias[trigger:add_to_temporary_list] = value_set[temporary_list]
+
+## scopes = { any }
+### true if all children are false (equivalent to NOR)
+alias[trigger:all_false] = single_alias_right[trigger_clause]
+
+## scopes = { any }
+### Always the same value always = yes
+alias[trigger:always] = bool
+
+### Conditiona
+### ## scopes = { any }lly cause an assert during run time assert_if = { limit = { X } text = Y }, where X is a trigger and Y is an optional string
+alias[trigger:assert_if] = {
+    limit = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..1
+    text = scalar
+}
+
+## scopes = { any }
+### Conditionally cause an assert during read time assert_read = X, where X is yes or the string to be printed in the assert
+alias[trigger:assert_read] = scalar
+
+## scopes = { any }
+### Returns true if the specified number of sub-triggers return true calc_true_if = { amount = 2 <trigger> <trigger> <trigger> }
+alias[trigger:calc_true_if] = {
+    amount = int
+
+    alias_name[trigger] = alias_match_left[trigger]
+}
+
+## scopes = { any }
+### Can the specified tutorial lesson be started? can_start_tutorial_lesson = reactive_advice_succession An interface trigger, can only be used in specific places
+alias[trigger:can_start_tutorial_lesson] = <tutorial_lesson>
+
+## scopes = { any }
+### Wraps triggers that get a custom description instead of the auto-generated one custom_description = { 	text = <trigger_localization_key> 	subject = <optional subject scope> #defaults to current scope 	object = <optional object scope> 	value = <optional script value> 	... triggers ... }
+alias[trigger:custom_description] = {
+    text = <trigger_localization>
+
+    ## cardinality = 0..1
+    subject = scope_field
+
+    ## cardinality = 0..1
+    object = scope_field
+
+    ## cardinality = 0..1
+    value = scope_field
+    ## cardinality = 0..1
+    value = value_field
+    ## cardinality = 0..1
+    value = single_alias_right[formula]
+
+    alias_name[trigger] = alias_match_left[trigger]
+}
+
+## scopes = { any }
+### Replaces the tooltips for the enclosed triggers with a custom text custom_tooltip = { 	text = <text> 	subject = <scope> (optional) 	<trigger> }
+alias[trigger:custom_tooltip] = {
+    text = localisation
+
+    ## cardinality = 0..1
+    subject = scope_field
+
+    alias_name[trigger] = alias_match_left[trigger]
+}
+## scopes = { any }
+### Replaces the tooltips for the enclosed triggers with a custom text custom_tooltip = { 	text = <text> 	subject = <scope> (optional) 	<trigger> }
+alias[trigger:custom_tooltip] = localisation
+
+## scopes = { any }
+### Log whether the parent trigger succeeded or failed
+alias[trigger:debug_log] = scalar
+## scopes = { any }
+### Log whether the parent trigger succeeded or failed
+alias[trigger:debug_log] = localisation
+
+## scopes = { any }
+### Log whether the parent trigger succeeded or failed. Log which children succeeded or failed
+alias[trigger:debug_log_details] = scalar
+
+## scopes = { any }
+### Checks whether the specified socope target exists (check for not being the null object) exists = from.owner.var:cool_var.mother
+alias[trigger:exists] = scope_field
+## scopes = { any }
+### Checks whether the specified socope target exists (check for not being the null object) exists = from.owner.var:cool_var.mother
+alias[trigger:exists] = bool
+## scopes = { any }
+### Checks whether the specified socope target exists (check for not being the null object) exists = from.owner.var:cool_var.mother
+alias[trigger:exists] = value_field
+
+## scopes = { any }
+### Compare to current game date current_game_date = 1837.1.1
+alias[trigger:game_date] == date_field
+## scopes = { any }
+### Compare to current game date current_game_date = 1837.1.1
+alias[trigger:game_date] == int
+
+## scopes = { any }
+### Checks the size of a variable list variable_list_size = { name = X target >= Y } Where X is the name of the variable Where Y is a script value or number
+alias[trigger:global_variable_list_size] = {
+    name = value[global_variable_list]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { any }
+### Does the client have this cosmetic DLC An interface trigger, can only be used in specific places
+alias[trigger:has_cosmetic_dlc] = enum[cosmetic_dlc]
+
+## scopes = { any }
+### Does the client have this DLC
+alias[trigger:has_dlc_feature] = enum[dlc_feature]
+
+## scopes = { any }
+### Is the given game rule setting enabled? has_game_rule = faster_conversion
+alias[trigger:has_game_rule] = <game_rule>
+
+## scopes = { any }
+### True if game has started has_game_started = bool
+alias[trigger:has_game_started] = bool
+
+## scopes = { any }
+### Does the host have this gameplay DLC
+alias[trigger:has_gameplay_dlc] = enum[gameplay_dlc]
+
+## scopes = { any }
+### Checks whether the current scope has the specified variable set has_variable = name
+alias[trigger:has_global_variable] = value[global_variable]
+
+## scopes = { any }
+### Checks whether the current scope has the specified variable list set has_variable_list = name
+alias[trigger:has_global_variable_list] = value[global_variable_list]
+
+## scopes = { any }
+### Checks whether the current scope has the specified variable set has_variable = name
+alias[trigger:has_local_variable] = value[local_variable]
+
+## scopes = { any }
+### Checks whether the current scope has the specified variable list set has_variable_list = name
+alias[trigger:has_local_variable_list] = value[local_variable_list]
+
+## scopes = { any }
+### Checks if the map interaction type is active has_map_interaction = key An interface trigger, can only be used in specific places
+alias[trigger:has_map_interaction] = <map_interaction_type>
+
+## scopes = { any }
+### Checks if our current map interaction is a specific diplomatic action has_map_interaction_diplomatic_action = <key> An interface trigger, can only be used in specific places
+alias[trigger:has_map_interaction_diplomatic_action] = <diplomatic_action>
+
+## scopes = { any }
+### True if the end date (NDefines::NGame::END_DATE) has been reached has_reached_end_date = yes
+alias[trigger:has_reached_end_date] = bool
+
+## scopes = { any }
+### Check if there is at least one unification candidate for country tag has_country_unification_candidate = GER
+alias[trigger:has_unification_candidate] = <country_formation.major>
+
+## scopes = { any }
+### Checks whether the current scope has the specified variable set has_variable = name
+alias[trigger:has_variable] = value[variable]
+
+## scopes = { any }
+### Checks whether the current scope has the specified variable list set has_variable_list = name
+alias[trigger:has_variable_list] = value[variable_list]
+
+## scopes = { any }
+### Trigger that doesn't generate tooltips for contents within hidden_trigger = {}
+alias[trigger:hidden_trigger] = single_alias_right[trigger_clause]
+
+## scopes = { any }
+### Checks if the CProductionMethodsPanelEntry for a particular CBuildingType is expanded is_building_type_expanded = <scope/key> An interface trigger, can only be used in specific places
+alias[trigger:is_building_type_expanded] = scope[building_type]
+
+## scopes = { any }
+### Checks if the game is paused is_game_paused = yes/no An interface trigger, can only be used in specific places
+alias[trigger:is_game_paused] = bool
+
+## scopes = { any }
+### Is the gamestate tutorial active? See save_progress_in_gamestate in tutorial_lesson_chains documentation. An interface trigger, can only be used in specific places
+alias[trigger:is_gamestate_tutorial_active] = bool
+
+## scopes = { any }
+### Checks if a target in in a list
+alias[trigger:is_in_list] = scope_field
+
+## scopes = { any }
+### Checks if a certain lens is open, specified as a lens key. Specify an optional named tab to check if this tab is open. is_lens_open = { lens = lens_key tab_name = tab_key } An interface trigger, can only be used in specific places
+alias[trigger:is_lens_open] = {
+    ## cardinality = 0..1
+    lens = scalar
+
+    ## cardinality = 0..1
+    tab_name = scalar
+}
+
+## scopes = { any }
+### Is the objective completed for the country in scope? is_objective_completed = yes
+alias[trigger:is_objective_completed] = bool
+
+## scopes = { any }
+### Checks if a certain infopanel is open, specified as an event target (target) or as a string (panel_name). Specify an optional named tab (tab_name) to check if this tab is open. is_panel_open = { target = <scope> OR panel_name = panel_name tab_name = tab_name } An interface trigger, can only be used in specific places
+alias[trigger:is_panel_open] = {
+    ## cardinality = 0..1
+    panel_name = scalar
+
+    ## cardinality = 0..1
+    tab_name = scalar
+
+    ## cardinality = 0..1
+    target = scalar
+}
+
+## scopes = { any }
+### Checks if the specified popup panel is open is_popup_open = popup An interface trigger, can only be used in specific places
+alias[trigger:is_popup_open] = scalar
+
+## scopes = { any }
+### Checks if the specified rightclick menu is open is_rightclick_menu_open = <menu_key> An interface trigger, can only be used in specific places
+alias[trigger:is_rightclick_menu_open] = scalar
+
+## scopes = { any }
+### Checks if a target is in a variable list is_target_in_variable_list = { name = X target = Y } Where X is the name of the variable Where Y is an event target
+alias[trigger:is_target_in_global_variable_list] = {
+    name = value[global_variable_list]
+
+    target = scope_field
+}
+
+## scopes = { any }
+### Checks if a target is in a variable list is_target_in_variable_list = { name = X target = Y } Where X is the name of the variable Where Y is an event target
+alias[trigger:is_target_in_local_variable_list] = {
+    name = value[local_variable_list]
+
+    target = scope_field
+}
+
+## scopes = { any }
+### Checks if a target is in a variable list is_target_in_variable_list = { name = X target = Y } Where X is the name of the variable Where Y is an event target
+alias[trigger:is_target_in_variable_list] = {
+    name = value[variable_list]
+
+    target = scope_field
+}
+
+## scopes = { any }
+### Is the tutorial active? An interface trigger, can only be used in specific places
+alias[trigger:is_tutorial_active] = bool
+
+## scopes = { any }
+### Is this the current tutorial lesson? is_tutorial_lesson_active = reactive_advice_succession An interface trigger, can only be used in specific places
+alias[trigger:is_tutorial_lesson_active] = <tutorial_lesson>
+
+## scopes = { any }
+### Has the tutorial lesson chain with the specified key been finished? An interface trigger, can only be used in specific places
+alias[trigger:is_tutorial_lesson_chain_completed] = <tutorial_lesson_chain>
+
+## scopes = { any }
+### has the tutorial lesson with the specified name been finished? An interface trigger, can only be used in specific places
+alias[trigger:is_tutorial_lesson_completed] = <tutorial_lesson>
+
+## scopes = { any }
+### Has the tutorial lesson step been finished? is_tutorial_lesson_step_completed = lesson_key:step_key An interface trigger, can only be used in specific places
+alias[trigger:is_tutorial_lesson_step_completed] = <tutorial_lesson>:value_set[tutorial_lesson_step]
+
+## scopes = { any }
+### Checks the size of a list list_size = { name = X value >= Y } Where X is the name of the list Where Y is a script value
+alias[trigger:list_size] == {
+    name = value[variable_list]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { any }
+### Checks the size of a variable list variable_list_size = { name = X target >= Y } Where X is the name of the variable Where Y is a script value or number
+alias[trigger:local_variable_list_size] = {
+    name = value[local_variable_list]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { any }
+### Saves a temporary target for use during the trigger execution
+alias[trigger:save_temporary_scope_as] = value_set[event_target]
+
+## scopes = { any }
+### Saves a numerical or bool value as an arbitrarily-named temporary target to be referenced later in the same effect save_temporary_scope_value_as = { name = <string> value = x }
+alias[trigger:save_temporary_scope_value_as] = {
+    name = value_set[variable]
+
+    value = value_field
+}
+
+## scopes = { any }
+### can nudity be shown? should_show_nudity = yes/no An interface trigger, can only be used in specific places
+alias[trigger:should_show_nudity] = bool
+
+## scopes = { any }
+### Switch on a trigger for the evaluation of another trigger with an optional fallback trigger.
+alias[trigger:switch] = {
+    trigger = alias_keys_field[trigger]
+
+    ## cardinality = ~1..inf
+    scalar = { alias_name[trigger] = alias_match_left[trigger] }
+
+    ## cardinality = ~1..1
+    fallback = { alias_name[trigger] = alias_match_left[trigger] }
+}
+
+## scopes = { any }
+### Evaluates the triggers if the display_triggers of preceding 'trigger_if' or 'trigger_else_if' is not mettrigger_if = { limit = { <display_triggers> } <triggers> }  trigger_else = { <triggers> }
+alias[trigger:trigger_else] = single_alias_right[trigger_clause]
+
+## scopes = { any }
+### Evaluates the enclosed triggers if the display_triggers of the preceding `trigger_if` or `trigger_else_if` is not met and its own display_trigger of the limit is mettrigger_if = { limit = { <display_triggers> } <triggers> } trigger_else_if = { limit = { <display_triggers> } <triggers> }
+alias[trigger:trigger_else_if] = {
+    ## cardinality = 0..inf
+    limit = single_alias_right[trigger_clause]
+
+    alias_name[trigger] = alias_match_left[trigger]
+}
+
+## scopes = { any }
+### Evaluates the triggers if the display_triggers of the limit are met trigger_if = { limit = { <display_triggers> } <triggers> }
+alias[trigger:trigger_if] = {
+    ## cardinality = 0..inf
+    limit = single_alias_right[trigger_clause]
+
+    alias_name[trigger] = alias_match_left[trigger]
+}
+
+## scopes = { any }
+### Checks the size of a variable list variable_list_size = { name = X target >= Y } Where X is the name of the variable Where Y is a script value or number
+alias[trigger:variable_list_size] = {
+    name = value[variable_list]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { any }
+### Returns true if the sum of weights of fulfilled sub-triggers amount to the specified sum weighted_calc_true_if = { amount = 10 5 = { <trigger> } 15 = { <trigger> } 7 = { <trigger> } }
+alias[trigger:weighted_calc_true_if] = {
+    amount == value_field
+    amount == single_alias_right[formula]
+
+    int = single_alias_right[trigger_clause]
+}
+
+## scopes = { province }
+### Check if the scope object has the specified label has_label = label_key
+alias[trigger:has_label] = <label>
+
+## scopes = { province }
+### Check if the province has the specified terrain type has_terrain = terrain_key
+alias[trigger:has_terrain] = <terrain>
+
+## scopes = { province }
+### Check if the province is on land
+alias[trigger:is_province_land] = bool
+
+## scopes = { country }
+### True if country is independent or permitted to start their own Diplomatic Plays aggressive_diplomatic_plays_permitted = bool
+alias[trigger:aggressive_diplomatic_plays_permitted] = bool
+
+## scopes = { country }
+### Check if Institutions in the country will incur a Bureaucracy shortage eventually
+alias[trigger:approaching_bureaucracy_shortage] = bool
+
+## scopes = { country }
+### Checks if the country in scope can afford the Influence for the specified diplomatic action (pact or ongoing)
+alias[trigger:can_afford_diplomatic_action] = {
+    target = scope[country]
+
+    type = <diplomatic_action>
+}
+
+## scopes = { country }
+### Check if the target country is able to potentially form a nation can_form_nation = <tag>
+alias[trigger:can_form_nation] = <country_formation>
+
+## scopes = { country }
+### Checks if a country can have another country as a particular type of subject
+alias[trigger:can_have_as_subject] = {
+    who = scope[country]
+
+    type = <subject_type>
+}
+
+## scopes = { country }
+### Check if the country is able to have subjects of it sown
+alias[trigger:can_have_subjects] = bool
+
+## scopes = { country }
+### True if a country can research an technology can_research = technology
+alias[trigger:can_research] = <technology>
+
+## scopes = { country }
+### Checks if scoped country can take on a certain amount of scaled debt from another country
+alias[trigger:can_take_on_scaled_debt] = {
+    who = scope[country]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Checks if a culture is one of the primary cultures in the country country_has_primary_culture = <culture>
+alias[trigger:country_has_primary_culture] = scope[culture]
+
+## scopes = { country }
+### Checks if a religion is the state religion in the country country_has_accepted_religion = <religion>
+alias[trigger:country_has_state_religion] = scope[religion]
+
+## scopes = { country }
+### Checks whether the scoped country or any of its subjects owns the entire specified state region country_or_subject_owns_entire_state_region = key
+alias[trigger:country_or_subject_owns_entire_state_region] = <state_region>
+
+## scopes = { country }
+### Compare tier of country tag country_tier = x
+alias[trigger:country_tier] = enum[country_tier]
+
+## scopes = { country }
+### Checks if you're enacting any law. enacting_any_law = bool
+alias[trigger:enacting_any_law] = bool
+
+## scopes = { country }
+### Checks if the institution is expanding expanding_institution = <scope/key>
+alias[trigger:expanding_institution] = <institution>
+## scopes = { country }
+### Checks if the institution is expanding expanding_institution = <scope/key>
+alias[trigger:expanding_institution] = scope[institution]
+
+## scopes = { country }
+### Compares the ratio of GDP the specified country owns in the scoped country
+alias[trigger:gdp_ownership_ratio] = {
+    target = scope[country]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### True if the country is in a war where there is a proposed peace deal has_active_peace_deal = bool
+alias[trigger:has_active_peace_deal] = bool
+
+## scopes = { country }
+### Check if the country has secessionists broken out
+alias[trigger:has_any_secessionists_broken_out] = bool
+
+## scopes = { country }
+### Check if the country has any secessionists growing
+alias[trigger:has_any_secessionists_growing] = bool
+
+## scopes = { country }
+### Checks if scoped country has a particular attitude towards another country
+alias[trigger:has_attitude] = {
+    who = scope[country]
+
+    attitude = enum[diplo_play_attitute]
+}
+
+## scopes = { country }
+### Checks if country in scope has a claim on state/state region/country
+alias[trigger:has_claim] = scope[state]
+## scopes = { country }
+### Checks if country in scope has a claim on state/state region/country
+alias[trigger:has_claim] = scope[state_region]
+## scopes = { country }
+### Checks if country in scope has a claim on state/state region/country
+alias[trigger:has_claim] = scope[country]
+
+## scopes = { country }
+### Checks if the scoped country has completed a certain subgoal has_completed_subgoal = subgoal_key
+alias[trigger:has_completed_subgoal] = <objective_subgoal>
+
+## scopes = { country }
+### Checks if the country is taxing the target good. c:FRA = { has_consumption_tax = g:grain }
+alias[trigger:has_consumption_tax] = scope[goods]
+
+## scopes = { country }
+### Check if the country has convoys being sunk through convoy raiding
+alias[trigger:has_convoys_being_sunk] = bool
+
+## scopes = { country }
+### Checks if two countries have an active diplomatic pact of type
+alias[trigger:has_diplomatic_pact] = {
+    who = scope[country]
+
+    type = <diplomatic_action>
+
+    ## cardinality = 0..1
+    is_initiator = bool
+}
+
+## scopes = { country }
+### Checks if target country is diplomatically relevant for scope country has_diplomatic_relevance = <scope>
+alias[trigger:has_diplomatic_relevance] = <country_definition>
+## scopes = { country }
+### Checks if target country is diplomatically relevant for scope country has_diplomatic_relevance = <scope>
+alias[trigger:has_diplomatic_relevance] = scope[country]
+
+## scopes = { country }
+### Checks if country in scope has recently expelled diplomats of event target has_diplomats_expelled = country
+alias[trigger:has_diplomats_expelled] = <country_definition>
+## scopes = { country }
+### Checks if country in scope has recently expelled diplomats of event target has_diplomats_expelled = country
+alias[trigger:has_diplomats_expelled] = scope[country]
+
+## scopes = { country }
+### Check if the country has a free (of radicals) government reform has_free_government_reform = <yes/no>
+alias[trigger:has_free_government_reform] = bool
+
+## scopes = { country }
+### Checks if the scoped country has the highest GDP has_global_highest_gdp = yes/no
+alias[trigger:has_global_highest_gdp] = bool
+
+## scopes = { country }
+### Checks if the scoped country has the highest weekly innovation has_global_highest_innovation = yes/no
+alias[trigger:has_global_highest_innovation] = bool
+
+## scopes = { country }
+### Is the country's government type as specified has_government_type = key
+alias[trigger:has_government_type] = <government_type>
+
+## scopes = { country }
+### Check if the country has a healthy economy
+alias[trigger:has_healthy_economy] = bool
+
+## scopes = { country }
+### Checks if scope country has a particular type of institution has_institution = <scope/key>
+alias[trigger:has_institution] = <institution>
+## scopes = { country }
+### Checks if scope country has a particular type of institution has_institution = <scope/key>
+alias[trigger:has_institution] = scope[institution]
+
+## scopes = { country }
+### Check if the country has Interest Groups that are insurrectionary
+alias[trigger:has_insurrectionary_interest_groups] = bool
+
+## scopes = { country }
+### True if scope country has an interest marker in target region has_interest_marker_in_region = region scope/tag
+alias[trigger:has_interest_marker_in_region] = <strategic_region>
+## scopes = { country }
+### True if scope country has an interest marker in target region has_interest_marker_in_region = region scope/tag
+alias[trigger:has_interest_marker_in_region] = scope[strategic_region]
+
+## scopes = { country }
+### Check if the country has at least one active journal entry of the specified type has_journal_entry = key
+alias[trigger:has_journal_entry] = <journal_entry>
+
+## scopes = { country }
+### Checks if a country has a certain Law active
+alias[trigger:has_law] = scope[law_type]
+
+## scopes = { country }
+### Checks if the scoped country has a certain objective type has_objective = objective_type_key
+alias[trigger:has_objective] = <objective>
+
+## scopes = { country }
+### Checks if country in scope has an overlapping interest marker with any of target country's interests has_overlapping_interests = <scope>
+alias[trigger:has_overlapping_interests] = <country_definition>
+## scopes = { country }
+### Checks if country in scope has an overlapping interest marker with any of target country's interests has_overlapping_interests = <scope>
+alias[trigger:has_overlapping_interests] = scope[country]
+
+## scopes = { country }
+### Check if the country has any researchable technology left.
+alias[trigger:has_researchable_technology] = bool
+
+## scopes = { country }
+### Check if the country has revolutionary uprising
+alias[trigger:has_revolution] = bool
+
+## scopes = { country }
+### Does the country's government include the named IG
+alias[trigger:has_ruling_interest_group] = <interest_group>
+
+## scopes = { country }
+### Checks if scoped country has a particular secret goal towards another country
+alias[trigger:has_secret_goal] = {
+    who = scope[country]
+    who = <country_definition>
+
+    secret_goal = enum[secret_goal]
+}
+
+## scopes = { country }
+### Check if country has a state in the state region has_state_in_state_region = key
+alias[trigger:has_state_in_state_region] = <state_region>
+
+## scopes = { country }
+### Checks if country in scope has a strategic adjacency (direct/coastal/wargoal adjacency) to target state/country has_strategic_adjacency = <scope>
+alias[trigger:has_strategic_adjacency] = scope[state]
+## scopes = { country }
+### Checks if country in scope has a strategic adjacency (direct/coastal/wargoal adjacency) to target state/country has_strategic_adjacency = <scope>
+alias[trigger:has_strategic_adjacency] = scope[country]
+
+## scopes = { country }
+### Checks if country in scope has a particular AI strategy has_strategy = <key>
+alias[trigger:has_strategy] = <ai_strategy>
+
+## scopes = { country }
+### Checks if country in scope is subject or overlord of event target has_subject_relation_with = country
+alias[trigger:has_subject_relation_with] = <country_definition>
+## scopes = { country }
+### Checks if country in scope is subject or overlord of event target has_subject_relation_with = country
+alias[trigger:has_subject_relation_with] = scope[country]
+
+## scopes = { country }
+### Does the country have the required progress for an technology has_technology_progress = { technology = X progress = Y } Where X is an technology and Y is a fixed point
+alias[trigger:has_technology_progress] == {
+    technology = <technology>
+
+    progress == value_field
+    progress == single_alias_right[formula]
+}
+
+## scopes = { country }
+### True if a country has researched an technology has_technology_researched = <scope/key>
+alias[trigger:has_technology_researched] = scope[technology]
+## scopes = { country }
+### True if a country has researched an technology has_technology_researched = <scope/key>
+alias[trigger:has_technology_researched] = <technology>
+
+## scopes = { country }
+### Check if a country has a truce with a different target country has_truce_with = c:GBR
+alias[trigger:has_truce_with] = <country_definition>
+## scopes = { country }
+### Check if a country has a truce with a different target country has_truce_with = c:GBR
+alias[trigger:has_truce_with] = scope[country]
+
+## scopes = { country }
+### Checks if country in scope is at war with event target has_war_with = country
+alias[trigger:has_war_with] = <country_definition>
+## scopes = { country }
+### Checks if country in scope is at war with event target has_war_with = country
+alias[trigger:has_war_with] = scope[country]
+
+## scopes = { country }
+### Check if country is wasting any of its produced construction.
+alias[trigger:has_wasted_construction] = bool
+
+## scopes = { country }
+### Check if the country is currently in default
+alias[trigger:in_default] = bool
+
+## scopes = { country }
+### Check if the country is in election campaign period in_election_campaign = <yes/no>
+alias[trigger:in_election_campaign] = bool
+
+## scopes = { country }
+### Compares the level of investment in an institution institution_investment_level = { institution = <key> value = <comparator value> }
+alias[trigger:institution_investment_level] == {
+    institution = <institution>
+
+    value == int_value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### True if country scope is controlled by an AI is_ai = bool
+alias[trigger:is_ai] = bool
+
+## scopes = { country }
+### Check if the country is at war
+alias[trigger:is_at_war] = bool
+
+## scopes = { country }
+### Check if a country is banning a good is_banning_goods = <goods key/scope>
+alias[trigger:is_banning_goods] = scope[goods]
+## scopes = { country }
+### Check if a country is banning a good is_banning_goods = <goods key/scope>
+alias[trigger:is_banning_goods] = <good>
+
+## scopes = { country }
+### Check if construction in a state is paused.
+alias[trigger:is_construction_paused] = bool
+
+## scopes = { country }
+### Checks if the scoped country is alive, i.e. if it has at least one state on the map and can be interacted with is_country_alive = yes/no
+alias[trigger:is_country_alive] = bool
+## scopes = { country }
+### Checks if the scoped country is alive, i.e. if it has at least one state on the map and can be interacted with is_country_alive = yes/no
+alias[trigger:is_country_alive] = scope[country]
+
+## scopes = { country }
+### Checks the countrys type is_country_type = country type
+alias[trigger:is_country_type] = <country_type>
+
+## scopes = { country }
+### True if country is a committed participant of any diplomatic play is_diplomatic_play_participant = bool
+alias[trigger:is_diplomatic_play_committed_participant] = bool
+
+## scopes = { country }
+### Checks if country in scope is in a diplomatic play against event target is_diplomatic_play_enemy_of = country
+alias[trigger:is_diplomatic_play_enemy_of] = <country_definition>
+## scopes = { country }
+### Checks if country in scope is in a diplomatic play against event target is_diplomatic_play_enemy_of = country
+alias[trigger:is_diplomatic_play_enemy_of] = scope[country]
+
+## scopes = { country }
+### True if country is the initiator of any diplomatic play is_diplomatic_play_initiator = bool
+alias[trigger:is_diplomatic_play_initiator] = bool
+
+## scopes = { country }
+### True if country is the target of any diplomatic play is_diplomatic_play_target = bool
+alias[trigger:is_diplomatic_play_target] = bool
+
+## scopes = { country }
+### True if country is a undecided participant of any diplomatic play is_diplomatic_play_participant = bool
+alias[trigger:is_diplomatic_play_undecided_participant] = bool
+
+## scopes = { country }
+### Checks if country in scope is a direct subject (not subject-of-subject) of event target is_subject_of = country
+alias[trigger:is_direct_subject_of] = <country_definition>
+## scopes = { country }
+### Checks if country in scope is a direct subject (not subject-of-subject) of event target is_subject_of = country
+alias[trigger:is_direct_subject_of] = scope[country]
+
+## scopes = { country }
+### Checks if the scoped country is enacting a specific law type. is_enacting_law = law_type:law_conscription
+alias[trigger:is_enacting_law] = scope[law_type]
+
+## scopes = { country }
+### Are you expanding an institution is_expanding_institution = <yes>/<no>
+alias[trigger:is_expanding_institution] = bool
+
+## scopes = { country }
+### Checks if a country is the home country for target country
+alias[trigger:is_home_country_for] = <country_definition>
+## scopes = { country }
+### Checks if a country is the home country for target country
+alias[trigger:is_home_country_for] = scope[country]
+
+## scopes = { country }
+### Check if the country is part of a customs union
+alias[trigger:is_in_customs_union] = bool
+
+## scopes = { country }
+### Checks if country in scope is in war on the same side as event target is_in_war_together = country
+alias[trigger:is_in_war_together] = <country_definition>
+## scopes = { country }
+### Checks if country in scope is in war on the same side as event target is_in_war_together = country
+alias[trigger:is_in_war_together] = scope[country]
+
+## scopes = { country }
+### True if country is a junior country in a customs custom is_junior_in_customs_union = bool
+alias[trigger:is_junior_in_customs_union] = bool
+
+## scopes = { country }
+### True if country scope is a player is_local_player = bool
+alias[trigger:is_local_player] = bool
+
+## scopes = { country }
+### Check if the country is in the process of dropping in power ranking
+alias[trigger:is_losing_power_rank] = bool
+
+## scopes = { country }
+### Checks if the scoped country is owed a obligation by the target country is_owed_obligation_by = c:FRA
+alias[trigger:is_owed_obligation_by] = <country_definition>
+## scopes = { country }
+### Checks if the scoped country is owed a obligation by the target country is_owed_obligation_by = c:FRA
+alias[trigger:is_owed_obligation_by] = scope[country]
+
+## scopes = { country }
+### True if country scope is a player is_player = bool
+alias[trigger:is_player] = bool
+
+## scopes = { country }
+### Check if the country is actively researching a tech is_researching_technology = <scope/key/any>
+alias[trigger:is_researching_technology] = <technology>
+## scopes = { country }
+### Check if the country is actively researching a tech is_researching_technology = <scope/key/any>
+alias[trigger:is_researching_technology] = any
+## scopes = { country }
+### Check if the country is actively researching a tech is_researching_technology = <scope/key/any>
+alias[trigger:is_researching_technology] = scope[technology]
+
+## scopes = { country }
+### Check if the country is actively researching a tech category is_researching_technology_category = <key/any>
+alias[trigger:is_researching_technology_category] = any
+## scopes = { country }
+### Check if the country is actively researching a tech category is_researching_technology_category = <key/any>
+alias[trigger:is_researching_technology_category] = <technology>
+
+## scopes = { country interest_group political_movement }
+### Check if the country, movement or interest group is secessionist
+alias[trigger:is_secessionist] = bool
+
+## scopes = { country }
+### True if country is a subject is_subject = bool
+alias[trigger:is_subject] = bool
+
+## scopes = { country }
+### Checks if country in scope is subject (or subject-of-subject) of event target is_subject_of = country
+alias[trigger:is_subject_of] = <country_definition>
+## scopes = { country }
+### Checks if country in scope is subject (or subject-of-subject) of event target is_subject_of = country
+alias[trigger:is_subject_of] = scope[country]
+
+## scopes = { country }
+### Checks the country's subject type is_subject_type = subject type
+alias[trigger:is_subject_type] = <subject_type>
+
+## scopes = { country }
+### Check if scope country is supporting a unification candidate for a specific country formation is_supporting_unification_candidate = { who = c:PRU country_formation = GER }
+alias[trigger:is_supporting_unification_candidate] = {
+    who = scope[country]
+
+    country_formation = <country_formation.major>
+}
+
+## scopes = { country }
+### Check if a country is taxing a good has_embargo = <goods key/scope>
+alias[trigger:is_taxing_goods] = <good>
+## scopes = { country }
+### Check if a country is taxing a good has_embargo = <goods key/scope>
+alias[trigger:is_taxing_goods] = scope[goods]
+
+## scopes = { country }
+### Check if scope country is a unification candidate for country tag has_country_unification_candidate = GER
+alias[trigger:is_unification_candidate] = <country_formation.major>
+
+## scopes = { country }
+### Check if the scoped country is violating the sovereignty of a target country is_violating_sovereignty_of = c:GBR
+alias[trigger:is_violating_sovereignty_of] = <country_definition>
+## scopes = { country }
+### Check if the scoped country is violating the sovereignty of a target country is_violating_sovereignty_of = c:GBR
+alias[trigger:is_violating_sovereignty_of] = scope[country]
+
+## scopes = { country }
+### Checks if country is producing the most of a certain good leading_producer_of = g:luxury_clothes
+alias[trigger:leading_producer_of] = scope[goods]
+
+## scopes = { country }
+### Check if any other country is part of this country's customs union leads_customs_union = bool
+alias[trigger:leads_customs_union] = bool
+
+## scopes = { country }
+### Checks if country in scope owes a obligation to event target owes_obligation_to = country
+alias[trigger:owes_obligation_to] = <country_definition>
+## scopes = { country }
+### Checks if country in scope owes a obligation to event target owes_obligation_to = country
+alias[trigger:owes_obligation_to] = scope[country]
+
+## scopes = { country }
+### Check if country owns entire region owns_entire_state_region = key
+alias[trigger:owns_entire_state_region] = <state_region>
+
+## scopes = { country }
+### Does country own the treaty port in assigned state region owns_treaty_port_in = key
+alias[trigger:owns_treaty_port_in] = <state_region>
+
+## scopes = { country }
+### Checks whether the scoped country has <percent> of its population belonging to the specified pop type scope:example_country = { 	pop_type_percent_country = { 		pop_type = <pop_type> 		percent <compare operator (<,>,= and so on)> <percent> 	} }
+alias[trigger:pop_type_percent_country] = {
+    ## cardinality = 0..1
+    pop_type = <pop_type>
+
+    ## cardinality = 0..1
+    target = scope[pop_type]
+
+    ## cardinality = 0..1
+    percent == value_field[-1..1]
+    ## cardinality = 0..1
+    percent == single_alias_right[formula]
+
+    ## cardinality = 0..1
+    value == value_field[-1..1]
+    ## cardinality = 0..1
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Check if the country is lacking a primary wargoal in any diplomatic play it is part of
+alias[trigger:should_set_wargoal] = {
+    target = scope[diplomatic_play]
+
+    ## cardinality = 0..1
+    value = bool
+}
+
+## scopes = { country }
+### Checks if the institution is shrinking expanding_institution = <scope/key>
+alias[trigger:shrinking_institution] = scope[institution]
+## scopes = { country }
+### Checks if the institution is shrinking expanding_institution = <scope/key>
+alias[trigger:shrinking_institution] = <institution>
+
+## scopes = { country }
+### Check if the country is currently running a weekly deficit and taking loans to compensate
+alias[trigger:taking_loans] = bool
+
+## scopes = { country }
+### Compares the overall tax level of scoped country tax_level = <level>
+alias[trigger:tax_level] == enum[wage_level]
+
+## scopes = { pop }
+### Checks if the scoped pop has ongoing cultural assimilation has_ongoing_assimilation = yes
+alias[trigger:has_ongoing_assimilation] = bool
+
+## scopes = { pop }
+### Checks if the scoped pop has ongoing religious conversion has_ongoing_conversion = yes
+alias[trigger:has_ongoing_conversion] = bool
+
+## scopes = { pop }
+### Checks if pop has specific culture has_pop_culture = culture
+alias[trigger:has_pop_culture] = <culture>
+
+## scopes = { pop }
+### Checks if pop has specific religion has_religion = religion
+alias[trigger:has_pop_religion] = <religion>
+
+## scopes = { pop }
+### Check if the Pop has the state religion
+alias[trigger:has_state_religion] = bool
+
+## scopes = { pop }
+### Check if the pop is employed
+alias[trigger:is_employed] = bool
+
+## scopes = { pop }
+### Checks if pop is of specified type is_pop_type = poptype
+alias[trigger:is_pop_type] = <pop_type>
+
+## scopes = { pop }
+### Checks if pop is working in a specific building type pop_employment_building = building
+alias[trigger:pop_employment_building] = <building>
+
+## scopes = { pop }
+### Checks if pop is working in a specific building type pop_employment_building = building
+alias[trigger:pop_employment_building_group] = <building_group>
+
+## scopes = { pop }
+### Checks if pop's culture is primary pop_has_primary_culture = bool
+alias[trigger:pop_has_primary_culture] = bool
+
+## scopes = { pop }
+### Compares the scoped pop's acceptance against an acceptence value
+alias[trigger:pop_acceptance] == enum[acceptance_status]
+
+## scopes = { pop }
+### Checks the strata of the scoped pop strata >= rich/middle/poor
+alias[trigger:strata] == enum[pop_strata]
+
+## scopes = { building }
+### Check if building has a shortage of any of its inputs building_has_goods_shortage = yes/no
+alias[trigger:building_has_goods_shortage] = bool
+
+## scopes = { building }
+### Check if a building supports any units which have been deployed outside of home HQ
+alias[trigger:has_deployed_units] == bool
+
+## scopes = { building }
+### Checks if a scoped building has the specified production method active has_active_production_method = key
+alias[trigger:has_active_production_method] = <production_method>
+
+## scopes = { building }
+### Checks whether the amount of employees of a certain poptype are above or below a given percentage of the total amount the building can currently hire. I.e. if a building is at 80% (given as 0.8) of its current hiring capacity for Shopkeepers, for example. has_employee_slots_filled = { pop_type = X percent = Y } Where X is a pop type and Y is a fixed point
+alias[trigger:has_employee_slots_filled] = {
+    pop_type = <pop_type>
+
+    percent == value_field[-1..1]
+    percent == single_alias_right[formula]
+}
+
+## scopes = { building }
+### Checks if a building failed to hire someone last week has_failed_hires = yes/no
+alias[trigger:has_failed_hires] = bool
+
+## scopes = { building }
+### Check if a building is buildable = yes (default) is_buildable = yes/no
+alias[trigger:is_buildable] = bool
+
+## scopes = { building }
+### True if scope is a building of given group building_group = building
+alias[trigger:is_building_group] = <building_group>
+
+## scopes = { building }
+### True if scope is a building of given type is_building_type = building
+alias[trigger:is_building_type] = <building>
+
+## scopes = { building }
+### Check if a building is is_government_funded is_government_funded = yes/no
+alias[trigger:is_government_funded] = bool
+
+## scopes = { building }
+### Check if a building is being subsidized is_subsidized = yes/no
+alias[trigger:is_subsidized] = bool
+
+## scopes = { building }
+### Check if a building is a subsistence building is_subsistence_building = yes/no
+alias[trigger:is_subsistence_building] = bool
+
+## scopes = { building }
+### Checks if building is under construction is_under_construction = bool
+alias[trigger:is_under_construction] = bool
+
+## scopes = { goods market_goods }
+### Check if a goods or market goods is tradeable is_tradeable = yes/no
+alias[trigger:is_tradeable] = bool
+
+## scopes = { diplomatic_pact }
+### Checks if diplomatic pact is in danger of breaking is_diplomatic_pact_in_danger = yes
+alias[trigger:is_diplomatic_pact_in_danger] = bool
+
+## scopes = { war }
+### Checks if war has a certain war goal type has_war_goal = return_state
+alias[trigger:has_war_goal] = <war_goal_type>
+
+## scopes = { war }
+### Checks the war support of the target country in the scoped war has_war_support = { target = c:GBR value > 50 }
+alias[trigger:has_war_support] = {
+    target = scope[country]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { war }
+### Check if the target country is participant in a war
+alias[trigger:is_war_participant] = <country_definition>
+## scopes = { war }
+### Check if the target country is participant in a war
+alias[trigger:is_war_participant] = scope[country]
+
+## scopes = { war }
+### Check if country is warleader in war
+alias[trigger:is_warleader] = <country_definition>
+## scopes = { war }
+### Check if country is warleader in war
+alias[trigger:is_warleader] = scope[country]
+
+## scopes = { war }
+### checks the number of casualties for a specific country in the scoped war num_country_casualties = { target = country value < 5000 }
+alias[trigger:num_country_casualties] = {
+    target = scope[country]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { war }
+### checks the number of dead for a specific country in the scoped war num_country_dead = { target = country value < 5000 }
+alias[trigger:num_country_dead] = {
+    target = scope[country]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { war }
+### checks the number of wounded for a specific country in the scoped war num_country_wounded = { target = country value < 5000 }
+alias[trigger:num_country_wounded] = {
+    target = scope[country]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { market state }
+### True if a state has an active building type has_active_building = building
+alias[trigger:has_active_building] = <building>
+
+## scopes = { country building character institution interest_group journal_entry political_movement power_bloc state }
+### Check if a supported scope has a certain timed modifier
+alias[trigger:has_modifier] = <modifier_container>
+
+## scopes = { political_movement }
+### Check if a political movement is a particular type is_political_movement_type = movement_to_enact
+alias[trigger:is_political_movement_type] = <political_movement>
+
+## scopes = { interest_group }
+### True if IG scope has a party has_party = bool
+alias[trigger:has_party] = bool
+
+## scopes = { political_movement }
+### Check if scoped movement is being bolstered
+alias[trigger:is_being_bolstered] = bool
+
+## scopes = { political_movement }
+### Check if scoped movement is being suppressed
+alias[trigger:is_being_suppressed] = bool
+
+## scopes = { interest_group }
+### True if IG scope is in the government is_in_government = bool
+alias[trigger:is_in_government] = bool
+
+## scopes = { country interest_group political_movement }
+### True if IG scope is contributing to a brewing revolution is_insurrectionary = bool
+alias[trigger:is_insurrectionary] = bool
+
+## scopes = { character interest_group }
+### Checks if Interest Group is of a certain type is_interest_group_type = x
+alias[trigger:is_interest_group_type] = <interest_group>
+
+## scopes = { interest_group }
+### True if IG scope is marginal is_marginal = bool
+alias[trigger:is_marginal] = bool
+
+## scopes = { interest_group }
+### Checks if Interest Group is a member of target party is_member_of_party = <party>
+alias[trigger:is_member_of_party] = scope[party]
+
+## scopes = { interest_group }
+### True if IG scope is influential is_powerful = bool
+alias[trigger:is_powerful] = bool
+
+## scopes = { interest_group }
+### Checks if Interest Group is of the same IG type as target is_interest_group_type = scope:neighbor_leading_ig
+alias[trigger:is_same_interest_group_type] = scope[interest_group]
+
+## scopes = { interest_group }
+### Compares an interest groups most powerful strata
+alias[trigger:most_powerful_strata] = enum[strata]
+
+## scopes = { party }
+### Checks if the target interest group is a member of scope party has_party_member = <ig>
+alias[trigger:has_party_member] = scope[interest_group]
+
+## scopes = { party }
+### Checks if the target party is same as scoped party. Will only work on exact same party object, meaning you can't compare across countries. is_party = <party>
+alias[trigger:is_party] = scope[party]
+
+## scopes = { party }
+### Checks if the scoped party's type is the specified one is_party_type = party_type_database_key
+alias[trigger:is_party_type] = <party>
+
+## scopes = { party }
+### Checks if Party is of the same party type as target is_same_party_type_as = scope:neighboring_party
+alias[trigger:is_same_party_type] = scope[party]
+
+## scopes = { theater }
+### Checks if a theater is a land theater is_land_theater = bool
+alias[trigger:is_land_theater] = bool
+
+## scopes = { state }
+### Checks if the building of a particular type in scoped state is able to active the specified production method can_activate_production_method = { building_type = <key> production_method = <key> }
+alias[trigger:can_activate_production_method] = {
+    building_type = <building>
+
+    production_method = <production_method>
+}
+
+## scopes = { state }
+### Check if a state has any pops currently in the process of assimilating.
+alias[trigger:has_assimilating_pops] = bool
+
+## scopes = { state }
+### Checks if a state is claimed by a country any_state = { 	owner = root 	has_claim_by = c:MEX }
+alias[trigger:has_claim_by] = <country_definition>
+## scopes = { state }
+### Checks if a state is claimed by a country any_state = { 	owner = root 	has_claim_by = c:MEX }
+alias[trigger:has_claim_by] = scope[country]
+
+## scopes = { state }
+### Check if a state has any pops currently in the process of converting.
+alias[trigger:has_converting_pops] = bool
+
+## scopes = { state }
+### Checks if scope state has a particular type of decree has_decree = <key>
+alias[trigger:has_decree] = <decree>
+
+## scopes = { state }
+### Checks if the specificed building group is allowed in the scoped state. Used to check if a state can potentially produce a resource has_potential_resource = bg_rubber_plantations
+alias[trigger:has_potential_resource] = <building>
+
+## scopes = { state }
+### Checks if scoped state region has a certain trait has_state_trait = key
+alias[trigger:has_state_trait] = <state_trait>
+
+## scopes = { state }
+### True if IG in scope has scripted political strength in state ig_state_pol_strength_share = { 	target = scope:target_ig 	value = 0.3 }
+alias[trigger:ig_state_pol_strength_share] = {
+    target = scope[interest_group]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { state }
+### Check if state is the capital of the owner = bool
+alias[trigger:is_capital] = bool
+
+## scopes = { state }
+### Check if a state borders a (non-impassable) sea region or if a country contains any such state.
+alias[trigger:is_coastal] = bool
+
+## scopes = { state }
+### Checks if state is homeland of any of the target country's primary cultures is_homeland_of_country_cultures = <country>
+alias[trigger:is_homeland_of_country_cultures] = <country_definition>
+## scopes = { state }
+### Checks if state is homeland of any of the target country's primary cultures is_homeland_of_country_cultures = <country>
+alias[trigger:is_homeland_of_country_cultures] = scope[country]
+
+## scopes = { state }
+### Check if a state has any chance to split off into a revolutionary or seceding country is_in_revolt = yes/no.
+alias[trigger:is_in_revolt] = bool
+
+## scopes = { state }
+### Check if state is incorporated = bool
+alias[trigger:is_incorporated] = bool
+
+## scopes = { state }
+### Check if a state is isolated from its market
+alias[trigger:is_isolated_from_market] = bool
+
+## scopes = { state }
+### Check if state is the largest in the state region = bool
+alias[trigger:is_largest_state_in_region] = bool
+
+## scopes = { state }
+### Mass migration target is state. any_state = { limit = { owner = ROOT is_mass_migration_target = yes } }
+alias[trigger:is_mass_migration_target] = bool
+
+## scopes = { state }
+### Checks if the building of a particular type in scoped state has the specified production method active is_production_method_active = { building_type = <key> production_method = <key> }
+alias[trigger:is_production_method_active] = {
+    building_type = <building>
+
+    production_method = <production_method>
+}
+
+## scopes = { state }
+### Check if state borders a sea region (regular or impassable) is_sea_adjacent = yes/no
+alias[trigger:is_sea_adjacent] = bool
+
+## scopes = { state }
+### Check if a state employs or has the potential to employ slaves.
+alias[trigger:is_slave_state] = bool
+
+## scopes = { state }
+### Checks if the scoped state is a split state. scope:example_state = { is_split_state = yes }
+alias[trigger:is_split_state] = bool
+
+## scopes = { state }
+### Checks if state is target of any wargoal in wars involving a specific country has_war_goal = <country>
+alias[trigger:is_target_of_wargoal] = <country_definition>
+## scopes = { state }
+### Checks if state is target of any wargoal in wars involving a specific country has_war_goal = <country>
+alias[trigger:is_target_of_wargoal] = scope[country]
+
+## scopes = { state }
+### Checks if the scoped state is a treaty port is_treaty_port = yes/no
+alias[trigger:is_treaty_port] = bool
+
+## scopes = { state }
+### Check if state is under colonization is_under_colonization = yes/no
+alias[trigger:is_under_colonization] = bool
+
+## scopes = { state }
+### Check if state has a shortage on any of its building inputs state_has_goods_shortage = yes/no
+alias[trigger:state_has_goods_shortage] = bool
+
+## scopes = { market_goods }
+### Check if the market goods is instrumental in running the bureaucratic machine
+alias[trigger:is_consumed_by_government_buildings] = bool
+
+## scopes = { market_goods }
+### Check if the goods is instrumental in running the war machine
+alias[trigger:is_consumed_by_military_buildings] = bool
+
+## scopes = { market_goods }
+### Check if market goods has a shortage in the market market_goods_has_goods_shortage = yes/no
+alias[trigger:market_goods_has_goods_shortage] = bool
+
+## scopes = { state_region }
+### Checks if scoped state region contains the capital of target tag contains_capital_of = country scope/tag
+alias[trigger:contains_capital_of] = scope[country]
+## scopes = { state_region }
+### Checks if scoped state region contains the capital of target tag contains_capital_of = country scope/tag
+alias[trigger:contains_capital_of] = <country_definition>
+
+## scopes = { state_region }
+### Checks if scoped state region is a homeland of target culture is_homeland = culture scope/name
+alias[trigger:is_homeland] = scope[culture]
+## scopes = { state_region }
+### Checks if scoped state region is a homeland of target culture is_homeland = culture scope/name
+alias[trigger:is_homeland] = <culture>
+
+## scopes = { state_region }
+### Check if the state region is on land
+alias[trigger:is_state_region_land] = bool
+
+## scopes = { state_region }
+### Check remaining amount of resource, like gold mines in a state remaining_undepleted = { 	type = building_gold_mine 	amount > 1 }
+alias[trigger:remaining_undepleted] = {
+    type = <building>
+
+    amount == value_field
+    amount == single_alias_right[formula]
+}
+
+## scopes = { journal_entry }
+### Check if the journal entry's goal has been met is_goal_complete = yes/no
+alias[trigger:is_goal_complete] = bool
+
+## scopes = { journal_entry }
+### Check if the journal entry is progressing is_progressing = yes/no
+alias[trigger:is_progressing] = bool
+
+## scopes = { country state }
+### Compares loyalist fraction in pops in state or country, all parameters except value are optional loyalist_fraction = { value = x pop_type = <key> strata = <key> culture = <key/scope> religion = <key/scope> }
+alias[trigger:loyalist_fraction] = {
+    ## cardinality = 0..1
+    pop_type = <pop_type>
+
+    ## cardinality = 0..1
+    strata = enum[pop_strata]
+
+    ## cardinality = 0..1
+    culture = <culture>
+
+    ## cardinality = 0..1
+    culture = scope[culture]
+
+    ## cardinality = 0..1
+    religion = <religion>
+
+    ## cardinality = 0..1
+    religion = scope[religion]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country state }
+### Compares radical fraction in pops in state or country, all parameters except value are optional radical_fraction = { value = x pop_type = <key> strata = <key> culture = <key/scope> religion = <key/scope> }
+alias[trigger:radical_fraction] = {
+    ## cardinality = 0..1
+    pop_type = <pop_type>
+
+    ## cardinality = 0..1
+    strata = enum[pop_strata]
+
+    ## cardinality = 0..1
+    culture = <culture>
+
+    ## cardinality = 0..1
+    culture = scope[culture]
+
+    ## cardinality = 0..1
+    religion = <religion>
+
+    ## cardinality = 0..1
+    religion = scope[religion]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { diplomatic_play }
+### Checks if diplomatic play has a certain war goal type has_play_goal = return_state
+alias[trigger:has_play_goal] = <war_goal_type>
+
+## scopes = { diplomatic_play }
+### Checks who the initiator of a diplomatic play is initiator_is = country
+alias[trigger:initiator_is] = <country_definition>
+## scopes = { diplomatic_play }
+### Checks who the initiator of a diplomatic play is initiator_is = country
+alias[trigger:initiator_is] = scope[country]
+
+## scopes = { diplomatic_play }
+### Checks diplomatic play is of a certain type is_diplomatic_play_type = play type
+alias[trigger:is_diplomatic_play_type] = <diplomatic_play>
+
+## scopes = { diplomatic_pact }
+### Checks diplomatic pact is of a certain action type
+alias[trigger:is_diplomatic_action_type] = <diplomatic_action>
+
+## scopes = { diplomatic_play }
+### True if the diplomatic play has escalated into war is_war = bool
+alias[trigger:is_war] = bool
+
+## scopes = { diplomatic_play }
+### Checks who the target of a diplomatic play is target_is = country
+alias[trigger:target_is] = <country_definition>
+## scopes = { diplomatic_play }
+### Checks who the target of a diplomatic play is target_is = country
+alias[trigger:target_is] = scope[country]
+
+## scopes = { country }
+### Compares the military wage level of scoped country
+alias[trigger:military_wage_level] == enum[wage_level]
+
+## scopes = { country }
+### Compares the government wage level of scoped country
+alias[trigger:government_wage_level] == enum[wage_level]
+
+## scopes = { battle_side }
+### True if the battle side currently has a condition with the given key
+alias[trigger:has_battle_condition] = <battle_condition>
+
+## scopes = { country }
+### Checks that a country has a certain percentage of a specific army unit type
+alias[trigger:country_army_unit_type_fraction] = {
+    target = scope[combat_unit_type]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { military_formation }
+### Checks that a formation has a certain percentage of a specific army unit type
+alias[trigger:formation_army_unit_type_fraction] = {
+    target = scope[combat_unit_type]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Checks that a countries army has a certain percentage of units with a specific monbilization option
+alias[trigger:army_mobilization_option_fraction] = {
+    target = scope[mobilization_option]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Check if the country can establish a new companyTraits: yes/no
+alias[trigger:can_establish_company] = bool
+
+## scopes = { character }
+### Checks if character is based on a specific template
+alias[trigger:has_template] = <character_template>
+
+## scopes = { country }
+### Checks if the scoped country can have mass migration to target country
+alias[trigger:country_can_have_mass_migration_to] = scope[country]
+
+## scopes = { country }
+### Checks the sum of building levels for a building group in a country
+alias[trigger:country_has_building_group_levels] = {
+    type = scope[building_group]
+    type = <building_group>
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Checks the sum of building levels for a building type in a country
+alias[trigger:country_has_building_type_levels] = {
+    target = scope[building_type]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Checks if a company of the specified type exists in scope country
+alias[trigger:has_company] = scope[company_type]
+
+## scopes = { character }
+### Checks if character has a Military Formation
+alias[trigger:has_military_formation] = bool
+
+## scopes = { military_formation }
+### Checks that a formation has a specific mobilization option
+alias[trigger:has_mobilization_option] = scope[mobilization_option]
+
+## scopes = { state }
+### Checks if any Building in a scoped State maintains any Combat Units that are currently mobilizing
+alias[trigger:has_mobilizing_unit] = bool
+
+## scopes = { new_combat_unit }
+### Checks if a Combat Unit is of the specified type
+alias[trigger:has_unit_type] = scope[combat_unit_type]
+
+## scopes = { country }
+### Checks if country in scope is adjacent to a target country
+alias[trigger:is_adjacent_to_country] = scope[country]
+
+## scopes = { country }
+### Checks if country in scope is adjacent to a target state
+alias[trigger:is_adjacent_to_state] = scope[state]
+
+## scopes = { military_formation }
+### Checks if a military formation is Army
+alias[trigger:is_army] = bool
+
+## scopes = { country }
+### Checks if country in scope is in a diplomatic play together with event target
+alias[trigger:is_diplomatic_play_ally_of] = scope[country]
+
+## scopes = { country }
+### Checks if country in scope is involved in the same diplomatic play as event target
+alias[trigger:is_diplomatic_play_involved_with] = scope[country]
+
+## scopes = { country }
+### Checks if country in scope is a committed participant in the same diplomatic play as event target
+alias[trigger:is_diplomatic_play_participant_with] = scope[country]
+
+## scopes = { military_formation }
+### Checks if a military formation is Fleet
+alias[trigger:is_fleet] = bool
+
+## scopes = { diplomatic_pact }
+### Check if a diplomatic pact has a forced duration due to reasons such as a sway or obligationTraits: yes/no
+alias[trigger:is_forced_pact] = bool
+
+## scopes = { military_formation }
+### Checks if the Military Formation is fully mobilized
+alias[trigger:is_fully_mobilized] = bool
+
+## scopes = { country }
+### Checks if the country has been set to be immune to revolutions via set_immune_to_revolutions; Warning: This does not check if the country is naturally immune to revolutions due to for example being a revolutionary country itself, only for the effects of
+alias[trigger:is_immune_to_revolutions] = bool
+
+## scopes = { country }
+### Checks if the country is in a power bloc
+alias[trigger:is_in_power_bloc] = bool
+
+## scopes = { country }
+### Checks if the scoped country is the origin of mass migration
+alias[trigger:is_mass_migration_origin] = bool
+
+## scopes = { country }
+### Checks if the scoped country origin of mass migration of specific culture
+alias[trigger:is_mass_migration_origin_of_culture] = scope[culture]
+
+## scopes = { country }
+### Determines the fraction of battles the target country has lost in the target war, weighted by manpower size of all battles in the war
+alias[trigger:size_weighted_lost_battles_fraction] = {
+    target = scope[war]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { state_goods }
+### Check if state goods has a shortage in a state, but NOT in the whole market
+alias[trigger:state_goods_has_local_goods_shortage] = bool
+
+## scopes = { state }
+### Checks the sum of building levels for a building group in a state
+alias[trigger:state_has_building_group_levels] = {
+    type = scope[building_group]
+    type = <building_group>
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { state }
+### Checks the sum of building levels for a building type in a state
+alias[trigger:state_has_building_type_levels] = {
+    target = scope[building_type]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { journal_entry }
+### Checks scripted progress bar progress
+alias[trigger:scripted_bar_progress] = {
+    name = <scripted_progress_bar>
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { power_bloc }
+### Checks whether power bloc has the provided principle
+alias[trigger:has_principle] = scope[power_bloc_principle]
+
+## scopes = { power_bloc }
+### Checks whether power bloc has the provided principle group
+alias[trigger:has_principle_group] = scope[power_bloc_principle_group]
+
+## scopes = { power_bloc }
+### Checks whether power bloc has the provided identity
+alias[trigger:has_identity] = scope[power_bloc_identity]
+
+## scopes = { country }
+### Checks whether country is leader of a power_bloc
+alias[trigger:is_power_bloc_leader] == bool
+
+## scopes = { power_bloc }
+### Checks whether country has a leverage advantage of a specific value over another
+alias[trigger:leverage_advantage] = {
+    target = scope[country]
+    target = <country>
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Checks whether country is in the same power bloc
+alias[trigger:is_in_same_power_bloc] = scope[country]
+
+## scopes = { interest_group }
+### Checks whether an interest group is in the government and the strongest
+alias[trigger:is_strongest_ig_in_government] = bool
+
+## scopes = { country }
+### Checks whether a country was formed from another one
+alias[trigger:was_formed_from] = <country_definition>
+
+## scopes = { political_lobby }
+### Checks whether a political lobby is of a specific type
+alias[trigger:is_political_lobby_type] = <political_lobby>
+
+## scopes = { country }
+### Checks whether country is in a customs union with another country
+alias[trigger:is_in_customs_union_with] = scope[country]
+
+## scopes = { country }
+### Checks whether a country can reach a specific market
+alias[trigger:is_market_reachable_for_trade] = scope[market]
+
+## scopes = { country }
+### Checks whether a country borders another
+alias[trigger:has_strategic_land_adjacency] = scope[country]
+
+## scopes = { country }
+### Checks whether a country would accept a specific diplomatic action
+alias[trigger:would_accept_diplomatic_action] = {
+    actor = scope[country]
+
+    type = <diplomatic_action>
+}
+
+## scopes = { diplomatic_catalyst }
+### Checks whether a diplomatic catalyst is of a specific type
+alias[trigger:is_diplomatic_catalyst_type] = <diplomatic_catalyst>
+
+## scopes = { country }
+### Checks whether the country has a war goal of a specific type against another country
+alias[trigger:play_participant_has_war_goal_of_type_against] = {
+    type = <war_goal_type>
+
+    target = scope[country]
+}
+
+## scopes = { country }
+### Checks whether a war participant has a war goal of a specific type against another country
+alias[trigger:war_participant_has_war_goal_of_type_against] = {
+    type = <war_goal_type>
+
+    target = scope[country]
+}
+
+## scopes = { country }
+### Checks whether a country is forced to join diplomatic plays of the target
+alias[trigger:is_forced_to_join_plays] = scope[country]
+
+## scopes = { country }
+### Checks whether a country can decrease its autonomy
+alias[trigger:can_decrease_autonomy] = bool
+
+## scopes = { country }
+### Checks whether a country can increase its autonomy
+alias[trigger:can_increase_autonomy] = bool
+
+## scopes = { country }
+### Checks whether a country has a number of diplomatic pacts of a type
+alias[trigger:num_diplomatic_pacts] = {
+    type = <diplomatic_action>
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { character interest_group political_movement }
+### Checks the chance a specific law type can be enacted
+alias[trigger:law_enactment_stance] = {
+    law = scope[law_type]
+
+    value == value_field
+    value == single_alias_right[formula]
+    value == enum[relations_thresholds]
+    value == enum[law_stance_values]
+}
+
+## scopes = { country }
+### Checks whether a country can increase its autonomy
+alias[trigger:government_transfer_of_power] = enum[transfer_of_power_types]
+
+## scopes = { character }
+### Checks whether a character is immortal
+alias[trigger:is_immortal] = bool
+
+## scopes = { character }
+### Checks whether a character is historical
+alias[trigger:is_historical] = bool
+
+## scopes = { country }
+### Checks whether a country can create a specific type of diplomatic pact with another
+alias[trigger:can_create_diplomatic_pact] = {
+    target = scope[country]
+
+    type = <diplomatic_action>
+}
+
+## scopes = { country }
+### Checks whether a country can break a specific type of diplomatic pact with another
+alias[trigger:can_break_diplomatic_pact] = {
+    target = scope[country]
+
+    type = <diplomatic_action>
+}
+
+## scopes = { country }
+### Checks acceptance level of a specific culture in a country
+alias[trigger:cultural_acceptance_base] = {
+    target = scope[culture]
+
+    value == value_field
+    value == single_alias_right[formula]
+    value == enum[acceptance_status]
+}
+
+## scopes = { political_lobby }
+### Checks whether a character is historical
+alias[trigger:lobby_formation_reason] = enum[lobby_formation_reasons]
+
+## scopes = { power_bloc }
+### Checks whether a country is a contender for a power struggle with another country in a power bloc
+alias[trigger:power_struggle_contender] = scope[country]
+
+## scopes = { law }
+### Checks whether a law can be enacted
+alias[trigger:can_be_enacted] = bool
+
+## scopes = { law }
+### Special code trigger that checks if:
+### 1: Anyone in government wants to enact this law, and nobody in government actively opposes it
+### 2: The law would ever be considered for enactment again by the AI (ie, no going back to serfdom)
+### 3: The law wouldn't be an unnecessarily radical enactment option (based on progressiveness delta to current law) when an alternative exists
+alias[trigger:is_reasonable_law_for_petition] = bool
+
+## scopes = { country }
+### Checks whether a country can leave their power bloc
+alias[trigger:can_leave_power_bloc] = bool
+
+## scopes = { country }
+### Checks whether lobbies in a country can target a specific other country
+alias[trigger:can_lobbies_target] = scope[country]
+
+## scopes = { country }
+### Checks whether a country is an indirect subject of another
+alias[trigger:is_indirect_subject_of] = scope[country]
+
+## scopes = { power_bloc }
+### Checks whether a power bloc is using a specific amount of principle slots
+alias[trigger:used_principle_slots] == int[1..4]
+
+## scopes = { country }
+### Checks whether a country is in a specific phase of enacting a law
+alias[trigger:enactment_phase] == int[0..3]
+
+## scopes = { state country }
+### Checks whether a state has a famine
+alias[trigger:has_famine] = bool
+
+## scopes = { state }
+### Checks whether a state is eligible as a mass migration target
+alias[trigger:state_is_eligible_as_mass_migration_target] = bool
+
+## scopes = { state }
+### Checks percentage level of a specific culture in a state
+alias[trigger:culture_percent_state] = {
+    target = scope[culture]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { culture }
+### Checks whether a culture can mass migrate to a specific country
+alias[trigger:culture_can_have_mass_migration_to_country] = scope[country]
+
+## scopes = { interest_group }
+### Checks whether a state has a famine
+alias[trigger:is_member_of_lobby] = scope[lobby_type]
+
+## scopes = { state }
+### Checks acceptance level of a religion in a state
+alias[trigger:state_religious_acceptance] = {
+    target = scope[religion]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { state }
+### Checks acceptance level of a culture in a state
+alias[trigger:state_cultural_acceptance] = {
+    target = scope[culture]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { state }
+### Checks if 1 level of <building_type> can be constructed in a scoped state
+alias[trigger:can_construct_building] = <building>
+
+## scopes = { pop }
+### Checks whether a pop is in mild starvation
+alias[trigger:is_in_mild_starvation] = bool
+
+## scopes = { pop }
+### Checks whether a pop is in severe starvation
+alias[trigger:is_in_severe_starvation] = bool
+
+## scopes = { pop }
+### Checks whether a pop is in starvation
+alias[trigger:is_in_starvation] = bool
+
+## scopes = { character }
+### Checks whether a character is part of the exile pool
+alias[trigger:is_in_exile_pool] = bool
+
+## scopes = { state }
+### Checks whether a percentage of the state has a specific religion
+alias[trigger:religion_percent_state] = {
+    target = scope[religion]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Checks whether a percentage of the country has a specific religion
+alias[trigger:religion_percent_country] = {
+    target = scope[religion]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Checks whether a percentage of the country has a specific culture
+alias[trigger:culture_percent_country] = {
+    target = scope[culture]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Checks whether a country has a specific inactive journal entry
+alias[trigger:has_inactive_journal_entry] = <journal_entry>
+
+## scopes = { building }
+### Checks if the building's owner could queue the provided number of additional levels without hitting a level or resource potential cap
+alias[trigger:can_queue_building_levels] = int_value_field
+## scopes = { building }
+### Checks if the building's owner could queue the provided number of additional levels without hitting a level or resource potential cap
+alias[trigger:can_queue_building_levels] = single_alias_right[formula]
+
+## scopes = { harvest_condition }
+### Checks whether a country has a specific intensity of the harvest condition in scope
+alias[trigger:harvest_condition_intensity] = {
+    target = scope[country]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { state_region }
+### Checks whether a state region has a specific harvest condition
+alias[trigger:has_harvest_condition] = <harvest_condition_type>
+
+## scopes = { country }
+### Checks whether a country has a specific amount of investments
+alias[trigger:num_investments_of_type] = {
+    type = <building>
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { war }
+### Checks whether a naval invasion is stalled because of given orders
+alias[trigger:war_has_active_peace_deal] = bool
+
+## scopes = { market_goods }
+### Checks whether a country has local shortages
+alias[trigger:country_has_local_shortage] = scope[country]
+
+## scopes = { country }
+### Checks whether overlord can decrease countries autonomy
+alias[trigger:overlord_can_decrease_subject_autonomy] = bool
+
+## scopes = { country }
+### Checks whether subject can increase their autonomy
+alias[trigger:subject_can_increase_autonomy] = bool
+
+## scopes = { country }
+### Checks whether own autonomy can be decreased
+alias[trigger:can_own_autonomy_be_decreased] = bool
+
+## scopes = { country }
+### Checks whether a country has sufficient construction capacity for investment pool
+alias[trigger:has_sufficient_construction_capacity_for_investment] = bool
+
+## scopes = { country }
+### Checks whether a country has possible decisions
+alias[trigger:has_possible_decisions] = bool
+
+## scopes = { country }
+### Checks whether a country has a power struggle
+alias[trigger:has_power_struggle] = bool
+
+## scopes = { power_bloc }
+### Checks whether a power bloc can invite countries
+alias[trigger:can_invite_any_country] = bool
+
+## scopes = { building }
+### Checks whether a country has a specific amount of investments
+alias[trigger:levels_owned_by_country] = {
+    target = scope[country]
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Checks whether a countries ruler can take command of an army
+alias[trigger:ruler_can_have_command] = bool
+
+## scopes = { country }
+### Checks whether a country has a specific amount of investments
+alias[trigger:country_average_cultural_acceptance] = {
+    target = scope[culture]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { character }
+### Checks whether a country has a specific amount of investments
+alias[trigger:character_acceptance] = {
+    target = scope[country]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { character }
+### Checks whether a character can agitate
+alias[trigger:can_agitate] = scope[country]
+
+## scopes = { country }
+### Checks whether a countries ruler can take command of an army
+alias[trigger:ruler_can_have_command] = bool
+
+## scopes = { civil_war }
+### Compare progress of civil war
+alias[trigger:civil_war_progress] == value_field
+
+## scopes = { character }
+### Checks whether a commander character is available
+alias[trigger:commander_is_available] = bool
+
+## scopes = { interest_group }
+### Checks whether an interest group supports a political movement
+alias[trigger:interest_group_supports_political_movement] = bool
+
+## scopes = { character }
+### Checks whether a character supports a political movement
+alias[trigger:character_supports_political_movement] = bool
+
+## scopes = { country }
+### Checks whether a character supports a political movement
+alias[trigger:has_social_hierarchy] = <social_hierarchy>
+
+## scopes = { military_formation }
+### Checks whether a character supports a political movement
+alias[trigger:is_fully_mobilized] = bool
+
+## scopes = { country }
+### Checks whether a country has a civil war from a specific political movement
+alias[trigger:has_civil_war_from_movement_type] = scope[political_movement]
+
+## scopes = { interest_group }
+### Checks whether a country has a specific amount of investments
+alias[trigger:prefers_law] = {
+    law = scope[law]
+    comparison_law = scope[law]
+}
+
+## scopes = { interest_group }
+### Checks whether a country has the right to impose a law on another country
+alias[trigger:has_law_imposition_rights] = {
+    target_country = scope[country]
+    law_type = scope[law_type]
+}
+
+## scopes = { country }
+### Compares the average standard of living for the target culture in the country
+### average_sol_for_culture = { target = cu:polish value > 10 }
+alias[trigger:average_sol_for_culture] = {
+    target = scope[culture]
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Compares the average standard of living for the target religion in the country
+### average_sol_for_religion = { target = rel:catholic value > 10 }
+alias[trigger:average_sol_for_religion] = {
+    target = scope[religion]
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Checks if a diplomatic action is valid to send by scope country to target country
+### can_send_diplomatic_action = { target = <country scope> type = <action type key> first_state = <state scope, optional> second_state = <state scope, optional>
+alias[trigger:can_send_diplomatic_action] = {
+    target = scope[country]
+    action = <diplomatic_action>
+
+    ## cardinality = 0..1
+    first_state = scope[state]
+
+    ## cardinality = 0..1
+    second_state = scope[state]
+}
+
+## scopes = { country }
+### Check if country can trigger the specified event
+alias[trigger:can_trigger_event] = <event>
+
+## scopes = { character }
+### Check if a character could potentially support a political movement
+### could_support_political_movement = <scope>
+alias[trigger:could_support_political_movement] = scope[political_movement]
+
+## scopes = { country }
+### Compares the average acceptance of a religion that is present in a country against a value
+### country_average_religious_acceptance = { target = rel:catholic value > 10 }
+alias[trigger:country_average_religious_acceptance] = {
+    target = scope[religion]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { state }
+### Compare the current local delta (modification) to a culture's acceptance in the scoped state
+### cultural_acceptance_delta = { target = cu:romanian value < -10 }
+alias[trigger:cultural_acceptance_delta] = {
+    target = scope[culture]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { culture }
+### Checks if the scoped culture has a cultural community in a state.
+alias[trigger:culture_has_community_in_state] = scope[state]
+
+## scopes = { country }
+### Checks if the scoped country discriminates the given religion (key)
+### discriminates_religion = <religion key/scope>
+alias[trigger:discriminates_religion] = scope[religion]
+## scopes = { country }
+### Checks if the scoped country discriminates the given religion (key)
+### discriminates_religion = <religion key/scope>
+alias[trigger:discriminates_religion] = <religion>
+
+## scopes = { country }
+### Compares the degree of dependence the country in scope has to the target country. Note: This is an expensive trigger
+### economic_dependence = { target = scope:other_country value > 2.2 }
+alias[trigger:economic_dependence] = {
+    target = scope[country]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Compares the enactment chance in scope country for given law (including values from enactment modifier)
+### enactment_chance_for_law = { target = scope:my_lawtype value > 0.2 }
+alias[trigger:enactment_chance_for_law] = {
+    target = scope[law_type]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Compares the enactment chance in scope country for given law but excludes values from enactment modifier
+### enactment_chance_for_law_without_enactment_modifier = { target = scope:my_lawtype value > 0.2 }
+alias[trigger:enactment_chance_for_law_without_enactment_modifier] = {
+    target = scope[law_type]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { building }
+### Compares the fraction of total levels of a building a country owns
+alias[trigger:fraction_of_levels_owned_by_country] = {
+    target = scope[country]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Compares the fraction of total levels of a building a country owns
+alias[trigger:goods_production_rank] = {
+    target = scope[good]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { political_movement }
+### Check if scoped political movement has character ideology
+alias[trigger:has_character_ideology] = bool
+
+## scopes = { political_movement }
+### Check if scoped political movement has core ideology
+alias[trigger:has_core_ideology] = scope[ideology]
+
+## scopes = { state }
+### Checks if a culture has a cultural community in the scoped state.
+alias[trigger:has_cultural_community] = scope[culture]
+
+## scopes = { country }
+### Check if the target country could ever be able to form a nation
+alias[trigger:has_potential_to_form_country] = <country_definition>
+
+## scopes = { religion }
+### Checks if a religion has a certain goods as taboo
+alias[trigger:has_religious_taboo] = <good>
+
+## scopes = { pop }
+### Checks if the scoped pop belongs to a specific social class
+alias[trigger:has_social_class] = <social_class>
+
+## scopes = { country }
+### Checks if the scoped country is considered adjacent to the target country by virtue of the scoped country having wargoals that are adjacent to the target country in a committed diplomatic play
+alias[trigger:is_considered_adjacent_due_to_wargoals] = scope[country]
+
+## scopes = { state }
+### Scoped state is a mass migration target for the specified culture.
+alias[trigger:is_mass_migration_target_for_culture] = scope[culture]
+
+## scopes = { interest_group }
+### Checks if interest group is member of any lobby
+alias[trigger:is_member_of_any_lobby] = bool
+
+## scopes = { any }
+### Checks whether the specified scope target has been set (includes being the null object)
+### is_set = from.owner.var:cool_var.mother
+alias[trigger:is_set] = scalar
+
+## scopes = { state }
+### Checks if the scoped State is a Strategic Objective of a Country
+alias[trigger:is_strategic_objective] = scope[country]
+
+## scopes = { any }
+### Checks if character template has already been used
+alias[trigger:is_template_used] = <character_template>
+
+## scopes = { state }
+### Checks if the most prominent revolting interest group in the scoped state has the given interest group type. Evaluates false if the scoped state is not in revolt.
+alias[trigger:most_prominent_revolting_interest_group] = <interest_group>
+
+## scopes = { country }
+### Compares the total cost of nationalizing all buildings in scope country owned by the government or pops of target country
+alias[trigger:nationalization_cost] = {
+    target = scope[country]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Checks if the scoped country neighbors any power bloc. Note: the scoped country is not considered to be neighboring the power bloc it belongs to (if any)
+alias[trigger:neighbors_any_power_bloc] = bool
+
+## scopes = { country }
+### Checks if the scoped country neighbors any other country belonging to the same power bloc
+alias[trigger:neighbors_member_of_same_power_bloc] = bool
+
+## scopes = { country }
+### Checks if the scoped country neighbors the target power bloc. Note: the scoped country is not considered to be neighboring the power bloc it belongs to (if any)
+alias[trigger:neighbors_member_of_same_power_bloc] = scope[power_bloc]
+
+## scopes = { country }
+### Checks if any country on the same side as scope country in any diplomatic play holds a wargoal of a specific type targeting a specific country
+alias[trigger:play_side_has_war_goal_of_type_against] = {
+    type = <war_goal_type>
+    target = scope[country]
+}
+
+## scopes = { state }
+### Compare the current population of a target culture in the scoped state
+alias[trigger:population_by_culture] = {
+    target = scope[culture]
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Check the expected power ratio between scope country side and target country side in a potential diplomatic play
+### Attempts to predict which sides involved participants will take (if any) so doesn't just check 'starting strengths'
+### potential_diplomatic_play_power_ratio = { type = dp_open_market target = c:BEL state = c:BEL.capital value > 1.0 }
+### state and type are optional, will default to dp_open_market on target capital
+alias[trigger:potential_diplomatic_play_power_ratio] = {
+    target = scope[country]
+    value == value_field
+    value == single_alias_right[formula]
+
+    ## cardinality = 0..1
+    type = <diplomatic_play>
+
+    ## cardinality = 0..1
+    state = scope[state]
+}
+
+## scopes = { power_bloc }
+### Predicts the cohesion of a Power Bloc (as a fraction of 1) if it included target country as a member
+alias[trigger:predicted_cohesion_percentage_with] = {
+    target = scope[country]
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Checks if any country on the same side as scope country in any war holds a wargoal of a specific type targeting a specific country
+alias[trigger:war_side_has_war_goal_of_type_against] = {
+    type = <diplomatic_play>
+    target = scope[country]
+}
+
+## scopes = { character }
+### Checks whether the scoped character was exiled
+alias[trigger:was_exiled] = bool
+
+## scopes = { treaty_options treaty }
+### Checks if the scoped treaty or treaty_options binds the given country
+alias[trigger:binds] = scope[country]
+
+### Checks if a treaty between countries can be created
+alias[trigger:can_create_treaty] = {
+    ## cardinality = 0..1
+    ### (default: empty) if specified, this treaty's name will be determined by the localization of the specified key
+    name = localisation
+
+    ## cardinality = 0..1
+    ### (default: none) must _not_ be specified if the created treaty is an amendment
+    first_country = scope[country]
+
+    ## cardinality = 0..1
+    ### (default: none) must _not_ be specified if the created treaty is an amendment
+    second_country = scope[country]
+
+    ## cardinality = 0..1
+    ### (default: none) if specified, the created treaty will be an amendment to the specified treaty
+    amends = scope[treaty]
+
+    ## cardinality = 0..1
+    ### (default: yes) must be yes if this treaty is an amendment to an existing treaty
+    is_draft = bool
+
+    ## cardinality = 0..1
+    ### (default: none) means "today" if not specified (for non-drafts). Must _not_ be specified for drafts. Cannot be in the future
+    entered_into_force_on = date_field
+
+    ### (default: 0) must be a non negative number, fractional parts will be ignored (truncation)
+    binding_period = {
+        ## cardinality = 0..1
+        enum[duration] = int_value_field
+        ## cardinality = 0..1
+        enum[duration] = enum[duration]
+    }
+
+    ## cardinality = 1..inf
+    ### (default: empty) non-amendments must have at least one article to create
+    articles_to_create = {
+        {
+            ### (default: empty) the type of article (determined by script)
+            article = <treaty_article>
+
+            ## cardinality = 0..1
+            ### (default: none) directed articles _must_ specify this value, mutual articles _must not_ specify this value
+            source_country = scope[country]
+
+            ## cardinality = 0..1
+            ### (default: none) directed articles _must_ specify this value, mutual articles _must not_ specify this value
+            target_country = scope[country]
+
+            ## cardinality = 0..1
+            ### (default: empty) list of inputs values as required by the article
+            inputs = {
+                ## cardinality = 0..1
+                { quantity = int }
+
+                ## cardinality = 0..1
+                { goods = scope[goods] }
+
+                ## cardinality = 0..1
+                { state = scope[state] }
+
+                ## cardinality = 0..1
+                { strategic_region = scope[strategic_region] }
+
+                ## cardinality = 0..1
+                { company = scope[company] }
+
+                ## cardinality = 0..1
+                { building_type = scope[building_type] }
+
+                ## cardinality = 0..1
+                { law_type = scope[law_type] }
+
+                ## cardinality = 0..1
+                { country = scope[country] }
+            }
+        }
+    }
+}
+
+## scopes = { company }
+### Checks if scope company can potentially produce target prestige good type
+### can_potentially_produce_prestige_good = pg:prestige_good_generic_clothes
+alias[trigger:binds] = scope[prestige_goods]
+
+## scopes = { company }
+### Check if the scoped company has a monopoly of the specified building type
+### company_has_building_type_monopoly = bt:building_food_industry
+alias[trigger:company_has_building_type_monopoly] = scope[building_type]
+
+## scopes = { company }
+### Check if the scoped company has any monopoly
+alias[trigger:company_has_monopoly] = bool
+
+## scopes = { company }
+### Check if a company is considered to be prosperous
+alias[trigger:company_is_prosperous] = bool
+
+## scopes = { country }
+### Check if the scoped country has any country monopolies
+alias[trigger:country_has_country_monopoly] = bool
+
+## scopes = { state_goods }
+### Checks if state goods has a particular export tariff level set
+alias[trigger:export_tariff_level] = enum[tariff_levels]
+
+## scopes = { state_goods }
+### Checks if state goods has a particular import tariff level set
+alias[trigger:import_tariff_level] = enum[tariff_levels]
+
+### Does the player have the item in the account (dlc)
+alias[trigger:has_account_item] = scalar
+
+## scopes = { country }
+### Checks if a country has a commitment to enact a certain law
+alias[trigger:has_law_commitment] = scope[law_type]
+
+## scopes = { state_goods market_goods }
+### Check if the market goods or state goods has a potential supply, either though local production or theoretical import
+alias[trigger:has_potential_supply] = bool
+
+## scopes = { country }
+### Checks if the scoped country has a treaty port in target market
+alias[trigger:has_treaty_port_in_market] = scope[market]
+
+## scopes = { treaty_article treaty_article_options }
+### Checks if the scoped object has the type identified by the given string
+alias[trigger:has_type] = <treaty_article>
+
+## scopes = { state }
+### Checks if a state is blockaded by a country
+alias[trigger:has_law_commitment] = scope[country]
+
+## scopes = { company }
+### Checks if scoped company is of the specified type
+alias[trigger:is_company_type] = scope[company_type]
+## scopes = { company }
+### Checks if scoped company is of the specified type
+alias[trigger:is_company_type] = <company_type>
+
+## scopes = { treaty }
+### Checks if the scoped treaty is enforced on either party
+alias[trigger:is_enforced] = bool
+
+## scopes = { treaty }
+### Check if the scoped treaty is fulfilled by the given country
+alias[trigger:is_fulfilled_by] = scope[country]
+
+## scopes = { invasion }
+### Checks if the invasion is stalled due to wrong commander orders
+alias[trigger:is_invasion_stalled] = bool
+
+## scopes = { state }
+### Checks if the scoped state has the potential to become a treaty port for target country
+alias[trigger:is_potential_treaty_port] = scope[country]
+
+## scopes = { company }
+### Checks if scope company is producing prstige goods
+alias[trigger:is_producing_prestige_goods] = bool
+
+## scopes = { state }
+### Check if state is a world market hub
+alias[trigger:is_world_market_hub] = bool
+
+## scopes = { market }
+### Compare fraction of scope market consumption coming from target country
+alias[trigger:market_consumption_share] = {
+    target = scope[country]
+
+    ## cardinality = 0..1
+    goods = <good>
+    ## cardinality = 0..1
+    goods = scope[goods]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { market }
+### Compare fraction of scope market production coming from target country
+alias[trigger:market_production_share] = {
+    target = scope[country]
+
+    ## cardinality = 0..1
+    goods = <good>
+    ## cardinality = 0..1
+    goods = scope[goods]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { market }
+### Compare total units of exports from scope to target market (if set) or world market in general (if no market specified)
+alias[trigger:market_exports] = {
+    ## cardinality = 0..1
+    target = scope[market]
+
+    ## cardinality = 0..1
+    goods = <good>
+    ## cardinality = 0..1
+    goods = scope[goods]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { market }
+### Compare fraction of buy orders in scope market that are due to exports to target market (if set) or world market in general (if no market specified)
+alias[trigger:market_exports_reliance] = {
+    ## cardinality = 0..1
+    target = scope[market]
+
+    ## cardinality = 0..1
+    goods = <good>
+    ## cardinality = 0..1
+    goods = scope[goods]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { market }
+### Compare total units of imports from target to scope market
+alias[trigger:market_imports] = {
+    ## cardinality = 0..1
+    target = scope[market]
+
+    ## cardinality = 0..1
+    goods = <good>
+    ## cardinality = 0..1
+    goods = scope[goods]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { market }
+### Compare fraction of buy orders in scope market that are due to imports from target market (if set) or world market in general (if no market specified)
+alias[trigger:market_imports_reliance] = {
+    ## cardinality = 0..1
+    target = scope[market]
+
+    ## cardinality = 0..1
+    goods = <good>
+    ## cardinality = 0..1
+    goods = scope[goods]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { market }
+### Compare total units of goods traded between scope market and target market (if set) or world market in general (if no market specified)
+alias[trigger:market_trade] = {
+    ## cardinality = 0..1
+    target = scope[market]
+
+    ## cardinality = 0..1
+    goods = <good>
+    ## cardinality = 0..1
+    goods = scope[goods]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { market }
+### Compare fraction of buy and sell orders in scope market that are due to trade with target market (if set) or world market in general (if no market specified)
+alias[trigger:market_trade_reliance] = {
+    ## cardinality = 0..1
+    target = scope[market]
+
+    ## cardinality = 0..1
+    goods = <good>
+    ## cardinality = 0..1
+    goods = scope[goods]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { market_goods }
+### Compare the buy orders of a specific prestige good type in the market
+alias[trigger:market_prestige_goods_buy_orders] = {
+    type = <prestige_good>
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { market_goods }
+### Compare the consumption value of a specific prestige good type in the market
+alias[trigger:market_prestige_goods_consumption] = {
+    type = <prestige_good>
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { market_goods }
+### Compare the delta (sell orders - buy orders) of a specific prestige good type in the market
+alias[trigger:market_prestige_goods_delta] = {
+    type = <prestige_good>
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { market_goods }
+### Compare the world market expore share of a specific prestige good type in the market
+alias[trigger:market_prestige_goods_export_share] = {
+    type = <prestige_good>
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { market_goods }
+### Compare the export value of a specific prestige good type in the market
+alias[trigger:market_prestige_goods_exports] = {
+    type = <prestige_good>
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { market_goods }
+### Compare the world market export share of a specific prestige good type in the market
+alias[trigger:market_prestige_goods_import_share] = {
+    type = <prestige_good>
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { market_goods }
+### Compare the import value of a specific prestige good type in the market
+alias[trigger:market_prestige_goods_imports] = {
+    type = <prestige_good>
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { market_goods }
+### Compare the production value of a specific prestige good type in the market
+alias[trigger:market_prestige_goods_production] = {
+    type = <prestige_good>
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { market_goods }
+### Compare the sell orders of a specific prestige good type in the market
+alias[trigger:market_prestige_goods_sell_orders] = {
+    type = <prestige_good>
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { treaty_article }
+### Check if the scoped article has the given number of contravention from the given country
+alias[trigger:num_contraventions] = {
+    target = scope[country]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { front }
+### Checks the number of casualties for the target country in the scoped front
+alias[trigger:num_front_casualties] = {
+    target = scope[country]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { front }
+### Checks the number of dead for the target country in the scoped front
+alias[trigger:num_front_dead] = {
+    target = scope[country]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { front }
+### Checks the number of wounded for the target country in the scoped front
+alias[trigger:num_front_wounded] = {
+    target = scope[country]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { state }
+### Compare total units of exports from scope to target state (if set) or world state in general (if no state specified)
+alias[trigger:state_exports] = {
+    ## cardinality = 0..1
+    target = scope[state]
+
+    ## cardinality = 0..1
+    goods = <good>
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { state }
+### Compare total units of imports from scope to target state (if set) or world state in general (if no state specified)
+alias[trigger:state_imports] = {
+    ## cardinality = 0..1
+    target = scope[state]
+
+    ## cardinality = 0..1
+    goods = <good>
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { state }
+### Compare total units of goods traded between scope state and target state (if set) or world state in general (if no state specified)
+alias[trigger:state_trade] = {
+    ## cardinality = 0..1
+    target = scope[state]
+
+    ## cardinality = 0..1
+    goods = <good>
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { new_combat_unit }
+### Checks if their formation of the scoped combat unit has the provided character as one of its commanders
+alias[trigger:unit_formation_has_commander] = scope[character]
+
+## scopes = { country }
+### Checks if a country has a commitment to enact any law
+alias[trigger:has_any_law_commitment] = bool
+
+## scopes = { treaty_options treaty }
+### Checks if the scoped treaty is amending an existing treaty
+alias[trigger:is_renegotiation] = bool
+
+## scopes = { country }
+### Checks if a country has a certain law or one its variant laws active
+alias[trigger:has_law_or_variant] = scope[law_type]
+
+## scopes = { country }
+### Check if the scoped country has any level of subventions on a goods
+alias[trigger:has_any_subventions_on] = scope[goods]
+## scopes = { country }
+### Check if the scoped country has any level of subventions on a goods
+alias[trigger:has_any_subventions_on] = <good>
+
+## scopes = { treaty_options treaty }
+### Checks if the scoped treaty has the same articles on both sides
+alias[trigger:is_equal_exchange] = bool
+
+## scopes = { country }
+### Check if the scoped country has any level of tariffs on a goods
+alias[trigger:has_any_tariffs_on] = scope[goods]
+## scopes = { country }
+### Check if the scoped country has any level of tariffs on a goods
+alias[trigger:has_any_tariffs_on] = <good>
+
+## scopes = { law }
+### Checks if a law is available for its country, considering its current situation. Like can_be_enacted, but ignores government support
+alias[trigger:law_is_available] = bool
+
+## scopes = { country }
+### Check if the scoped country has a monopoly of the specified building type
+alias[trigger:country_has_building_type_monopoly] = scope[building_type]
+
+## scopes = { company }
+### Checks if scope company can potentially produce target prestige good type
+alias[trigger:can_potentially_produce_prestige_goods] = <prestige_good>
+
+## scopes = { culture }
+### Checks if the scoped culture has an active national awakening
+alias[trigger:culture_has_national_awakening] = bool
+
+## scopes = { culture }
+### Checks if the scoped culture has ever had a national awakening started
+alias[trigger:culture_national_awakening_occurred] = bool
+
+## scopes = { state }
+### Checks if the scoped state is in a state region with an active national awakening map marker
+alias[trigger:state_has_national_awakening] = bool
+
+## scopes = { culture religion }
+### Checks if scoped culture or religion has the given discrimination trait group
+alias[trigger:culture_national_awakening_occurred] = <discrimination_trait_group>
+
+## scopes = { war }
+### Checks if the specified country is the holder of any wargoal in the scoped war
+alias[trigger:is_holder_of_wargoal_in_war] = scope[country]
+
+## scopes = { war }
+### Checks if the specified country is the target of any wargoal in the scoped war
+alias[trigger:is_target_of_wargoal_in_war] = scope[country]
+
+## scopes = { political_movement }
+### Check if the political movement can generate obstinance in states
+alias[trigger:movement_can_cause_obstinance] = bool
+
+## scopes = { political_movement }
+### Check if the political movement is causing obstinance in any state
+alias[trigger:movement_is_causing_obstinance] = bool
+
+## scopes = { religion }
+### Checks if the religion shares any heritage trait with another religion
+alias[trigger:shares_heritage_trait_with_religion] = scope[religion]
+
+## scopes = { religion }
+### Checks if the religion shares any heritage trait with a country's religion
+alias[trigger:shares_heritage_trait_with_state_religion] = scope[country]
+
+## scopes = { religion }
+### Checks if the religion shares any heritage trait group with another religion
+alias[trigger:shares_heritage_trait_group_with_religion] = scope[religion]
+
+## scopes = { religion }
+### Checks if the religion shares any heritage trait group with a country's state religion
+alias[trigger:shares_heritage_trait_group_with_state_religion] = scope[country]
+
+## scopes = { culture }
+### Checks if culture shares any trait marked as 'heritage' with any of a country's primary cultures
+alias[trigger:shares_heritage_trait_with_any_primary_culture] = scope[country]
+
+## scopes = { culture }
+### Checks if culture shares any trait marked as 'language' with any of a country's primary cultures
+alias[trigger:shares_language_trait_with_any_primary_culture] = scope[country]
+
+## scopes = { culture }
+### Checks if culture shares any trait marked as 'tradition' with any of a country's primary cultures
+alias[trigger:shares_tradition_trait_with_any_primary_culture] = scope[country]
+
+## scopes = { culture }
+### Checks if culture shares any trait group marked as 'heritage' with any of a country's primary cultures
+alias[trigger:shares_heritage_trait_group_with_any_primary_culture] = scope[country]
+
+## scopes = { culture }
+### Checks if culture shares any trait group marked as 'language' with any of a country's primary cultures
+alias[trigger:shares_language_trait_group_with_any_primary_culture] = scope[country]
+
+## scopes = { culture }
+### Checks if culture shares any trait group marked as 'heritage' with another culture
+alias[trigger:shares_heritage_trait_group_with_culture] = scope[culture]
+
+## scopes = { culture }
+### Checks if culture shares any trait group marked as 'language' with another culture
+alias[trigger:shares_language_trait_group_with_culture] = scope[culture]
+
+## scopes = { culture }
+### Checks if culture shares any trait marked as 'heritage' with another culture
+alias[trigger:shares_heritage_trait_with_culture] = scope[culture]
+
+## scopes = { culture }
+### Checks if culture shares any trait marked as 'language' with another culture
+alias[trigger:shares_language_trait_with_culture] = scope[culture]
+
+## scopes = { culture }
+### Checks if culture shares any trait marked as 'tradition' with another culture
+alias[trigger:shares_tradition_trait_with_culture] = scope[culture]
+
+## scopes = { amendment }
+### Check if the amendment can be repealed
+alias[trigger:amendment_can_be_repealed] = bool
+
+## scopes = { character interest_group political_movement }
+### Check if the amendment can be repealed
+alias[trigger:amendment_stance] = {
+    amendment = scope[amendment]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Check if the target country can be transferred as a subject to the scoped country
+alias[trigger:can_transfer_subject] = scope[country]
+
+## scopes = { country }
+### Average acceptance of country pops of a specific culture and religion
+alias[trigger:country_average_culture_and_religion_pop_acceptance] = {
+    culture = scope[culture]
+
+    religion = scope[religion]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Average acceptance of country pops of a specific culture
+alias[trigger:country_average_culture_pop_acceptance] = {
+    culture = scope[culture]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Average acceptance of country pops of a specific religion
+alias[trigger:country_average_religion_pop_acceptance] = {
+    religion = scope[religion]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { state }
+### Average acceptance of state pops of a specific culture and religion
+alias[trigger:state_average_culture_and_religion_pop_acceptance] = {
+    culture = scope[culture]
+
+    religion = scope[religion]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { state }
+### Average acceptance of state pops of a specific culture
+alias[trigger:state_average_culture_pop_acceptance] = {
+    culture = scope[culture]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { state }
+### Average acceptance of state pops of a specific religion
+alias[trigger:state_average_religion_pop_acceptance] = {
+    religion = scope[religion]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { law }
+### Check if scoped law has an amendment of the given type
+alias[trigger:has_amendment] = scope[amendment_type]
+
+## scopes = { interest_group }
+### Checks whether the interest group has finished negotiation
+alias[trigger:has_negotiated] = bool
+
+## scopes = { country interest_group }
+### Check if the scoped country or interest group is currently negotiating
+alias[trigger:is_negotiating] = bool
+
+## scopes = { amendment_type }
+### Check if the amendment type has a parent law
+alias[trigger:has_parent_law] = bool
+
+## scopes = { market_goods }
+### Whether the scoped market goods are being exported to the target market by the local market
+alias[trigger:is_exported_to] = scope[market]
+
+## scopes = { market_goods }
+### Whether the scoped market goods are being imported from the Target market by the local market
+alias[trigger:is_imported_from] = scope[market]
+
+## scopes = { country state state_region strategic_region }
+### Checks if a scoped object is in a specific geographic region
+alias[trigger:is_in_geographic_region] = <geographic_region>
+
+## scopes = { country state state_region strategic_region }
+### Checks if a scoped object is NOT in a specific geographic region
+alias[trigger:is_not_in_geographic_region] = <geographic_region>
+
+## scopes = { state }
+### Checks if scope state is in the same market area as target state
+alias[trigger:is_in_same_market_area] = scope[state]
+
+## scopes = { country }
+### Check if the country is involved in a specific journal entry
+alias[trigger:is_involved_in_journal_entry] = <journal_entry>
+
+## scopes = { country_formation }
+### Checks if a country formation is a major formation
+alias[trigger:is_major_formation] = bool
+
+## scopes = { country }
+### Compares the enactment stall chance in scope country for given law (including values from enactment modifier)
+alias[trigger:stall_chance_for_law] = {
+    target = scope[law]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Compares the enactment stall chance in scope country for given law but excludes values from enactment modifier
+alias[trigger:stall_chance_for_law_without_enactment_modifier] = {
+    target = scope[law]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { interest_group }
+### Check if scoped IG would sponsor an amendment of a given type
+alias[trigger:would_sponsor_amendment] = scope[amendment_type]
+
+## scopes = { any }
+### Does the player have the theme selected in settings
+alias[trigger:is_theme_selected] = <theme>
+
+## scopes = { treaty_article treaty_article_options }
+### Check if the scoped article or article_options has positive inherent acceptance with the target country
+alias[trigger:is_desired_by] = scope[country]
+
+## scopes = { market }
+### Checks if market in scope is adjacent to a target market
+alias[trigger:is_adjacent_to_market] = scope[market]
+
+## scopes = { state }
+### Checks if the scoped state controls the treaty port province in the state region
+alias[trigger:controls_treaty_port_province] = bool
+
+## scopes = { state }
+### Checks how many years it would take for target country to incorporate scope state
+alias[trigger:years_to_incorporate] = {
+    target = scope[country]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { treaty_article }
+### Checks if treaty article is in danger of breaking
+alias[trigger:is_treaty_article_in_danger] = bool
+
+## scopes = { state }
+### Checks if a state is blockaded by a country
+alias[trigger:is_blockaded_by] = scope[country]
+
+## scopes = { treaty_options treaty }
+### Checks if the scoped treaty is exchanging any obligations
+alias[trigger:is_exchanging_obligations] = bool
+
+## scopes = { treaty_article treaty_article_options }
+### Check if the scoped article or article_options is giftable to target country
+alias[trigger:is_giftable_to] = scope[country]
+
+## scopes = { treaty_options treaty }
+### Checks if the scoped treaty is considered an equal exchange by target country
+alias[trigger:is_equal_exchange_for] = scope[country]
+
+## scopes = { interest_group }
+### Compare to scoped interest group approval
+alias[trigger:ig_approval] == enum[ig_approval]
+## scopes = { interest_group }
+### Compare to scoped interest group approval
+alias[trigger:ig_approval] == value_field
+
+## scopes = { character }
+### Checks if character has a role of the specified archetype
+alias[trigger:has_role_of_type] = enum[character_role]
+
+## scopes = { character }
+### Checks if character is a ruler/head of state of any country
+alias[trigger:is_ruler_of_any_country] = bool
+
+## scopes = { character }
+### Checks if character is a ruler/head of state of a country they don't live in
+alias[trigger:is_ruler_of_other_country] = bool
+
+## scopes = { character }
+### Checks if character is a ruler/head of state of the country they live in
+alias[trigger:is_ruler_of_own_country] = bool
+
+## scopes = { character }
+### Checks whether the scoped character is the heir in the country they live in
+alias[trigger:is_heir_of_own_country] = bool
+
+## scopes = { country }
+### Checks that a country has a certain fraction of a specific ship type
+alias[trigger:country_ship_type_fraction] = {
+    target = scope[ship_type]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { military_formation }
+### Checks that a formation has a certain fraction of a specific ship type
+alias[trigger:formation_ship_type_fraction] = {
+    target = scope[ship_type]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Checks the scoped country's interest tier rank in a specific strategic region
+alias[trigger:has_strategic_region_interest_tier] = {
+    strategic_region = scope[strategic_region]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Compares the highest interest tier rank (scope country) among strategic regions where both countries have an interest.
+### Returns -1 if there are no overlapping interests.
+alias[trigger:highest_overlapping_interest_tier] = {
+    target = scope[country]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country state }
+### Checks the political strength share of a pop type, religion or culture in a country or state. Exactly one of pop_type, religion or culture must be specified.
+alias[trigger:political_strength_share] = {
+    ## cardinality = 0..1
+    pop_type = scope[pop_type]
+    ## cardinality = 0..1
+    pop_type = <pop_type>
+
+    ## cardinality = 0..1
+    religion = scope[religion]
+    ## cardinality = 0..1
+    religion = <religion>
+
+    ## cardinality = 0..1
+    culture = scope[culture]
+    ## cardinality = 0..1
+    culture = <culture>
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country state }
+### Checks the wealth political strength share of a pop type, religion or culture in a country or state. Exactly one of pop_type, religion or culture must be specified.
+alias[trigger:wealth_share] = {
+    ## cardinality = 0..1
+    pop_type = scope[pop_type]
+    ## cardinality = 0..1
+    pop_type = <pop_type>
+
+    ## cardinality = 0..1
+    religion = scope[religion]
+    ## cardinality = 0..1
+    religion = <religion>
+
+    ## cardinality = 0..1
+    culture = scope[culture]
+    ## cardinality = 0..1
+    culture = <culture>
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Compares the aggregated AI strategy region score for the specified strategic region in country scope
+### Returns 0 in case the country is player controled
+alias[trigger:region_score] = {
+    strategic_region = scope[strategic_region]
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Check if the scoped country owns a strait province with naval fortification
+alias[trigger:has_any_strait_control] = bool
+
+## scopes = { country state state_region }
+### Check if a state, state region or country owns any strait province
+alias[trigger:has_any_strait_province] = bool
+
+## scopes = { military_formation }
+### Checks if a Fleet has a naval mission with an invalid area
+alias[trigger:has_naval_mission_with_invalid_area] = bool
+
+## scopes = { country }
+### Check if scoped country has at least one port
+alias[trigger:has_port_country] = bool
+
+## scopes = { market }
+### Check if scoped market has at least one port
+alias[trigger:has_port_market] = bool
+
+## scopes = { state }
+### Check if scoped state has at least one port
+alias[trigger:has_port_state] = bool
+
+## scopes = { country }
+### Checks if the scoped country's AI has the specified stance for a strategic region
+alias[trigger:has_region_stance] = {
+    region = scope[strategic_region]
+
+    stance = <ai_strategic_region_stance_type>
+}
+
+## scopes = { character }
+### Check if character is an adult
+alias[trigger:is_adult] = bool
+
+## scopes = { character_role }
+### Checks if the character role is auto assigned
+alias[trigger:is_auto_assigned] = bool
+
+## scopes = { character_role }
+### Checks if the scoped character role is a specific role
+alias[trigger:is_character_role] = <character_role>
+
+## scopes = { character_role }
+### Checks if the scoped character role is of a specific archetype
+alias[trigger:is_character_role_type] = enum[character_role]
+
+## scopes = { ship }
+### Checks if a ship is damaged
+alias[trigger:is_damaged] = bool
+
+## scopes = { ship }
+### Checks if the scoped ship is assigned as the flagship
+alias[trigger:is_flagship] = bool
+
+## scopes = { ship }
+### Checks if a ship is in port
+alias[trigger:is_in_port] = bool
+
+## scopes = { treaty }
+### Checks if the scoped treaty was signed before the game start date
+alias[trigger:is_historical_treaty] = bool
+
+## scopes = { character }
+### Checks if character is the leader of their interest group
+alias[trigger:is_interest_group_leader] = bool
+
+## scopes = { country }
+### Checks if the scoped country is local in specified strategic region
+alias[trigger:is_local_country] = scope[strategic_region]
+
+## scopes = { character }
+### Check if character is a noble
+alias[trigger:is_noble] = bool
+
+## scopes = { ship }
+### Checks if scoped ship is of the specified type
+alias[trigger:is_ship_type] = scope[ship_type]
+
+## scopes = { character }
+### Checks if the character's primary role is the specified role
+alias[trigger:primary_role] = <character_role>
+
+## scopes = { character }
+### Checks if the character's remaining career length meets a duration threshold. Role can be a specific database role, a role type, or omitted to use the role furthest from career end.
+alias[trigger:remaining_career_length] = {
+    ## cardinality = 0..1
+    role = <character_role>
+    ## cardinality = 0..1
+    role = enum[character_role]
+
+    enum[duration] == int_value_field
+    enum[duration] == enum[duration]
+}
+
+## scopes = { character_role }
+### Checks if the character role spawns characters to the pool
+alias[trigger:spawns_characters_to_pool] = bool
+
+## scopes = { country }
+### Check if the country has naval hostilities with any country it is not also at war with
+alias[trigger:has_any_naval_only_hostilities] = bool
+
+## scopes = { military_formation }
+### Checks if a Fleet has any ship that is beyond its maximum distance to port
+alias[trigger:has_any_naval_only_hostilities] = bool
+
+## scopes = { invasion }
+### Checks if any combat unit in the scoped invasion's armies is a marine
+alias[trigger:invasion_has_marines] = bool
+
+## scopes = { state }
+### Checks if a state is currently being port bombarded by a hostile fleet
+alias[trigger:is_being_bombarded] = bool
+
+## scopes = { military_formation }
+### Checks if a Fleet is doing piracy in the specified strategic region
+alias[trigger:is_doing_piracy_in_region] = scope[strategic_region]
+
+## scopes = { military_formation }
+### Checks if a Fleet is in the grace period from having an invalid naval mission
+alias[trigger:is_invalid_naval_mission_grace_period_active] = bool
+
+## scopes = { invasion }
+### Checks if the scoped invasion is a naval invasion
+alias[trigger:is_naval_invasion] = bool
+
+## scopes = { treaty }
+### Check if the scoped treaty was accepted through threatening naval hostilities
+alias[trigger:was_coerced_with_naval_threat] = bool
+
+## scopes = { military_formation }
+### Checks if a Fleet has any ship that is beyond its maximum distance to port
+alias[trigger:has_ship_outside_max_port_distance] = bool
+
+## scopes = { ship }
+### Checks if the ship's type is obsolete for the target country.
+alias[trigger:is_ship_obsolete_for] = scope[country]
+
+## scopes = { ship }
+### Checks if the ship's type is very obsolete for the target country.
+alias[trigger:is_ship_very_obsolete_for] = scope[country]
+
+### Checks the size of a variable map
+### variable_map_size = { name = X value >= Y }
+### Where X is the name of the variable map
+### Where Y is a script value or number
+## scopes = { any }
+alias[trigger:global_variable_map_size] = {
+    name = value[global_variable_map]
+
+    ## cardinality = 0..inf
+    value == value_field
+    ## cardinality = 0..inf
+    value == single_alias_right[formula]
+}
+
+### Checks the size of a variable map
+### variable_map_size = { name = X value >= Y }
+### Where X is the name of the variable map
+### Where Y is a script value or number
+## scopes = { any }
+alias[trigger:local_variable_map_size] = {
+    name = value[local_variable_map]
+
+    ## cardinality = 0..inf
+    value == value_field
+    ## cardinality = 0..inf
+    value == single_alias_right[formula]
+}
+
+### Checks the size of a variable map
+### variable_map_size = { name = X value >= Y }
+### Where X is the name of the variable map
+### Where Y is a script value or number
+## scopes = { any }
+alias[trigger:variable_map_size] = {
+    name = value[variable_map]
+
+    ## cardinality = 0..inf
+    value == value_field
+    ## cardinality = 0..inf
+    value == single_alias_right[formula]
+}
+
+### Checks whether the current scope has the specified variable map
+## scopes = { any }
+alias[trigger:has_global_variable_map] = value[global_variable_map]
+
+### Checks whether the current scope has the specified variable map
+## scopes = { any }
+alias[trigger:has_local_variable_map] = value[local_variable_map]
+
+### Checks whether the current scope has the specified variable map
+## scopes = { any }
+alias[trigger:has_variable_map] = value[variable_map]
+
+### Checks if a target is a key in a variable list
+### is_key_in_variable_list = { name = X target = Y }
+### Where X is the name of the variable
+### Where Y is an event target
+## scopes = { any }
+alias[trigger:is_key_in_global_variable_map] = {
+    name = value[global_variable_map]
+
+    target = value_field
+    target = scope_field
+}
+
+### Checks if a target is a key in a variable list
+### is_key_in_variable_list = { name = X target = Y }
+### Where X is the name of the variable
+### Where Y is an event target
+## scopes = { any }
+alias[trigger:is_key_in_local_variable_map] = {
+    name = value[local_variable_map]
+
+    target = value_field
+    target = scope_field
+}
+
+### Checks if a target is a key in a variable list
+### is_key_in_variable_list = { name = X target = Y }
+### Where X is the name of the variable
+### Where Y is an event target
+## scopes = { any }
+alias[trigger:is_key_in_variable_map] = {
+    name = value[variable_map]
+
+    target = value_field
+    target = scope_field
+}
+
+### Checks if a target is a value in a variable list
+### is_key_in_variable_list = { name = X target = Y }
+### Where X is the name of the variable
+### Where Y is an event target
+## scopes = { any }
+alias[trigger:is_value_in_global_variable_map] = {
+    name = value[global_variable_map]
+
+    target = value_field
+    target = scope_field
+}
+
+### Checks if a target is a value in a variable list
+### is_key_in_variable_list = { name = X target = Y }
+### Where X is the name of the variable
+### Where Y is an event target
+## scopes = { any }
+alias[trigger:is_value_in_local_variable_map] = {
+    name = value[local_variable_map]
+
+    target = value_field
+    target = scope_field
+}
+
+### Checks if a target is a value in a variable list
+### is_key_in_variable_list = { name = X target = Y }
+### Where X is the name of the variable
+### Where Y is an event target
+## scopes = { any }
+alias[trigger:is_value_in_variable_map] = {
+    name = value[variable_map]
+
+    target = value_field
+    target = scope_field
+}
+
+## scopes = { country }
+### Check if the scoped country is allowed to close the straits it controls
+alias[trigger:can_close_straits] = bool
+
+## scopes = { country }
+### Check if the scoped country is allowed to close the straits it controls
+alias[trigger:can_toll_straits] = bool
+
+## scopes = { country }
+### Check if the scoped country is allowed to close the straits it controls
+alias[trigger:charges_strait_toll] = bool
+
+## scopes = { country }
+### Check if the scoped country has military access through every strait owned by the target country
+alias[trigger:has_military_strait_access_through] = scope[country]
+
+## scopes = { country }
+### Check if the scoped country is exempt from the strait tolls charged by the target country
+alias[trigger:has_strait_toll_exemption_from] = scope[country]
+
+## scopes = { treaty_article treaty_article_options }
+### Is the treaty article [option] directed, i.e. having a particular target and source country?
+alias[trigger:is_directed] = bool
+
+## scopes = { country }
+### Compares the number of days since a movement of a given identity was last defeated in civil war. Returns max value if never defeated.
+alias[trigger:days_since_movement_type_defeated] = {
+    type = <political_movement>
+    type = scope[political_movement]
+
+    ## cardinality = 0..1
+    religion = scope[religion]
+    ## cardinality = 0..1
+    religion = <religion>
+
+    ## cardinality = 0..1
+    culture = scope[culture]
+    ## cardinality = 0..1
+    culture = <culture>
+
+    value == value_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { any }
+### True if a named script container exists
+alias[trigger:container_exists] = value[container_name]
+
+## scopes = { container }
+### True if the script container in scope has any tags
+alias[trigger:has_any_tags] = bool
+
+## scopes = { container }
+### True if the script container in scope has a name
+alias[trigger:has_name] = bool
+
+## scopes = { container }
+### True if the script container in scope has a parent
+alias[trigger:has_parent] = bool
+
+## scopes = { container }
+### True if the script container in scope has the given tag (`has_tag = <tag>`)
+alias[trigger:has_tag] = value[container_tag]
+
+## scopes = { container }
+### True if the script container in scope has all of the given tags
+alias[trigger:has_tags] = {
+    ## cardinality = 0..inf
+    value[container_tag]
+}
+
+## scopes = { country }
+### Compares the additional war support change the scoped country has accumulated from scripted events in the target diplomatic play
+alias[trigger:additional_war_support_change] = {
+    target = scope[diplomatic_play]
+
+    value == value_field
+    value == scope_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { war }
+### Compares the share of the target country's GDP that sits in blockaded states, from the scoped war
+alias[trigger:blockaded_gdp_share] = {
+    target = scope[country]
+
+    value == value_field
+    value == scope_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Compare to the date the scoped AI regional objective was concluded
+### Only concluded objectives have a date, so check is_completed or is_failed first
+alias[trigger:conclusion_date] = date_field
+
+## scopes = { war }
+### Compares how actively the target country's enemies in the scoped war are pressuring it, from 0 to 1, through occupation, blockade or recent significant battles
+alias[trigger:enemy_pressure] = {
+    target = scope[country]
+
+    value == value_field
+    value == scope_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Average weighted occupation of the countries on the enemy side of the scoped war, from the scoped country's perspective (0-1)
+alias[trigger:enemy_side_occupation] = {
+    target = scope[war]
+
+    value == value_field
+    value == scope_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { war }
+### Compares the fraction of GDP the target country has gained or lost since it entered the scoped war
+alias[trigger:gdp_change_since_war_start] = {
+    target = scope[country]
+
+    value == value_field
+    value == scope_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Compares the yearly GDP the specified country owns in the scoped country
+alias[trigger:gdp_owned_by] = {
+    target = scope[country]
+
+    value == value_field
+    value == scope_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Checks how many levels of a building type the scoped country has in the state it owns in a state region
+### Counts as 0 when the country owns no state in the region, or when is_incorporated does not match
+alias[trigger:has_building_levels_in_state_region] = {
+    region = <state_region>
+
+    building = <building>
+
+    levels == value_field
+    levels == scope_field
+    levels == single_alias_right[formula]
+
+    ## cardinality = 0..1
+    is_incorporated = bool
+}
+
+## scopes = { war }
+### Checks the war support change of the target country in the scoped war
+alias[trigger:has_war_support_change] = {
+    target = scope[country]
+
+    value == value_field
+    value == scope_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { war }
+### Compares how much of what the target country's economy was worth on entering the scoped war has since been taken from it by war goal enforcement
+alias[trigger:land_lost_since_war_start] = {
+    target = scope[country]
+
+    value == value_field
+    value == scope_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { building }
+### Checks the number of building levels of a given building group the scoped building own
+alias[trigger:num_building_assets_of_group] = {
+    type = <building_group>
+
+    value == value_field
+    value == scope_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { building }
+### Checks the number of building levels of a given type the scoped building own
+alias[trigger:num_building_assets_of_type] = {
+    type = <building>
+
+    value == value_field
+    value == scope_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Determines the fraction of battles the target country has won in the target war, weighted by manpower size of all battles in the war
+alias[trigger:size_weighted_won_battles_fraction] = {
+    target = scope[war]
+
+    value == value_field
+    value == scope_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { war }
+### Determines the war support change a country gets from their degree of cultural acceptance of manpower killed in the war, regardless of what side they were on
+alias[trigger:war_support_from_acceptance_of_dead] = {
+    target = scope[country]
+
+    value == value_field
+    value == scope_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Signed war support change per beat for the scoped country from war goals it holds (positive) or is targeted by (negative), by progress tier
+alias[trigger:war_support_from_war_goals] = {
+    target = scope[war]
+
+    value == value_field
+    value == scope_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { state }
+### Checks that a state's population has a certain percentage of the country's primary cultures
+alias[trigger:primary_cultures_percent_state] = {
+    target_country = scope[country]
+
+    value == value_field
+    value == scope_field
+    value == single_alias_right[formula]
+}
+
+## scopes = { country }
+### Checks if a subject can start a diplomatic play against its direct overlord, even while the overlord is at war: no war the overlord is in has a war goal targeting the subject, and none of the subject's states are occupied
+alias[trigger:can_start_play_against_overlord] = bool
+
+## scopes = { country state state_region }
+### Check if a state, state region or country owns any potential strait province
+alias[trigger:has_any_potential_strait_province] = bool
+
+## scopes = { state }
+### Check if this state has a direct connection to a coastal state owned by the same country.
+alias[trigger:has_coastal_access] = bool
+
+## scopes = { treaty }
+### Checks if a participant is planning on withdrawing from the scoped treaty
+alias[trigger:has_planned_withdrawal] = bool
+
+## scopes = { state }
+### Check if a Cossack Host was removed from the state recently enough to still count
+alias[trigger:has_recently_removed_cossack_host] = bool
+
+## scopes = { country }
+### Check if the Naval Administrations can deliver enough sailors for every ship the country already has
+alias[trigger:has_sufficient_sailors] = bool
+
+## scopes = { state }
+### Checks if the scoped state's state region has its center point north of the equator
+alias[trigger:in_north_hemisphere] = bool
+
+## scopes = { state }
+### Checks if the scoped state's state region has its center point south of the equator
+alias[trigger:in_south_hemisphere] = bool
+
+## scopes = { state }
+### Checks if the scoped state's state region has its center point between the tropics of Cancer and Capricorn
+alias[trigger:in_tropics] = bool
+
+## scopes = { ai_regional_objective }
+### Checks if the scoped AI regional objective is still being pursued, meaning it has neither completed nor failed
+alias[trigger:is_active] = bool
+
+## scopes = { ai_regional_objective }
+### Checks if the scoped AI regional objective has been completed
+alias[trigger:is_completed] = bool
+
+## scopes = { political_movement }
+### Its [concept_culture] has a growing or ongoing [concept_secession] in another [concept_country]
+alias[trigger:is_culture_seceding_elsewhere] = bool
+
+## scopes = { ai_regional_objective }
+### Checks if the scoped AI regional objective has failed or been invalidated
+alias[trigger:is_failed] = bool
+
+## scopes = { country }
+### True if the country is not a subject and no war goal to make it a subject is pending against it in any of its wars
+alias[trigger:is_independent_and_not_being_subjugated] = bool
+
+## scopes = { war }
+### True if both war leaders are at minimum war support and the war is counting down to a stalemate
+alias[trigger:war_is_in_stalemate] = bool
+
+## scopes = { country }
+### Checks a subject's AI attitude toward its overlord
+alias[trigger:attitude_towards_overlord] = enum[diplo_play_attitute]
+
+## scopes = { war }
+### Checks if pulling the target country into the scoped war would connect an important land theater of one side to an important land theater of the other, at least one of them not yet connected by land to the other side. A theater is important when it holds at least NDiplomacy|VIOLATE_SOVEREIGNTY_IMPORTANT_THEATER_UNIT_SHARE of the mobilizing and mobilized units in the war
+alias[trigger:connects_important_war_theaters] = scope[country]
+
+## scopes = { country }
+### Check whether the scoped country or any of its subjects owns the entire region and no war goal in any of its wars is targeting a state in it
+alias[trigger:country_or_subject_owns_entire_state_region_uncontested] = <state_region>
+
+## scopes = { character }
+### Checks if the character's current career length meets a duration threshold. Role can be a specific database role, a role type, or omitted to use the role with the longest tenure.
+alias[trigger:current_career_length] = {
+    role = <character_role>
+    role = enum[character_role]
+
+    enum[duration] == int_value_field
+}
+
+## scopes = { country }
+### Checks if the scoped country's AI has a regional objective in a strategic region, whatever its status
+### Leave out type to match an objective of any type
+alias[trigger:has_any_regional_objective] = {
+    region = scope[strategic_region]
+
+    ## cardinality = 0..1
+    type = <ai_regional_objective>
+}
+
+## scopes = { country }
+### Checks if the country in scope can realistically get an army to a target state or country.
+### Always true with a land route; otherwise military_reach must be at least min_reach, and when min_shippable_strength is set, shippable_army_strength_against the target (or the target state's owner) must be at least that
+alias[trigger:has_military_reach] = {
+    target = scope[state]
+    target = scope[country]
+
+    min_reach = single_alias_right[formula]
+
+    ## cardinality = 0..1
+    min_shippable_strength = single_alias_right[formula]
+}
+
+## scopes = { military_formation }
+### Checks if a Fleet is running a specific naval mission covering the specified strategic region
+alias[trigger:has_naval_mission_in_region] = {
+    region = scope[strategic_region]
+
+    type = <naval_mission_type>
+}
+
+## scopes = { country }
+### Check if country has a state in the state region, or is at war with a country that holds one - i.e. the region has not been settled away from it
+alias[trigger:has_or_is_contesting_state_in_state_region] = <state_region>
+
+## scopes = { country }
+### Checks whether the scoped country meets the has_access requirements of the given Regional Exile Pool
+alias[trigger:has_regional_exile_pool_access] = <regional_exile_pool>
+
+## scopes = { country }
+### Checks if the scoped country's AI has an active regional objective in a strategic region
+### Leave out type to match an objective of any type
+alias[trigger:has_regional_objective] = {
+    region = scope[strategic_region]
+
+    ## cardinality = 0..1
+    type = <ai_regional_objective>
+}
+
+## scopes = { war }
+### Checks if any enemy war goal in the scoped war would take whole states from the specified country without being contested or advanced on
+alias[trigger:has_stalled_state_wargoal_against] = scope[country]
+
+## scopes = { war }
+### Checks if any enemy war goal in the scoped war targets the specified country without being contested or advanced on
+alias[trigger:has_stalled_wargoal_against] = scope[country]
+
+## scopes = { war }
+### Checks if the specified country holds a war goal in the scoped war that is neither being contested nor advanced on
+alias[trigger:has_stalled_wargoal_held_by] = scope[country]
+
+## scopes = { country }
+### Check if country has a state in the state region and no war goal in any of its wars is targeting a state in it
+alias[trigger:has_state_in_state_region_uncontested] = <state_region>
+
+## scopes = { ship }
+### Checks if scoped ship is in the specified AI ship category
+alias[trigger:is_ai_ship_category] = <ai_ship_category>
+
+## scopes = { war }
+### Checks if the specified country is at war against a declared rival in the scoped war
+alias[trigger:is_at_war_with_rival] = scope[country]
+
+## scopes = { war }
+### Checks if the specified country is a subject fighting its own overlord in the scoped war
+alias[trigger:is_fighting_overlord_in_war] = scope[country]
+
+## scopes = { character }
+### Checks whether the scoped character is in a Regional Exile Pool
+alias[trigger:is_in_regional_exile_pool] = bool
+## scopes = { character }
+### Checks whether the scoped character is in a Regional Exile Pool
+alias[trigger:is_in_regional_exile_pool] = {
+    exile_pool = <regional_exile_pool>
+
+    ## cardinality = 0..1
+    value = bool
+}
+
+## scopes = { character }
+### Checks if the character's interest group already has as many pool characters of the role as it would spawn, using the country rank pool multiplier for AI countries
+alias[trigger:is_interest_group_pool_full] = <character_role>
+
+## scopes = { country }
+### Checks if country in scope shares a land border with a target state, ignoring sea crossings
+alias[trigger:is_land_adjacent_to_state] = scope[state]
+
+## scopes = { war }
+### Checks if the target country is on the target side of the scoped war, as the target itself or backing it
+alias[trigger:is_on_defending_side] = scope[country]
+
+## scopes = { country }
+### Checks if the scoped country's AI has an active regional objective of the given type that targets the country
+### Uses the objective type's country_target, or for objectives with only a state_target, whether the country owns a targeted state
+alias[trigger:is_regional_objective_target_country] = {
+    type = scope[ai_regional_objective_type]
+
+    target = scope[country]
+}
+
+## scopes = { country }
+### Checks if the scoped country's AI has an active regional objective of the given type that targets the state
+alias[trigger:is_regional_objective_target_state] = {
+    type = scope[ai_regional_objective_type]
+
+    target = scope[state]
+}
+
+## scopes = { country }
+### True if the country is a subject and no war goal to free it is pending in any wars
+alias[trigger:is_subject_of_and_not_being_freed] = scope[country]
+
+## scopes = { country }
+### Check if country owns the entire region, or is at war with a country that holds a state in it - i.e. the region has not been settled away from it
+alias[trigger:owns_entire_or_is_contesting_state_region] = <state_region>
+
+## scopes = { country }
+### Check if country owns the entire region and no war goal in any of its wars is targeting a state in it
+alias[trigger:owns_entire_state_region_uncontested] = <state_region>
+
+## scopes = { country }
+### Checks if a war the scoped country is committed to has a war goal that would put the specified country back on the map, such as the mirror goal created when a country is annexed mid-war
+alias[trigger:war_may_restore_country] = <country_definition>
+## scopes = { country }
+### Checks if a war the scoped country is committed to has a war goal that would put the specified country back on the map, such as the mirror goal created when a country is annexed mid-war
+alias[trigger:war_may_restore_country] = scope[country_definition]
+
+## scopes = { country }
+### Checks if a country is building a ship with a target fleet it will not be able to reach once built
+alias[trigger:has_unreachable_ship_construction_fleet] = bool

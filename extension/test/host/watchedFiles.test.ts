@@ -59,7 +59,7 @@ suite("served-root file watchers", function () {
 		const openFile = path.join(root, "events", "open.txt");
 		const openUri = vscode.Uri.file(openFile);
 		const original = await fs.readFile(openFile, "utf8");
-		const settings = vscode.workspace.getConfiguration("cwtools");
+		const settings = vscode.workspace.getConfiguration("cwt");
 		const previousVanilla = settings.get<string>("cache.stellaris");
 		const vanillaRoot = path.resolve(root, "..", "..", "vanilla");
 		const source = path.resolve(root, "..", "..", "..", ".folder-move-source");
@@ -104,10 +104,10 @@ suite("served-root file watchers", function () {
 				'spriteType = { texturefile = "gfx/interface/watcher-base.tga" }',
 			].join("\n") + "\n";
 			await settings.update("cache.stellaris", vanillaRoot, vscode.ConfigurationTarget.Global);
-			assert.strictEqual(vscode.workspace.getConfiguration("cwtools").get<string>("cache.stellaris"), vanillaRoot);
+			assert.strictEqual(vscode.workspace.getConfiguration("cwt").get<string>("cache.stellaris"), vanillaRoot);
 			await fs.writeFile(openFile, reference);
 			const previousPid = api.serverProcessId();
-			await vscode.commands.executeCommand("cwtools.restartServer");
+			await vscode.commands.executeCommand("cwt.restartServer");
 			assert.ok(
 				await waitUntil(() => api.serverProcessId() !== previousPid, 10_000),
 				"server did not restart with synthetic vanilla configuration",
@@ -180,7 +180,7 @@ suite("served-root file watchers", function () {
 			await fs.rm(destination, { recursive: true, force: true });
 			await settings.update("cache.stellaris", previousVanilla, vscode.ConfigurationTarget.Global);
 			if (apiForCleanup) {
-				await vscode.commands.executeCommand("cwtools.restartServer");
+				await vscode.commands.executeCommand("cwt.restartServer");
 				assert.ok(await waitForServerReady(apiForCleanup), "server did not restore its original vanilla configuration");
 			}
 		}
@@ -190,7 +190,7 @@ suite("served-root file watchers", function () {
 		const api = await activate();
 		assert.ok(api);
 		assert.ok(await waitForServerReady(api));
-		assert.strictEqual(vscode.workspace.getConfiguration("cwtools").get("backgroundReindex.intervalMinutes"), 0);
+		assert.strictEqual(vscode.workspace.getConfiguration("cwt").get("backgroundReindex.intervalMinutes"), 0);
 		const folders = vscode.workspace.workspaceFolders ?? [];
 		assert.strictEqual(folders.length, 3);
 		const observedEvents = new Set<string>();

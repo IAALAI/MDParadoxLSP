@@ -7,7 +7,7 @@ export function guardCodeActionEdit(action: vscode.CodeAction): void {
 	// vscode-languageclient drops TextDocumentEdit versions during conversion.
 	action.command = {
 		title: action.title,
-		command: "cwtools.applyCodeAction",
+		command: "cwt.applyCodeAction",
 		arguments: [action.edit, data.cwtoolsDocumentVersions],
 	};
 	action.edit = undefined;

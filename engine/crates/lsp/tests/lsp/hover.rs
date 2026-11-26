@@ -434,3 +434,61 @@ fn test_cwt_hover_type_reference_describes_type() {
         result
     );
 }
+
+const SCOPE_HOVER_RULES: &str = r#"
+types = {
+    type[country_definition] = {
+        path = "game/common/countries"
+    }
+    type[decision] = {
+        path = "game/common/decisions"
+    }
+}
+scopes = {
+    country = { }
+}
+links = {
+    c = {
+        output_scope = country
+        from_data = yes
+        prefix = c:
+        data_source = <country_definition>
+    }
+}
+decision = {
+    allowed = {
+        alias_name[trigger] = alias_match_left[trigger]
+    }
+}
+alias[trigger:always] = bool
+"#;
+
+#[test]
+fn hover_describes_scope_keywords_and_country_tag_sources() {
+    let script_rel = "common/decisions/test.txt";
+    let script_text = "decision = {\n    allowed = {\n        c:BAF ?= ROOT\n    }\n}\n";
+    let country_rel = "common/countries/00_countries.txt";
+    let builder = TestServer::builder()
+        .rules(SCOPE_HOVER_RULES)
+        .file(country_rel, "BAF = { }\n")
+        .file(script_rel, script_text);
+    let mut server = builder.spawn();
+    server.initialized();
+    server.wait_for_scan_done();
+    server.open_and_wait(country_rel, "BAF = { }\n");
+    server.open_and_wait(script_rel, script_text);
+
+    let tag = hover_until(&mut server, script_rel, 2, 10, "Link member");
+    assert!(
+        tag.contains("Link member") && tag.contains("`BAF`"),
+        "{tag}"
+    );
+    assert!(tag.contains("country_definition"), "{tag}");
+    assert!(tag.contains("Source:"), "{tag}");
+
+    let root = hover_until(&mut server, script_rel, 2, 17, "Scope keyword");
+    assert!(root.contains("Scope keyword"), "{root}");
+    assert!(root.contains("ROOT"), "{root}");
+    assert!(root.contains("Resolves to"), "{root}");
+    server.stop();
+}

@@ -21,6 +21,40 @@ scripted_loc = {
 }
 "#;
 
+const SCOPE_LINK_COMPLETION_RULES: &str = r#"
+types = {
+    type[country_definition] = {
+        path = "game/common/countries"
+    }
+    type[decision] = {
+        path = "game/common/decisions"
+    }
+    type[geographic_region_short_key] = {
+        path = "game/common/geographic_regions"
+        name_field = short_key
+    }
+}
+scopes = {
+    country = { }
+}
+links = {
+    c = {
+        output_scope = country
+        from_data = yes
+        prefix = c:
+        data_source = <country_definition>
+    }
+}
+decision = {
+    allowed = {
+        alias_name[trigger] = alias_match_left[trigger]
+    }
+}
+alias[trigger:any_subject] = bool
+alias[trigger:any_subject_of_subject] = bool
+alias[trigger:any_state_in_<geographic_region_short_key>] = bool
+"#;
+
 /// A server on `rules` with `extra_files` and the file at `rel_path` on disk and
 /// opened, each one indexed before the next opens. The server is initialized
 /// but not `initialized`: no workspace scan races the didOpen.
@@ -201,6 +235,78 @@ fn test_completion_trigger_alias_in_allowed_block() {
         !labels.iter().any(|l| l == "cost"),
         "out-of-context field `cost` should not appear inside allowed, got: {:?}",
         labels
+    );
+}
+
+#[test]
+fn completion_offers_prefixed_country_tags_after_c_colon() {
+    let text = "decision = {\n    allowed = {\n        c:\n    }\n}\n";
+    let labels = completion_labels_custom_rules(
+        SCOPE_LINK_COMPLETION_RULES,
+        "common/decisions/test.txt",
+        text,
+        &[(
+            "common/countries/00_countries.txt",
+            "BAF = { }\nFRA = { }\n",
+        )],
+        2,
+        10,
+    );
+    assert!(labels.iter().any(|label| label == "c:BAF"), "{labels:?}");
+    assert!(labels.iter().any(|label| label == "c:FRA"), "{labels:?}");
+}
+
+#[test]
+fn completion_filters_subject_aliases_by_typed_prefix() {
+    let text = "decision = {\n    allowed = {\n        sub\n    }\n}\n";
+    let labels = completion_labels_custom_rules(
+        SCOPE_LINK_COMPLETION_RULES,
+        "common/decisions/test.txt",
+        text,
+        &[],
+        2,
+        11,
+    );
+    assert!(
+        labels.iter().any(|label| label == "any_subject_of_subject"),
+        "{labels:?}"
+    );
+    assert!(
+        labels.iter().any(|label| label == "any_subject"),
+        "{labels:?}"
+    );
+}
+
+#[test]
+fn completion_expands_prefixed_geographic_region_aliases() {
+    let extra = &[(
+        "common/geographic_regions/00_regions.txt",
+        "geographic_region_india = { short_key = india }\n",
+    )];
+    let full = completion_labels_custom_rules(
+        SCOPE_LINK_COMPLETION_RULES,
+        "common/decisions/test.txt",
+        "decision = {\n    allowed = {\n        any_state_in_india\n    }\n}\n",
+        extra,
+        2,
+        26,
+    );
+    assert!(
+        full.iter().any(|label| label == "any_state_in_india"),
+        "{full:?}"
+    );
+
+    let partial = completion_labels_custom_rules(
+        SCOPE_LINK_COMPLETION_RULES,
+        "common/decisions/test.txt",
+        "decision = {\n    allowed = {\n        any_\n    }\n}\n",
+        extra,
+        2,
+        12,
+    );
+    assert!(
+        partial.iter().any(|label| label == "any_state_in_india"),
+        "{partial:?}"
     );
 }
 

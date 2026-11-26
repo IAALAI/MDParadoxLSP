@@ -1,6 +1,6 @@
 import type { GameDetection } from "./detectGame";
 
-export const SETUP_REPORT_SCHEME = "cwtools-setup-report";
+export const SETUP_REPORT_SCHEME = "cwt-setup-report";
 
 export type VanillaCacheReport =
 	| { status: "unavailable"; reason: string }
@@ -68,7 +68,7 @@ export interface ClientFacts extends VersionFacts {
 	detectedBy: GameDetection["source"];
 	serverExe: string | undefined;
 	rules: {
-		/** The `rules_folder` setting as written, undefined when unset or blank. */
+		/** The `cwt.rulesFolder` setting as written, undefined when unset or blank. */
 		setting: string | undefined;
 		/** Where the setting resolved to, existing or not. */
 		settingPath: string | undefined;
@@ -78,7 +78,7 @@ export interface ClientFacts extends VersionFacts {
 		dir: string;
 		head: string | null;
 	};
-	/** The `cwtools.cache.<game>` setting, undefined when unset or blank. */
+	/** The `cwt.cache.vic3` setting, undefined when unset or blank. */
 	vanillaSetting: string | undefined;
 	vanillaSettingExists: boolean;
 }
@@ -96,12 +96,12 @@ const codeList = (items: readonly string[]): string =>
 
 function rulesFolderLine(rules: ClientFacts["rules"]): string {
 	if (rules.setting === undefined) {
-		return "- rules_folder setting: not set";
+		return "- cwt.rulesFolder setting: not set";
 	}
 	if (rules.settingExists) {
-		return `- rules_folder setting: ${code(rules.setting)} (exists)`;
+		return `- cwt.rulesFolder setting: ${code(rules.setting)} (exists)`;
 	}
-	return `- rules_folder setting: ${code(rules.setting)} does not exist (tried ${code(rules.settingPath ?? rules.setting)}); falling back to the managed clone`;
+	return `- cwt.rulesFolder setting: ${code(rules.setting)} does not exist (tried ${code(rules.settingPath ?? rules.setting)}); falling back to bundled rules`;
 }
 
 function cacheLine(cache: VanillaCacheReport): string {
@@ -122,7 +122,7 @@ function cacheLine(cache: VanillaCacheReport): string {
 }
 
 function vanillaSettingLine(client: ClientFacts): string {
-	const name = `- cwtools.cache.${client.language} setting:`;
+	const name = "- cwt.cache.vic3 setting:";
 	if (client.vanillaSetting === undefined) {
 		return `${name} not set`;
 	}
@@ -221,10 +221,10 @@ function serverLines(client: ClientFacts, report: ServerSetupReport): string[] {
 
 function reportHeader(facts: VersionFacts): string[] {
 	return [
-		"# CWTools setup report",
+		"# CWT Victoria 3 setup report",
 		"",
 		"## Extension",
-		`- CWTools: ${facts.extensionVersion}`,
+		`- CWT Victoria 3: ${facts.extensionVersion}`,
 		`- VS Code: ${facts.vscodeVersion}`,
 	];
 }
@@ -273,7 +273,7 @@ export function renderSetupReport(
 	lines.push("", "## Rules chosen by the extension");
 	lines.push(`- Directory: ${code(rules.dir)}`);
 	lines.push(
-		`- Source: ${rules.settingExists ? "rules_folder setting" : "managed clone"}`,
+		`- Source: ${rules.settingExists ? "cwt.rulesFolder setting" : "bundled rules"}`,
 	);
 	lines.push(rulesFolderLine(rules));
 	lines.push(`- Managed clone: ${code(rules.managedDir)}`);

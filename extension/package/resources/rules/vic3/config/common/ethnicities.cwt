@@ -1,0 +1,84 @@
+types = {
+    type[ethnicity] = {
+        path = "game/common/ethnicities"
+        path_extension = .txt
+        localisation = {
+            ## optional
+            name = ethnicity_$
+        }
+    }
+}
+
+ethnicity = {
+    ## cardinality = 0..1
+    using = scalar
+
+    ## cardinality = 0..1
+    visible = bool
+
+    ## cardinality = 0..1
+    template = <ethnicity>
+
+    ## cardinality = 0..1
+    hair_color = {
+        ## cardinality = 1..inf
+        int = {
+            ## cardinality = 4..4
+            float
+        }
+    }
+
+    ## cardinality = 0..1
+    skin_color = {
+        ## cardinality = 1..inf
+        int = {
+            ## cardinality = 4..4
+            float
+        }
+    }
+
+    ## cardinality = 0..1
+    eye_color = {
+        ## cardinality = 1..inf
+        int = {
+            ## cardinality = 4..4
+            float
+        }
+    }
+
+    ## cardinality = 0..inf
+    <morph_gene> = {
+        ## cardinality = 0..inf
+        int = {
+            ## cardinality = 0..1
+            name = scalar
+
+            ## cardinality = 0..1
+            range = {
+                ## cardinality = 2..2
+                float
+            }
+
+            ## cardinality = 0..4
+            float
+        }
+    }
+
+    ## cardinality = 0..inf
+    <accessory_gene> = {
+        ## cardinality = 0..inf
+        int = {
+            ## cardinality = 0..1
+            name = scalar
+
+            ## cardinality = 0..1
+            range = {
+                ## cardinality = 2..2
+                float
+            }
+
+            ## cardinality = 0..4
+            float
+        }
+    }
+}

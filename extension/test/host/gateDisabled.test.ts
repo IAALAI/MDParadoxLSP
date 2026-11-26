@@ -4,10 +4,10 @@ import * as path from "node:path";
 import * as vscode from "vscode";
 import { assertGateRefused, showNotStartedReport } from "../support/utils";
 
-suite("Activation gate cwtools.enable refusal", function () {
+suite("Activation gate cwt.enable refusal", function () {
 	this.timeout(60 * 1000);
 
-	test("starts no server when cwtools.enable is false in a descriptor workspace", async function () {
+	test("starts no server when cwt.enable is false in a descriptor workspace", async function () {
 		const root = vscode.workspace.workspaceFolders?.[0];
 		assert.ok(root, "expected the gate-disabled fixture");
 		assert.ok(
@@ -15,7 +15,7 @@ suite("Activation gate cwtools.enable refusal", function () {
 			"the fixture must hold a real descriptor so only the setting can refuse",
 		);
 		assert.strictEqual(
-			vscode.workspace.getConfiguration("cwtools").get("enable"),
+			vscode.workspace.getConfiguration("cwt").get("enable"),
 			false,
 			"the workspace setting should reach the host",
 		);
@@ -26,7 +26,7 @@ suite("Activation gate cwtools.enable refusal", function () {
 	test("the setup report says why CWTools did not start", async function () {
 		const text = await showNotStartedReport();
 
-		assert.ok(text.includes("- Reason: the cwtools.enable setting is false"), text);
+		assert.ok(text.includes("- Reason: the cwt.enable setting is false"), text);
 		await assertGateRefused();
 	});
 });

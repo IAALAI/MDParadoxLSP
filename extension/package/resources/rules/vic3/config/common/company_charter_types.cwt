@@ -1,0 +1,40 @@
+types = {
+    type[company_charter_type] = {
+        path = "game/common/company_charter_types"
+        path_extension = .txt
+        localisation = {
+            ## required
+            name = "$"
+        }
+        images = {
+            ## primary
+            icon = icon
+        }
+    }
+}
+
+## replace_scope = { root = company this = company }
+company_charter_type = {
+    ## cardinality = ~1..1
+    type = enum[company_charter_type_type]
+
+    ## cardinality = ~1..1
+    icon = filepath
+
+    ## cardinality = 0..1
+    ### Cooldown, in case it is not defined the charter will have no cooldown
+    cooldown = single_alias_right[duration_clause]
+
+    ### A trigger evaluated in company scope to determine if this charter type should be available to the company
+    ## cardinality = 0..1
+    possible = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..1
+    additional_input = bool
+
+    ### If this charter is possible to be picked up by AI
+    ai_possible = single_alias_right[trigger_clause]
+
+    ### Check score for AI to pickup charter, will be scaled by company relative size to other companies
+    ai_weight = single_alias_right[formula]
+}

@@ -103,7 +103,7 @@ suite("automatic server restart", function () {
 
 			// Restart from Stopped must call client.start(), not restart()'s
 			// stop/start path (which throws unless the client is Running).
-			await vscode.commands.executeCommand("cwtools.restartServer");
+			await vscode.commands.executeCommand("cwt.restartServer");
 			assert.ok(
 				await waitUntil(
 					() => api.serverProcessId() !== undefined && api.serverStatusText() !== "CWTools: stopped",

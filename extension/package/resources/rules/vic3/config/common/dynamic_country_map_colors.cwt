@@ -1,0 +1,13 @@
+types = {
+    type[dynamic_country_map_color] = {
+        path = "game/common/dynamic_country_map_colors"
+        path_extension = .txt
+    }
+}
+
+dynamic_country_map_color = {
+    color = <named_color>
+    color = color_field
+
+    possible = single_alias_right[trigger_clause]
+}

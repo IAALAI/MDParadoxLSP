@@ -151,10 +151,16 @@ suite("paradox grammar — strings and block (#112)", () => {
 			};
 		};
 		assert.strictEqual(
-			manifest.contributes.configurationDefaults["[paradox]"][
+			manifest.contributes.configurationDefaults["[cwt-victoria3]"][
 				"editor.maxTokenizationLineLength"
 			],
 			10000,
+		);
+		assert.strictEqual(
+			manifest.contributes.configurationDefaults["[cwt-victoria3]"][
+				"editor.tabCompletion"
+			],
+			"on",
 		);
 	});
 });

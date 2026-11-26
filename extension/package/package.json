@@ -1,22 +1,17 @@
 {
-  "name": "cwtools-md-edition",
-  "displayName": "%extension.displayName%",
-  "private": true,
-  "description": "%extension.description%",
-  "author": "Millennium Dawn Mod Team",
+  "name": "cwt-victoria3",
+  "displayName": "CWT Victoria 3",
+  "private": false,
+  "description": "Victoria 3 language services with semantic highlighting, navigation and diagnostics.",
+  "author": "ialaai; derived from CWTools MD Edition",
   "license": "MIT",
-  "version": "4.0.10",
+  "version": "0.1.5",
   "preview": false,
-  "publisher": "milleniumdawnmodteam",
-  "qna": "https://github.com/MillenniumDawn/cwtools-vscode/issues",
-  "icon": "media/millennium_dawn_logo.png",
+  "publisher": "ialaai",
+  "qna": "https://github.com/IAALAI/MDParadoxLSP/issues",
   "repository": {
     "type": "git",
-    "url": "https://github.com/MillenniumDawn/cwtools-vscode"
-  },
-  "homepage": "https://github.com/MillenniumDawn/cwtools-vscode#readme",
-  "bugs": {
-    "url": "https://github.com/MillenniumDawn/cwtools-vscode/issues"
+    "url": "https://github.com/IAALAI/MDParadoxLSP"
   },
   "engines": {
     "vscode": "^1.91.0"
@@ -24,11 +19,11 @@
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": false,
-      "description": "%capabilities.untrustedWorkspaces.description%"
+      "description": "CWT Victoria 3 launches a bundled language server."
     },
     "virtualWorkspaces": {
       "supported": false,
-      "description": "%capabilities.virtualWorkspaces.description%"
+      "description": "CWT Victoria 3 requires a local mod workspace."
     }
   },
   "extensionKind": [
@@ -48,311 +43,103 @@
   "main": "./bin/client/extension/extension.js",
   "l10n": "./l10n",
   "activationEvents": [
-    "workspaceContains:descriptor.mod",
-    "onWebviewPanel:cwtools-graph"
+    "workspaceContains:.metadata/metadata.json"
   ],
   "contributes": {
-    "views": {
-      "explorer": [
-        {
-          "id": "cwtools-files",
-          "name": "%views.cwtools-files.name%",
-          "when": "cwtoolsEnabled"
-        }
-      ]
-    },
-    "menus": {
-      "view/title": [
-        {
-          "when": "view == cwtools-files && cwtoolsFilesLoaded",
-          "command": "cwtools-files.revealActiveFile",
-          "group": "navigation"
-        }
-      ],
-      "editor/context": [
-        {
-          "when": "cwtoolsGraphFromHereAvailable && editorLangId == paradox",
-          "command": "cwtools.showGraphFromHere",
-          "group": "navigation"
-        }
-      ],
-      "view/item/context": [
-        {
-          "when": "view == cwtools-files && viewItem == file",
-          "command": "revealFileInOS",
-          "group": "inline"
-        },
-        {
-          "when": "view == cwtools-files && viewItem == file",
-          "command": "copyFilePath",
-          "group": "inline"
-        }
-      ],
-      "editor/title": [
-        {
-          "when": "cwtoolsGraphAvailable && cwtoolsGraphFile == true && cwtoolsWebview == false",
-          "command": "cwtools.showGraph",
-          "group": "navigation"
-        },
-        {
-          "when": "cwtoolsWebview == true",
-          "command": "cwtools.saveGraphImage",
-          "group": "navigation"
-        },
-        {
-          "when": "cwtoolsWebview == true",
-          "command": "cwtools.setGraphDepth",
-          "group": "navigation"
-        },
-        {
-          "when": "cwtoolsWebview == true",
-          "command": "cwtools.saveGraphJson",
-          "group": "navigation"
-        },
-        {
-          "when": "resourceScheme == cwtools-setup-report",
-          "command": "cwtools.copySetupReport",
-          "group": "navigation"
-        }
-      ],
-      "commandPalette": [
-        {
-          "command": "revealFileInOS",
-          "when": "false"
-        },
-        {
-          "command": "copyFilePath",
-          "when": "false"
-        },
-        {
-          "command": "cwtools.showGraph",
-          "when": "cwtoolsGraphAvailable"
-        },
-        {
-          "command": "cwtools.setGraphDepth",
-          "when": "cwtoolsGraphAvailable"
-        },
-        {
-          "command": "cwtools.fixAllWorkspace",
-          "when": "cwtoolsFixAllAvailable"
-        },
-        {
-          "command": "cwtools.formatWorkspace",
-          "when": "cwtoolsFormatWorkspaceAvailable"
-        },
-        {
-          "command": "validateWorkspace",
-          "when": "cwtoolsValidateWorkspaceAvailable"
-        },
-        {
-          "command": "cwtools.copySetupReport",
-          "when": "resourceScheme == cwtools-setup-report"
-        },
-        {
-          "command": "cwtools.restartServer",
-          "when": "cwtoolsCommandsRegistered"
-        },
-        {
-          "command": "cwtools.showOutput",
-          "when": "cwtoolsCommandsRegistered"
-        },
-        {
-          "command": "cwtools.selectBaseGame",
-          "when": "cwtoolsCommandsRegistered"
-        },
-        {
-          "command": "cwtools.writeDiagnosticsBaseline",
-          "when": "cwtoolsCommandsRegistered"
-        },
-        {
-          "command": "cwtools.graphFromJson",
-          "when": "cwtoolsCommandsRegistered"
-        },
-        {
-          "command": "cwtools.exportProfilingLog",
-          "when": "cwtoolsCommandsRegistered"
-        },
-        {
-          "command": "genlocall",
-          "when": "cwtoolsServerRunning"
-        },
-        {
-          "command": "reloadrulesconfig",
-          "when": "cwtoolsServerRunning"
-        },
-        {
-          "command": "cacheVanilla",
-          "when": "cwtoolsServerRunning"
-        },
-        {
-          "command": "clearAllCaches",
-          "when": "cwtoolsServerRunning"
-        },
-        {
-          "command": "reindexWorkspace",
-          "when": "cwtoolsServerRunning"
-        }
-      ]
-    },
     "commands": [
       {
-        "command": "genlocall",
-        "title": "%commands.genlocall.title%",
-        "category": "cwtools"
-      },
-      {
-        "command": "reloadrulesconfig",
+        "command": "cwt.reloadrulesconfig",
         "title": "%commands.reloadrulesconfig.title%",
-        "category": "cwtools"
+        "category": "CWT"
       },
       {
-        "command": "cacheVanilla",
+        "command": "cwt.cacheVanilla",
         "title": "%commands.cacheVanilla.title%",
-        "category": "cwtools"
+        "category": "CWT"
       },
       {
-        "command": "cwtools.selectBaseGame",
-        "title": "%commands.selectBaseGame.title%",
-        "category": "cwtools"
-      },
-      {
-        "command": "clearAllCaches",
-        "title": "%commands.clearAllCaches.title%",
-        "category": "cwtools"
-      },
-      {
-        "command": "reindexWorkspace",
+        "command": "cwt.reindexWorkspace",
         "title": "%commands.reindexWorkspace.title%",
-        "category": "cwtools"
+        "category": "CWT"
       },
       {
-        "command": "cwtools.exportProfilingLog",
-        "title": "%commands.exportProfilingLog.title%",
-        "category": "cwtools"
-      },
-      {
-        "command": "cwtools.fixAllWorkspace",
-        "title": "%commands.fixAllWorkspace.title%",
-        "category": "cwtools"
-      },
-      {
-        "command": "cwtools.formatWorkspace",
-        "title": "%commands.formatWorkspace.title%",
-        "category": "cwtools"
-      },
-      {
-        "command": "validateWorkspace",
+        "command": "cwt.validateWorkspace",
         "title": "%commands.validateWorkspace.title%",
-        "category": "cwtools"
+        "category": "CWT"
       },
       {
-        "command": "cwtools.restartServer",
+        "command": "cwt.restartServer",
         "title": "%commands.restartServer.title%",
-        "category": "cwtools"
+        "category": "CWT"
       },
       {
-        "command": "cwtools.showOutput",
+        "command": "cwt.showOutput",
         "title": "%commands.showOutput.title%",
-        "category": "cwtools"
+        "category": "CWT"
       },
       {
-        "command": "cwtools.showSetupReport",
+        "command": "cwt.showSetupReport",
         "title": "%commands.showSetupReport.title%",
-        "category": "cwtools"
+        "category": "CWT"
       },
       {
-        "command": "cwtools.copySetupReport",
+        "command": "cwt.copySetupReport",
         "title": "%commands.copySetupReport.title%",
-        "category": "cwtools",
+        "category": "CWT",
         "icon": "$(copy)"
       },
       {
-        "command": "cwtools.writeDiagnosticsBaseline",
+        "command": "cwt.writeDiagnosticsBaseline",
         "title": "%commands.writeDiagnosticsBaseline.title%",
-        "category": "cwtools"
+        "category": "CWT"
       },
       {
-        "command": "cwtools.showGraph",
-        "title": "%commands.showGraph.title%",
-        "category": "cwtools",
-        "icon": "$(type-hierarchy)"
+        "command": "cwt.fixAllWorkspace",
+        "title": "%commands.fixAllWorkspace.title%",
+        "category": "CWT"
       },
       {
-        "command": "cwtools.showGraphFromHere",
-        "title": "%commands.showGraphFromHere.title%",
-        "category": "cwtools"
+        "command": "cwt.formatWorkspace",
+        "title": "%commands.formatWorkspace.title%",
+        "category": "CWT"
       },
       {
-        "command": "cwtools.graphFromJson",
-        "title": "%commands.graphFromJson.title%",
-        "category": "cwtools"
-      },
-      {
-        "command": "cwtools.saveGraphImage",
-        "title": "%commands.saveGraphImage.title%",
-        "category": "cwtools",
-        "enablement": "cwtoolsWebview == true",
-        "icon": "$(device-camera)"
-      },
-      {
-        "command": "cwtools.setGraphDepth",
-        "title": "%commands.setGraphDepth.title%",
-        "category": "cwtools",
-        "enablement": "cwtoolsWebview == true",
-        "icon": "$(filter)"
-      },
-      {
-        "command": "cwtools-files.revealActiveFile",
-        "title": "%commands.revealActiveFile.title%",
-        "category": "cwtools"
-      },
-      {
-        "command": "revealFileInOS",
-        "title": "Reveal in File Explorer"
-      },
-      {
-        "command": "copyFilePath",
-        "title": "Copy Path"
-      },
-      {
-        "command": "cwtools.saveGraphJson",
-        "title": "%commands.saveGraphJson.title%",
-        "category": "cwtools",
-        "enablement": "cwtoolsWebview == true",
-        "icon": "$(json)"
+        "command": "cwt.selectBaseGame",
+        "title": "%commands.selectBaseGame.title%",
+        "category": "CWT"
       }
     ],
     "configuration": [
       {
         "type": "object",
-        "title": "%configuration.title%",
+        "title": "CWT Victoria 3",
         "order": 1,
         "properties": {
-          "cwtools.enable": {
+          "cwt.enable": {
             "scope": "window",
             "type": "boolean",
             "default": true,
-            "description": "%configuration.cwtools.enable.description%"
+            "description": "%configuration.cwt.enable.description%"
           },
-          "cwtools.rules_folder": {
+          "cwt.rulesFolder": {
             "scope": "application",
             "type": "string",
-            "markdownDescription": "%configuration.cwtools.rules_folder.description%"
+            "markdownDescription": "%configuration.cwt.rules_folder.description%"
           },
-          "cwtools.rules.autoReload": {
+          "cwt.rules.autoReload": {
             "scope": "window",
             "type": "boolean",
             "default": true,
-            "description": "%configuration.cwtools.rules.autoReload.description%"
+            "description": "%configuration.cwt.rules.autoReload.description%"
           }
         }
       },
       {
         "type": "object",
-        "title": "%configuration.title.localisation%",
+        "title": "CWT Victoria 3 Localisation",
         "order": 2,
         "properties": {
-          "cwtools.localisation.languages": {
+          "cwt.localisation.languages": {
             "scope": "window",
             "type": "array",
             "items": {
@@ -374,38 +161,38 @@
             "default": [
               "English"
             ],
-            "description": "%configuration.cwtools.localisation.languages.description%",
+            "description": "%configuration.cwt.localisation.languages.description%",
             "uniqueItems": true
           },
-          "cwtools.localisation.hoverShowAllLanguages": {
+          "cwt.localisation.hoverShowAllLanguages": {
             "scope": "window",
             "type": "boolean",
             "default": false,
-            "description": "%configuration.cwtools.localisation.hoverShowAllLanguages.description%"
+            "description": "%configuration.cwt.localisation.hoverShowAllLanguages.description%"
           }
         }
       },
       {
         "type": "object",
-        "title": "%configuration.title.errors%",
+        "title": "CWT Victoria 3 Diagnostics",
         "order": 3,
         "properties": {
-          "cwtools.errors.ignore": {
+          "cwt.errors.ignore": {
             "scope": "resource",
             "type": "array",
             "items": {
               "type": "string"
             },
-            "markdownDescription": "%configuration.cwtools.errors.ignore.description%",
+            "markdownDescription": "%configuration.cwt.errors.ignore.description%",
             "uniqueItems": true
           },
-          "cwtools.errors.ignorefiles": {
+          "cwt.errors.ignorefiles": {
             "scope": "window",
             "type": "array",
             "items": {
               "type": "string"
             },
-            "markdownDescription": "%configuration.cwtools.errors.ignorefiles.description%",
+            "markdownDescription": "%configuration.cwt.errors.ignorefiles.description%",
             "uniqueItems": true,
             "default": [
               "README.txt",
@@ -415,37 +202,37 @@
               "startup_info.txt"
             ]
           },
-          "cwtools.diagnostics.workspaceWide": {
+          "cwt.diagnostics.workspaceWide": {
             "scope": "window",
             "type": "boolean",
             "default": true,
-            "markdownDescription": "%configuration.cwtools.diagnostics.workspaceWide.description%"
+            "markdownDescription": "%configuration.cwt.diagnostics.workspaceWide.description%"
           },
-          "cwtools.diagnostics.baselineFile": {
+          "cwt.diagnostics.baselineFile": {
             "scope": "resource",
             "type": "string",
             "default": "",
-            "markdownDescription": "%configuration.cwtools.diagnostics.baselineFile.description%"
+            "markdownDescription": "%configuration.cwt.diagnostics.baselineFile.description%"
           },
-          "cwtools.ignore_patterns": {
+          "cwt.ignore_patterns": {
             "scope": "window",
             "type": "array",
             "items": {
               "type": "string"
             },
-            "markdownDescription": "%configuration.cwtools.ignore_patterns.description%",
+            "markdownDescription": "%configuration.cwt.ignore_patterns.description%",
             "uniqueItems": true,
             "default": [
               "**/99_README**.txt"
             ]
           },
-          "cwtools.hover.debug": {
+          "cwt.hover.debug": {
             "scope": "window",
             "type": "boolean",
             "default": false,
-            "description": "%configuration.cwtools.hover.debug.description%"
+            "description": "%configuration.cwt.hover.debug.description%"
           },
-          "cwtools.hover.scopeDisplay": {
+          "cwt.hover.scopeDisplay": {
             "scope": "window",
             "type": "string",
             "enum": [
@@ -453,93 +240,44 @@
               "resolved"
             ],
             "enumDescriptions": [
-              "%configuration.cwtools.hover.scopeDisplay.context%",
-              "%configuration.cwtools.hover.scopeDisplay.resolved%"
+              "%configuration.cwt.hover.scopeDisplay.context%",
+              "%configuration.cwt.hover.scopeDisplay.resolved%"
             ],
             "default": "context",
-            "description": "%configuration.cwtools.hover.scopeDisplay.description%"
+            "description": "%configuration.cwt.hover.scopeDisplay.description%"
           },
-          "cwtools.inlayHints.locTitles": {
+          "cwt.inlayHints.locTitles": {
             "scope": "window",
             "type": "boolean",
             "default": true,
-            "markdownDescription": "%configuration.cwtools.inlayHints.locTitles.description%"
+            "markdownDescription": "%configuration.cwt.inlayHints.locTitles.description%"
           },
-          "cwtools.inlayHints.scopes": {
+          "cwt.inlayHints.scopes": {
             "scope": "window",
             "type": "boolean",
             "default": false,
-            "markdownDescription": "%configuration.cwtools.inlayHints.scopes.description%"
+            "markdownDescription": "%configuration.cwt.inlayHints.scopes.description%"
           }
         }
       },
       {
         "type": "object",
-        "title": "%configuration.title.cache%",
+        "title": "CWT Victoria 3 Cache",
         "order": 4,
         "properties": {
-          "cwtools.cache.eu4": {
+          "cwt.cache.vic3": {
             "scope": "application",
             "type": "string",
-            "markdownDescription": "%configuration.cwtools.cache.eu4.description%"
-          },
-          "cwtools.cache.hoi4": {
-            "scope": "application",
-            "type": "string",
-            "markdownDescription": "%configuration.cwtools.cache.hoi4.description%"
-          },
-          "cwtools.cache.stellaris": {
-            "scope": "application",
-            "type": "string",
-            "markdownDescription": "%configuration.cwtools.cache.stellaris.description%"
-          },
-          "cwtools.cache.ck2": {
-            "scope": "application",
-            "type": "string",
-            "markdownDescription": "%configuration.cwtools.cache.ck2.description%"
-          },
-          "cwtools.cache.imperator": {
-            "scope": "application",
-            "type": "string",
-            "markdownDescription": "%configuration.cwtools.cache.imperator.description%"
-          },
-          "cwtools.cache.vic2": {
-            "scope": "application",
-            "type": "string",
-            "markdownDescription": "%configuration.cwtools.cache.vic2.description%"
-          },
-          "cwtools.cache.ck3": {
-            "scope": "application",
-            "type": "string",
-            "markdownDescription": "%configuration.cwtools.cache.ck3.description%"
-          },
-          "cwtools.cache.vic3": {
-            "scope": "application",
-            "type": "string",
-            "markdownDescription": "%configuration.cwtools.cache.vic3.description%"
-          },
-          "cwtools.cache.eu5": {
-            "scope": "application",
-            "type": "string",
-            "markdownDescription": "%configuration.cwtools.cache.eu5.description%"
-          },
-          "cwtools.parentMods": {
-            "scope": "window",
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "default": [],
-            "markdownDescription": "%configuration.cwtools.parentMods.description%"
+            "markdownDescription": "%configuration.cwt.cache.vic3.description%"
           }
         }
       },
       {
         "type": "object",
-        "title": "%configuration.title.formatting%",
+        "title": "CWT Victoria 3 Formatting",
         "order": 5,
         "properties": {
-          "cwtools.formatting.indentStyle": {
+          "cwt.formatting.indentStyle": {
             "scope": "window",
             "type": "string",
             "enum": [
@@ -547,34 +285,34 @@
               "tab"
             ],
             "default": "space",
-            "description": "%configuration.cwtools.formatting.indentStyle.description%"
+            "description": "%configuration.cwt.formatting.indentStyle.description%"
           },
-          "cwtools.formatting.indentSize": {
+          "cwt.formatting.indentSize": {
             "scope": "window",
             "type": "number",
             "minimum": 1,
             "maximum": 16,
             "default": 4,
-            "description": "%configuration.cwtools.formatting.indentSize.description%"
+            "description": "%configuration.cwt.formatting.indentSize.description%"
           },
-          "cwtools.formatting.maxLineWidth": {
+          "cwt.formatting.maxLineWidth": {
             "scope": "window",
             "type": "number",
             "minimum": 1,
             "default": 120,
-            "description": "%configuration.cwtools.formatting.maxLineWidth.description%"
+            "description": "%configuration.cwt.formatting.maxLineWidth.description%"
           },
-          "cwtools.formatting.trimTrailingWhitespace": {
+          "cwt.formatting.trimTrailingWhitespace": {
             "scope": "window",
             "type": "boolean",
             "default": true,
-            "description": "%configuration.cwtools.formatting.trimTrailingWhitespace.description%"
+            "description": "%configuration.cwt.formatting.trimTrailingWhitespace.description%"
           },
-          "cwtools.formatting.insertFinalNewline": {
+          "cwt.formatting.insertFinalNewline": {
             "scope": "window",
             "type": "boolean",
             "default": true,
-            "description": "%configuration.cwtools.formatting.insertFinalNewline.description%"
+            "description": "%configuration.cwt.formatting.insertFinalNewline.description%"
           }
         }
       },
@@ -582,23 +320,14 @@
         "type": "object",
         "title": "%configuration.title.graph%",
         "order": 6,
-        "properties": {
-          "cwtools.graph.zoomSensitivity": {
-            "scope": "window",
-            "type": "number",
-            "maximum": 2,
-            "minimum": 0,
-            "description": "%configuration.cwtools.graph.zoomSensitivity.description%",
-            "default": 1
-          }
-        }
+        "properties": {}
       },
       {
         "type": "object",
-        "title": "%configuration.title.advanced%",
+        "title": "CWT Victoria 3",
         "order": 7,
         "properties": {
-          "cwtools.trace.server": {
+          "cwt.trace.server": {
             "scope": "window",
             "type": "string",
             "enum": [
@@ -607,39 +336,39 @@
               "verbose"
             ],
             "default": "off",
-            "description": "%configuration.cwtools.trace.server.description%"
+            "description": "%configuration.cwt.trace.server.description%"
           },
-          "cwtools.profiling": {
+          "cwt.profiling": {
             "scope": "window",
             "type": "boolean",
             "default": false,
-            "markdownDescription": "%configuration.cwtools.profiling.description%"
+            "markdownDescription": "%configuration.cwt.profiling.description%"
           },
-          "cwtools.backgroundReindex.intervalMinutes": {
+          "cwt.backgroundReindex.intervalMinutes": {
             "scope": "window",
             "type": "number",
             "minimum": 0,
             "default": 30,
-            "description": "%configuration.cwtools.backgroundReindex.intervalMinutes.description%"
+            "description": "%configuration.cwt.backgroundReindex.intervalMinutes.description%"
           },
-          "cwtools.backgroundReindex.idleSeconds": {
+          "cwt.backgroundReindex.idleSeconds": {
             "scope": "window",
             "type": "number",
             "minimum": 0,
             "default": 15,
-            "description": "%configuration.cwtools.backgroundReindex.idleSeconds.description%"
+            "description": "%configuration.cwt.backgroundReindex.idleSeconds.description%"
           }
         }
       }
     ],
     "languages": [
       {
-        "id": "paradox",
+        "id": "cwt-victoria3",
         "aliases": [
-          "paradox",
-          "pdxscript"
+          "CWT Victoria 3",
+          "Victoria 3",
+          "Paradox script"
         ],
-        "configuration": "./language-configuration.json",
         "extensions": [
           "txt",
           "gui",
@@ -647,24 +376,14 @@
           "sfx",
           "asset",
           "map"
-        ]
+        ],
+        "configuration": "./language-configuration.json"
       },
       {
-        "id": "cwt",
+        "id": "cwt-localisation",
         "aliases": [
-          "CWTools rules",
-          "cwt"
-        ],
-        "extensions": [
-          "cwt"
-        ],
-        "configuration": "./cwt-language-configuration.json"
-      },
-      {
-        "id": "paradox-localisation",
-        "aliases": [
-          "Paradox Localisation",
-          "pdxloc"
+          "CWT Localisation",
+          "Paradox localisation"
         ],
         "filenamePatterns": [
           "**/{localisation,localisation_synced,localization}/**/*.yml",
@@ -675,76 +394,24 @@
     ],
     "grammars": [
       {
-        "language": "paradox",
-        "scopeName": "source.mod",
+        "language": "cwt-victoria3",
+        "scopeName": "source.cwt.victoria3",
         "path": "./syntaxes/paradox.tmLanguage.json"
       },
       {
-        "language": "cwt",
-        "scopeName": "source.cwt",
-        "path": "./syntaxes/cwt.tmLanguage.json"
-      },
-      {
-        "language": "paradox-localisation",
-        "scopeName": "source.paradox-localisation",
+        "language": "cwt-localisation",
+        "scopeName": "source.cwt.localisation",
         "path": "./syntaxes/paradox-localisation.tmLanguage.json"
-      }
-    ],
-    "themes": [
-      {
-        "label": "Paradox - Classic",
-        "uiTheme": "vs-dark",
-        "path": "./themes/Paradox-Classic.tmLanguage.json"
-      },
-      {
-        "label": "Paradox - Syntax",
-        "uiTheme": "vs-dark",
-        "path": "./themes/Paradox-Syntax.tmLanguage.json"
-      },
-      {
-        "label": "Paradox - Kate",
-        "uiTheme": "vs-dark",
-        "path": "./themes/Paradox-Kate.tmLanguage.json"
-      },
-      {
-        "label": "Paradox - Kate Light",
-        "uiTheme": "vs",
-        "path": "./themes/Paradox-Kate-Light.tmLanguage.json"
-      },
-      {
-        "label": "Paradox - Nord",
-        "uiTheme": "vs-dark",
-        "path": "./themes/Paradox-Nord.tmLanguage.json"
-      },
-      {
-        "label": "Paradox - High Contrast",
-        "uiTheme": "vs-dark",
-        "path": "./themes/Paradox-HighContrast.tmLanguage.json"
-      },
-      {
-        "label": "Paradox - High Contrast Light",
-        "uiTheme": "vs",
-        "path": "./themes/Paradox-HighContrast-Light.tmLanguage.json"
-      },
-      {
-        "label": "Paradox - Dimmed",
-        "uiTheme": "vs-dark",
-        "path": "./themes/Paradox-Dimmed.tmLanguage.json"
-      },
-      {
-        "label": "Paradox - Quiet Light",
-        "uiTheme": "vs",
-        "path": "./themes/Paradox-QuietLight.tmLanguage.json"
       }
     ],
     "snippets": [
       {
-        "language": "paradox",
+        "language": "cwt-victoria3",
         "path": "./snippets/paradox.json"
       }
     ],
     "configurationDefaults": {
-      "[paradox]": {
+      "[cwt-victoria3]": {
         "files.autoGuessEncoding": true,
         "editor.quickSuggestions": {
           "other": true,
@@ -757,22 +424,45 @@
         "editor.suggest.insertMode": "replace",
         "editor.definitionLinkOpensInPeek": true,
         "editor.maxTokenizationLineLength": 10000,
-        "editor.semanticHighlighting.enabled": true
+        "editor.semanticHighlighting.enabled": true,
+        "files.associations": {
+          "*.txt": "cwt-victoria3",
+          "*.gui": "cwt-victoria3",
+          "*.gfx": "cwt-victoria3",
+          "*.sfx": "cwt-victoria3",
+          "*.asset": "cwt-victoria3",
+          "*.map": "cwt-victoria3"
+        },
+        "editor.tabCompletion": "on",
+        "editor.quickSuggestionsDelay": 0,
+        "editor.suggestOnTriggerCharacters": true,
+        "editor.snippetSuggestions": "top"
       },
-      "[yaml]": {
-        "files.autoGuessEncoding": true,
-        "files.encoding": "utf8bom",
-        "editor.insertSpaces": true,
-        "editor.autoIndent": "none",
-        "editor.wordWrap": "on"
-      },
-      "[paradox-localisation]": {
+      "[cwt-localisation]": {
         "files.autoGuessEncoding": true,
         "files.encoding": "utf8bom",
         "editor.insertSpaces": true,
         "editor.autoIndent": "none",
         "editor.wordWrap": "on"
       }
+    },
+    "menus": {
+      "editor/title": [
+        {
+          "command": "cwt.copySetupReport",
+          "when": "resourceScheme == cwt-setup-report",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "cwt.showSetupReport"
+        },
+        {
+          "command": "cwt.copySetupReport",
+          "when": "resourceScheme == cwt-setup-report"
+        }
+      ]
     }
   }
 }

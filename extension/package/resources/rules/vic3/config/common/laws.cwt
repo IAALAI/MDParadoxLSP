@@ -1,0 +1,142 @@
+types = {
+    type[law] = {
+        path = "game/common/laws"
+        path_extension = .txt
+        localisation = {
+            ## required
+            name = "$"
+            ## required
+            desc = "$_desc"
+        }
+        images = {
+            ## primary
+            icon = icon
+        }
+    }
+}
+
+## replace_scope = { ROOT = country THIS = country }
+law = {
+    group = <law_group>
+
+    icon = filepath
+
+    progressiveness = int
+
+    ## cardinality = 0..1
+    parent = <law>
+
+    ## cardinality = 0..inf
+    requires_law_or = {
+        ## cardinality = 1..inf
+        <law>
+    }
+
+    ## cardinality = 0..inf
+    modifier = single_alias_right[modifier_clause]
+
+    ## cardinality = 0..inf
+    tax_modifier_very_low = single_alias_right[modifier_clause]
+
+    ## cardinality = 0..inf
+    tax_modifier_low = single_alias_right[modifier_clause]
+
+    ## cardinality = 0..inf
+    tax_modifier_medium = single_alias_right[modifier_clause]
+
+    ## cardinality = 0..inf
+    tax_modifier_high = single_alias_right[modifier_clause]
+
+    ## cardinality = 0..inf
+    tax_modifier_very_high = single_alias_right[modifier_clause]
+
+    ## cardinality = 0..1
+    can_impose = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..1
+    can_enact = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..1
+    on_enact = single_alias_right[effect_clause]
+
+    ## cardinality = 0..1
+    on_activate = single_alias_right[effect_clause]
+
+    ## cardinality = 0..1
+    on_deactivate = single_alias_right[effect_clause]
+
+    ## cardinality = 0..inf
+    acceptance_modifier = single_alias_right[modifier_clause]
+
+    ## cardinality = 0..1
+    institution = <institution>
+
+    ## cardinality = 0..inf
+    institution_modifier = single_alias_right[modifier_clause]
+
+    ## cardinality = 0..inf
+    unlocking_technologies = {
+        ## cardinality = 0..inf
+        <technology>
+    }
+
+    ## cardinality = 0..inf
+    disallowing_laws = {
+        ## cardinality = 0..inf
+        <law>
+    }
+
+    ## cardinality = 0..inf
+    unlocking_laws = {
+        ## cardinality = 0..inf
+        <law>
+    }
+
+    ## cardinality = 0..1
+    tariff_modifier_no_priority = {
+        ## cardinality = 0..1
+        tariff_export_add = value_field
+        ## cardinality = 0..1
+        tariff_import_add = value_field
+    }
+
+    ## cardinality = 0..1
+    tariff_modifier_export_priority = {
+        ## cardinality = 0..1
+        tariff_export_add = value_field
+        ## cardinality = 0..1
+        tariff_import_add = value_field
+    }
+
+    ## cardinality = 0..1
+    tariff_modifier_import_priority = {
+        ## cardinality = 0..1
+        tariff_export_add = value_field
+        ## cardinality = 0..1
+        tariff_import_add = value_field
+    }
+
+    ## cardinality = 0..1
+    ## push_scope = country
+    ai_will_do = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..1
+    ## push_scope = country
+    ai_impose_chance = single_alias_right[formula]
+
+    ### This is a value that is added or subtracted from the AI's base weight to enact a law, setting this to 0 means only base
+    ### weight is used while if it's -50 then it's ( base weight - 50 )
+    ### The base weight is set from factors like strategy and whether the law is backed by a movement, and usually ranges in the
+    ### low hundreds, so +100 would be fairly significant and +1000 would be very significant
+    ### Note that you may also want to tweak change_law_chance and revolution_aversion in AI politics strategies if you *really*
+    ### want it to pass the law
+    ### Even setting this to 100000 and change_law_chance to 100 may not mean the AI can enact the law if it lacks
+    ### government/movement support, is afraid of revolution, or ai_will_do evaluates to false
+    ### Root scope is AI country, scope:law contains the relevant law for that country
+    ## cardinality = 0..1
+    ai_enact_weight_modifier = single_alias_right[formula]
+
+    ## cardinality = 0..1
+    ## push_scope = country
+    is_visible = single_alias_right[trigger_clause]
+}

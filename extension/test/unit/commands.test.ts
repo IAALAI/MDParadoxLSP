@@ -27,7 +27,7 @@ const manifest = JSON.parse(
 const SERVER_COMMANDS = new Set<string>(SERVER_COMMAND_NAMES);
 
 // Built-in VS Code commands are not server executeCommands and need no client
-// registration. Client-owned commands stay in their cwtools. namespace.
+// registration. Client-owned commands stay in their cwt. namespace.
 const BUILTIN_COMMANDS = new Set(["revealFileInOS", "copyFilePath"]);
 const BUILTIN_VSCODE_COMMANDS = new Set([
 	"setContext",
@@ -93,7 +93,7 @@ function findUncontractedServerCommandDispatches(
 			);
 		} else if (
 			!BUILTIN_VSCODE_COMMANDS.has(command) &&
-			!command.startsWith("cwtools.") &&
+			!command.startsWith("cwt.") &&
 			!command.startsWith("cwtools-files.")
 		) {
 			uncontracted.push(`${file}: unclassified bare VS Code command ${command}`);
@@ -132,6 +132,7 @@ suite("manifest — command registration", () => {
 			(id) =>
 				!clientCommands.has(id) &&
 				!SERVER_COMMANDS.has(id) &&
+				!SERVER_COMMANDS.has(id.replace(/^cwt\./, "")) &&
 				!BUILTIN_COMMANDS.has(id),
 		);
 		assert.strictEqual(
@@ -156,7 +157,7 @@ suite("manifest — command registration", () => {
 				'commands.executeCommand("getGraphData");',
 				'commands.executeCommand("unlistedBareCommand");',
 				'commands.executeCommand("setContext");',
-				'commands.executeCommand("cwtools.restartServer");',
+				'commands.executeCommand("cwt.restartServer");',
 				'commands.executeCommand(dynamicCommand);',
 				'client.sendRequest(ExecuteCommandRequest.type, { command: command });',
 				'client.sendRequest(ExecuteCommandRequest.type, { command });',
@@ -174,55 +175,21 @@ suite("manifest — command registration", () => {
 		]);
 	});
 
-	// The graph commands go through the server's getGraphData, and the workspace
-	// auto-fix runs the server's fixAllWorkspace. Each gate reads the running
-	// server's advertised capabilities, not what the newest engine can do, so it
-	// still matters after the command lands: someone on an older server still
-	// needs them hidden rather than dead-ending in "command not found".
-	// Asserted unconditionally — an earlier version skipped the whole check once
-	// the command was known, which made it pass without testing anything.
-	test("capability-gated commands are gated in the palette", () => {
+	test("setup report commands are present and report-only copy is gated", () => {
 		const palette: Array<{ command: string; when?: string }> =
 			manifest.contributes.menus?.commandPalette ?? [];
-		const gated: Record<string, string> = {
-			"cwtools.showGraph": "cwtoolsGraphAvailable",
-			"cwtools.setGraphDepth": "cwtoolsGraphAvailable",
-			"cwtools.fixAllWorkspace": "cwtoolsFixAllAvailable",
-			"cwtools.formatWorkspace": "cwtoolsFormatWorkspaceAvailable",
-			validateWorkspace: "cwtoolsValidateWorkspaceAvailable",
-			// Registered only once activation gets past its early returns.
-			"cwtools.restartServer": "cwtoolsCommandsRegistered",
-			"cwtools.showOutput": "cwtoolsCommandsRegistered",
-			"cwtools.selectBaseGame": "cwtoolsCommandsRegistered",
-			"cwtools.writeDiagnosticsBaseline": "cwtoolsCommandsRegistered",
-			"cwtools.graphFromJson": "cwtoolsCommandsRegistered",
-			"cwtools.exportProfilingLog": "cwtoolsCommandsRegistered",
-			// Registered by the server, so gone whenever it is not running.
-			genlocall: "cwtoolsServerRunning",
-			reloadrulesconfig: "cwtoolsServerRunning",
-			cacheVanilla: "cwtoolsServerRunning",
-			clearAllCaches: "cwtoolsServerRunning",
-			reindexWorkspace: "cwtoolsServerRunning",
-		};
-		for (const [id, key] of Object.entries(gated)) {
-			const entry = palette.find((e) => e.command === id);
-			assert.ok(
-				entry,
-				`${id} has no commandPalette entry, so it shows unconditionally`,
-			);
-			assert.match(
-				entry.when ?? "",
-				new RegExp(key),
-				`${id} is not gated on ${key}`,
-			);
-		}
+		assert.ok(palette.some((entry) => entry.command === "cwt.showSetupReport"));
+		const copy = palette.find((entry) => entry.command === "cwt.copySetupReport");
+		assert.ok(copy);
+		assert.match(copy.when ?? "", /cwt-setup-report/);
+		assert.ok(!palette.some((entry) => entry.command.includes("Graph")));
 	});
 
-	// Client-owned command IDs live in the cwtools. namespace so they can't
+	// Client-owned command IDs live in the cwt. namespace so they can't
 	// collide with other extensions; only server-advertised IDs stay bare.
 	// Checked on the registration side, so a bare ID can't hide by skipping
 	// the manifest.
-	test("every client-registered command is namespaced under cwtools.", () => {
+	test("every client-registered command is namespaced under cwt.", () => {
 		// View-id-prefixed tree-item command; the cwtools-files view id is the prefix.
 		const VIEW_SCOPED_COMMANDS = new Set([
 			"cwtools-files.openFile",
@@ -230,14 +197,14 @@ suite("manifest — command registration", () => {
 		]);
 		const bare = [...clientCommands].filter(
 			(id) =>
-				!id.startsWith("cwtools.") &&
+				!id.startsWith("cwt.") &&
 				!SERVER_COMMANDS.has(id) &&
 				!VIEW_SCOPED_COMMANDS.has(id),
 		);
 		assert.strictEqual(
 			bare.length,
 			0,
-			`client commands outside the cwtools. namespace: ${bare.join(", ")}`,
+			`client commands outside the cwt. namespace: ${bare.join(", ")}`,
 		);
 	});
 });

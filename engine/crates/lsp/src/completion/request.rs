@@ -17,9 +17,9 @@ use crate::{AstSource, Backend, CompletionCacheEntry};
 
 use super::{
     CONTEXT_CAP, CONTEXT_COMPLETE_THRESHOLD, ValueCompletionSets, anchor_items,
-    completions_from_rules, cwt, filter_by_token, loc_completions, loc_keys, prepare_context_items,
-    root_type_snippets, scope_names, sort_by_token, sort_for_kind, token_matches,
-    value_completions, value_rules_need_loc_keys,
+    completions_from_rules, cwt, filter_by_token, link_prefix_completions, loc_completions,
+    loc_keys, prepare_context_items, root_type_snippets, scope_names, sort_by_token, sort_for_kind,
+    token_matches, value_completions, value_rules_need_loc_keys,
 };
 
 fn completion_request_is_current(
@@ -290,6 +290,46 @@ impl Backend {
                 AstSource::None.as_str(),
             );
             return Ok(None);
+        }
+
+        // Data-link members (`c:BAF`, `cu:british`, `s:STATE_...`, `var:foo`)
+        // form a token across the colon. Resolve them before the parser/rule
+        // context: partially typed links are common and often leave the AST in
+        // a state where `rules_at_pos` has no usable node.
+        if crate::paths::is_script_file(&uri)
+            && let Some(ruleset) = ruleset_arc.as_deref()
+            && token.contains(':')
+        {
+            let info_guard = self.state.info_service.read();
+            let t_build = Instant::now();
+            let (items, dropped) = link_prefix_completions(ruleset, &info_guard, &token);
+            build_dur = t_build.elapsed();
+            if !items.is_empty() || dropped > 0 {
+                let (mut items, is_incomplete, strategy) = prepare_context_items(
+                    items,
+                    dropped,
+                    &token,
+                    true,
+                    true,
+                    CONTEXT_COMPLETE_THRESHOLD,
+                    CONTEXT_CAP,
+                );
+                anchor_items(&mut items, replace_range);
+                log_completion_summary(
+                    t_start.elapsed(),
+                    ast_dur,
+                    rules_dur,
+                    build_dur,
+                    items.len(),
+                    strategy,
+                    "scope-link",
+                    AstSource::None.as_str(),
+                );
+                return Ok(Some(CompletionResponse::List(CompletionList {
+                    is_incomplete,
+                    items,
+                })));
+            }
         }
 
         if crate::paths::is_scripted_loc_file(&uri)

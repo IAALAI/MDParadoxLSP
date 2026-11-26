@@ -138,7 +138,7 @@ pub struct AliasCategoryIndex {
     /// Non-pattern aliases in declaration order, used for plain-key completion.
     pub plain_alias_indices: Vec<usize>,
     pub parsed_patterns: Vec<ParsedAliasPattern>,
-    pub scope_field_idx: Option<usize>,
+    pub scope_field_indices: Vec<usize>,
     pattern_buckets: AliasPatternBuckets,
 }
 
@@ -470,7 +470,7 @@ impl RuleSet {
             if let Some((cat, rest)) = name.split_once(':') {
                 let entry = self.alias_categories.entry(cat.to_string()).or_default();
                 if rest == "scope_field" {
-                    entry.scope_field_idx = Some(i);
+                    entry.scope_field_indices.push(i);
                 } else if let Some(parsed) = ParsedAliasPattern::parse(rest, i) {
                     entry.parsed_patterns.push(parsed);
                 } else {
@@ -918,7 +918,7 @@ mod tests {
         assert_eq!(category.plain_alias_indices, [0, 3, 4]);
         assert_eq!(category.parsed_patterns.len(), 1);
         assert_eq!(category.parsed_patterns[0].alias_idx, 1);
-        assert_eq!(category.scope_field_idx, Some(2));
+        assert_eq!(category.scope_field_indices, [2]);
     }
 
     #[test]

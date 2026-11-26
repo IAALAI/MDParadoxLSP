@@ -189,6 +189,127 @@ pub(crate) fn apply_label_details(items: &mut [CompletionItem]) {
     }
 }
 
+/// Complete the members of a data link such as `c:`, `cu:`, `s:`, `sr:`,
+/// `var:` or `scope:`. These are script-global prefixes, so this does not
+/// depend on the parser having recovered from a partially typed key.
+pub(crate) fn link_prefix_completions(
+    ruleset: &RuleSet,
+    info: &InfoService,
+    token: &str,
+) -> (Vec<CompletionItem>, usize) {
+    let token_lower = token.to_ascii_lowercase();
+    let links: Vec<_> = ruleset
+        .link_inputs
+        .iter()
+        .filter_map(|link| {
+            let prefix = link.prefix.as_deref()?;
+            (!prefix.is_empty() && token_lower.starts_with(&prefix.to_ascii_lowercase()))
+                .then_some((prefix, link))
+        })
+        .collect();
+    if links.is_empty() {
+        return (Vec::new(), 0);
+    }
+
+    let mut flt = BuildFilter::new(token);
+    let mut items = Vec::new();
+    let mut seen: HashSet<String> = HashSet::new();
+
+    // Longest prefixes first: `sr:` must win over a hypothetical `s:` member
+    // when both happen to match.
+    let mut links = links;
+    links.sort_by_key(|(prefix, _)| std::cmp::Reverse(prefix.len()));
+    for (prefix, link) in links {
+        let mut push = |member: &str,
+                        kind: CompletionItemKind,
+                        source: &str,
+                        data: Option<Value>,
+                        items: &mut Vec<CompletionItem>| {
+            let label = format!("{}{}", prefix, member);
+            if !seen.insert(label.clone()) || !flt.admit(&label) {
+                return;
+            }
+            items.push(CompletionItem {
+                label: label.clone(),
+                kind: Some(kind),
+                detail: Some(format!("{} ({})", link.name, source)),
+                data,
+                sort_text: sort_for_kind(Some(kind), &label),
+                ..Default::default()
+            });
+        };
+        for source in &link.data_source {
+            if let Some(ty) = source.strip_prefix('<').and_then(|s| s.strip_suffix('>')) {
+                for (_, inst) in info.type_index.instances(ty) {
+                    push(
+                        &inst.name,
+                        CompletionItemKind::REFERENCE,
+                        ty,
+                        ResolveData::Type { t: ty.to_string() }.into_value(),
+                        &mut items,
+                    );
+                }
+            } else if let Some(ns) = source
+                .strip_prefix("value[")
+                .and_then(|s| s.strip_suffix(']'))
+            {
+                match ns {
+                    "event_target" => {
+                        for name in info.event_target_counts.keys() {
+                            push(name, CompletionItemKind::VARIABLE, ns, None, &mut items);
+                        }
+                    }
+                    "variable" | "global_variable" | "local_variable" => {
+                        for name in info.variable_counts.keys() {
+                            push(name, CompletionItemKind::CONSTANT, ns, None, &mut items);
+                        }
+                        for name in ruleset.values.get(ns).into_iter().flatten() {
+                            push(name, CompletionItemKind::CONSTANT, ns, None, &mut items);
+                        }
+                    }
+                    other => {
+                        for name in ruleset.values.get(other).into_iter().flatten() {
+                            push(name, CompletionItemKind::CONSTANT, other, None, &mut items);
+                        }
+                        for name in info.type_index.value_set_values.values(other) {
+                            push(name, CompletionItemKind::CONSTANT, other, None, &mut items);
+                        }
+                    }
+                }
+            } else if let Some(enum_name) = source
+                .strip_prefix("enum[")
+                .and_then(|s| s.strip_suffix(']'))
+            {
+                for name in enum_values_for(ruleset, enum_name) {
+                    push(
+                        name,
+                        CompletionItemKind::ENUM_MEMBER,
+                        enum_name,
+                        ResolveData::Enum {
+                            id: enum_name.to_string(),
+                        }
+                        .into_value(),
+                        &mut items,
+                    );
+                }
+                for name in info.type_index.complex_enum_values.values(enum_name) {
+                    push(
+                        name,
+                        CompletionItemKind::ENUM_MEMBER,
+                        enum_name,
+                        ResolveData::Enum {
+                            id: enum_name.to_string(),
+                        }
+                        .into_value(),
+                        &mut items,
+                    );
+                }
+            }
+        }
+    }
+    (items, flt.dropped())
+}
+
 #[tracing::instrument(skip_all, fields(rules = rules.len()))]
 #[allow(clippy::too_many_arguments)]
 pub fn completions_from_rules(
@@ -298,7 +419,7 @@ pub fn completions_from_rules(
                     && ruleset
                         .alias_categories()
                         .get(cat)
-                        .is_some_and(|c| c.scope_field_idx.is_some())
+                        .is_some_and(|c| !c.scope_field_indices.is_empty())
                 {
                     push_scope_link_keys(&mut items, ruleset, info, &mut flt);
                     scope_links_emitted = true;
@@ -651,30 +772,41 @@ fn push_alias_keys<'a>(
     }
 
     if let Some(cat_idx) = alias_index {
+        let mut pattern_labels: HashSet<String> = HashSet::new();
         for pattern in &cat_idx.parsed_patterns {
-            if !pattern.prefix.is_empty() || !pattern.suffix.is_empty() {
+            // Empty-token blocks already carry the complete alias/effect list.
+            // Expanding every prefixed pattern there floods the 1000-item cap
+            // and can push ordinary keys such as `set_variable` out entirely.
+            if flt.token.is_empty() && (!pattern.prefix.is_empty() || !pattern.suffix.is_empty()) {
                 continue;
             }
             let (_, (rule, _)) = &ruleset.aliases[pattern.alias_idx];
+            let push_pattern = |member: &str,
+                                pattern_labels: &mut HashSet<String>,
+                                flt: &mut BuildFilter,
+                                items: &mut Vec<CompletionItem>| {
+                let label = format!("{}{}{}", pattern.prefix, member, pattern.suffix);
+                if seen.contains_key(label.as_str())
+                    || !pattern_labels.insert(label.clone())
+                    || !flt.admit(&label)
+                {
+                    return;
+                }
+                let snippet = alias_completion_snippet(&label, rule, ruleset);
+                items.push(CompletionItem {
+                    label: label.clone(),
+                    kind: Some(CompletionItemKind::KEYWORD),
+                    detail: Some(cat.to_string()),
+                    insert_text_format: snippet.as_ref().map(|_| InsertTextFormat::SNIPPET),
+                    insert_text: snippet,
+                    sort_text: sort_for_kind(Some(CompletionItemKind::KEYWORD), &label),
+                    ..Default::default()
+                });
+            };
             match pattern.kind {
                 PatternKind::Type => {
                     for (_, inst) in info.type_index.instances(&pattern.placeholder_name) {
-                        if seen.contains_key(inst.name.as_str()) {
-                            continue;
-                        }
-                        if !flt.admit(&inst.name) {
-                            continue;
-                        }
-                        let snippet = alias_completion_snippet(&inst.name, rule, ruleset);
-                        items.push(CompletionItem {
-                            label: inst.name.clone(),
-                            kind: Some(CompletionItemKind::KEYWORD),
-                            detail: Some(cat.to_string()),
-                            insert_text_format: snippet.as_ref().map(|_| InsertTextFormat::SNIPPET),
-                            insert_text: snippet,
-                            sort_text: sort_for_kind(Some(CompletionItemKind::KEYWORD), &inst.name),
-                            ..Default::default()
-                        });
+                        push_pattern(&inst.name, &mut pattern_labels, flt, items);
                     }
                 }
                 PatternKind::Enum => {
@@ -685,22 +817,7 @@ fn push_alias_keys<'a>(
                         &pattern.placeholder_name,
                         flt,
                     ) {
-                        if seen.contains_key(v) {
-                            continue;
-                        }
-                        if !flt.admit(v) {
-                            continue;
-                        }
-                        let snippet = alias_completion_snippet(v, rule, ruleset);
-                        items.push(CompletionItem {
-                            label: v.to_string(),
-                            kind: Some(CompletionItemKind::KEYWORD),
-                            detail: Some(cat.to_string()),
-                            insert_text_format: snippet.as_ref().map(|_| InsertTextFormat::SNIPPET),
-                            insert_text: snippet,
-                            sort_text: sort_for_kind(Some(CompletionItemKind::KEYWORD), v),
-                            ..Default::default()
-                        });
+                        push_pattern(v, &mut pattern_labels, flt, items);
                     }
                 }
                 PatternKind::Value => {
@@ -709,22 +826,7 @@ fn push_alias_keys<'a>(
                         .value_set_values
                         .values(&pattern.placeholder_name)
                     {
-                        if seen.contains_key(v) {
-                            continue;
-                        }
-                        if !flt.admit(v) {
-                            continue;
-                        }
-                        let snippet = alias_completion_snippet(v, rule, ruleset);
-                        items.push(CompletionItem {
-                            label: v.to_string(),
-                            kind: Some(CompletionItemKind::KEYWORD),
-                            detail: Some(cat.to_string()),
-                            insert_text_format: snippet.as_ref().map(|_| InsertTextFormat::SNIPPET),
-                            insert_text: snippet,
-                            sort_text: sort_for_kind(Some(CompletionItemKind::KEYWORD), v),
-                            ..Default::default()
-                        });
+                        push_pattern(v, &mut pattern_labels, flt, items);
                     }
                 }
             }
@@ -2430,6 +2532,60 @@ mod resolve_data_tests {
             type_instance_detail(Some(&rs), &info, "event.country", "my_event").as_deref(),
             Some("event.country instance")
         );
+    }
+
+    #[test]
+    fn link_prefix_completions_use_type_instances() {
+        let mut ruleset = RuleSet::new();
+        ruleset
+            .link_inputs
+            .push(cwtools_game::scope_registry::LinkInput {
+                name: "c".to_string(),
+                output_scope: Some("country".to_string()),
+                input_scopes: Vec::new(),
+                prefix: Some("c:".to_string()),
+                from_data: true,
+                data_source: vec!["<country_definition>".to_string()],
+            });
+        ruleset
+            .link_inputs
+            .push(cwtools_game::scope_registry::LinkInput {
+                name: "s".to_string(),
+                output_scope: Some("state_region".to_string()),
+                input_scopes: Vec::new(),
+                prefix: Some("s:".to_string()),
+                from_data: true,
+                data_source: vec!["<state_region>".to_string()],
+            });
+
+        let mut info = InfoService::new();
+        merge_one_instance(&mut info, "country_definition", "BAF");
+        merge_one_instance(&mut info, "country_definition", "FRA");
+        merge_one_instance(&mut info, "state_region", "STATE_NORTH_AFRICA");
+
+        let (items, dropped) = link_prefix_completions(&ruleset, &info, "c:");
+        assert_completion_items(
+            &items,
+            &[
+                ("c:BAF", CompletionItemKind::REFERENCE, None),
+                ("c:FRA", CompletionItemKind::REFERENCE, None),
+            ],
+        );
+        assert_eq!(
+            items[0].data,
+            Some(serde_json::json!("type:country_definition"))
+        );
+        assert_eq!(dropped, 0);
+
+        let (items, dropped) = link_prefix_completions(&ruleset, &info, "c:BA");
+        assert_eq!(
+            items
+                .iter()
+                .map(|item| item.label.as_str())
+                .collect::<Vec<_>>(),
+            vec!["c:BAF"]
+        );
+        assert_eq!(dropped, 1);
     }
 
     #[test]

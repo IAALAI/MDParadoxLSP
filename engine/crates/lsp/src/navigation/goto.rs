@@ -87,6 +87,15 @@ impl Backend {
             return Ok(self.cwt_goto(&uri, pos, fallback).await);
         }
 
+        if let Some(locations) =
+            tokio::task::block_in_place(|| self.scope_token_locations(&uri, pos, fallback))
+        {
+            let locations = dedup_locations(locations);
+            if !locations.is_empty() {
+                return Ok(Some(GotoDefinitionResponse::Array(locations)));
+            }
+        }
+
         let (rule_info, indexed) = tokio::task::block_in_place(|| {
             #[cfg(test)]
             self.hold(crate::state::HoldPoint::GotoWalk);
@@ -184,6 +193,96 @@ impl Backend {
             return Ok(response);
         }
         Ok(None)
+    }
+
+    /// Resolve a whole data-link token independent of rule recovery. This is
+    /// the navigation counterpart of the hover/completion handling for
+    /// `c:BAF`, `cu:…`, `scope:target`, `var:name`, and similar script links.
+    fn scope_token_locations(
+        &self,
+        uri: &str,
+        pos: Position,
+        fallback: &Url,
+    ) -> Option<Vec<Location>> {
+        let text = {
+            let docs = self.state.documents.lock();
+            docs.get(uri).map(|doc| std::sync::Arc::clone(&doc.text))
+        }?;
+        let encoding = self.state.config.read().position_encoding.clone();
+        let (token, _) = crate::paths::token_at_position_with_encoding(&text, pos, &encoding)?;
+        let lower = token.to_ascii_lowercase();
+
+        if let Some(name) = token
+            .get("scope:".len()..)
+            .filter(|name| !name.is_empty() && lower.starts_with("scope:"))
+        {
+            let defs = {
+                let info = self.state.info_service.read();
+                info.files
+                    .iter()
+                    .flat_map(|(source_uri, file)| {
+                        file.saved_event_targets_detailed
+                            .iter()
+                            .filter(|target| target.name.eq_ignore_ascii_case(name))
+                            .map(|target| (source_uri.clone(), target.location))
+                    })
+                    .collect::<Vec<_>>()
+            };
+            return Some(locations_at(self, defs, name, fallback));
+        }
+
+        for prefix in ["global_var:", "local_var:", "var:"] {
+            if let Some(name) = token
+                .get(prefix.len()..)
+                .filter(|name| !name.is_empty() && lower.starts_with(prefix))
+            {
+                let defs = self
+                    .state
+                    .info_service
+                    .read()
+                    .find_variable_definitions(name);
+                return Some(locations_at(self, defs, name, fallback));
+            }
+        }
+
+        let link = {
+            let rules = self.state.rules.read();
+            rules.ruleset.as_ref().and_then(|ruleset| {
+                ruleset.link_inputs.iter().find_map(|link| {
+                    let prefix = link.prefix.as_deref()?;
+                    (!prefix.is_empty() && lower.starts_with(&prefix.to_ascii_lowercase()))
+                        .then_some((prefix.to_string(), link.clone()))
+                })
+            })
+        }?;
+        let (prefix, link) = link;
+        let member = token.get(prefix.len()..)?;
+        if member.is_empty() {
+            return Some(Vec::new());
+        }
+        let defs = {
+            let info = self.state.info_service.read();
+            link.data_source
+                .iter()
+                .filter_map(|source| {
+                    let type_name = source
+                        .strip_prefix('<')
+                        .and_then(|source| source.strip_suffix('>'))?;
+                    Some(
+                        info.type_index
+                            .instances(type_name)
+                            .iter()
+                            .filter(|(_, instance)| instance.name.eq_ignore_ascii_case(member))
+                            .map(|(source_uri, instance)| {
+                                (source_uri.to_string(), instance.location)
+                            })
+                            .collect::<Vec<_>>(),
+                    )
+                })
+                .flatten()
+                .collect::<Vec<_>>()
+        };
+        Some(locations_at(self, defs, member, fallback))
     }
 
     /// Definitions of a type or variable reference, which the index answers

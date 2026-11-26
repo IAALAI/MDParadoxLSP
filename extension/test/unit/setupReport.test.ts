@@ -11,7 +11,7 @@ import {
 	type VanillaCacheReport,
 } from "../../src/host/setupReportText";
 
-const managedDir = "/cache/.cwtools/hoi4";
+const managedDir = "/cache/.cwt/hoi4";
 
 function facts(rules: Partial<ClientFacts["rules"]> = {}): ClientFacts {
 	return {
@@ -19,7 +19,7 @@ function facts(rules: Partial<ClientFacts["rules"]> = {}): ClientFacts {
 		vscodeVersion: "1.95.0",
 		language: "hoi4",
 		detectedBy: "markers",
-		serverExe: "/ext/bin/cwtools-server",
+		serverExe: "/ext/bin/cwt-server",
 		vanillaSetting: undefined,
 		vanillaSettingExists: false,
 		rules: {
@@ -79,13 +79,13 @@ function withCache(cache: VanillaCacheReport): string {
 suite("setup report text", () => {
 	test("names the resolved rules directory, the game and how it was detected", () => {
 		const text = render();
-		assert.match(text, /- Directory: `\/cache\/\.cwtools\/hoi4`/);
-		assert.match(text, /- Source: managed clone/);
+		assert.match(text, /- Directory: `\/cache\/\.cwt\/hoi4`/);
+		assert.match(text, /- Source: bundled rules/);
 		assert.match(text, /- Game: hoi4/);
 		assert.match(text, /- Detected by: workspace folder name or content markers/);
 		assert.match(text, /- Server: running, version 3\.4\.0/);
 		assert.match(text, /- Server source commit: unavailable/);
-		assert.match(text, /- Server binary: `\/ext\/bin\/cwtools-server`/);
+		assert.match(text, /- Server binary: `\/ext\/bin\/cwt-server`/);
 	});
 
 	test("shows the running server's embedded source commit", () => {
@@ -97,18 +97,18 @@ suite("setup report text", () => {
 		assert.ok(text.includes(`- Server source commit: ${commit}`));
 	});
 
-	test("says so when rules_folder points at a path that does not exist", () => {
+	test("says so when rulesFolder points at a path that does not exist", () => {
 		const text = render(
 			facts({ setting: "~/rules", settingPath: "/home/u/rules" }),
 		);
 		assert.match(
 			text,
-			/- rules_folder setting: `~\/rules` does not exist \(tried `\/home\/u\/rules`\); falling back to the managed clone/,
+			/- cwt.rulesFolder setting: `~\/rules` does not exist \(tried `\/home\/u\/rules`\); falling back to bundled rules/,
 		);
-		assert.match(text, /- Source: managed clone/);
+		assert.match(text, /- Source: bundled rules/);
 	});
 
-	test("reports rules_folder as the source when it exists", () => {
+	test("reports rulesFolder as the source when it exists", () => {
 		const text = render(
 			facts({
 				setting: "/my/rules",
@@ -119,15 +119,15 @@ suite("setup report text", () => {
 			}),
 			{ ...serverReport, rules: { ...serverReport.rules, dir: "/my/rules" } },
 		);
-		assert.match(text, /- rules_folder setting: `\/my\/rules` \(exists\)/);
-		assert.match(text, /- Source: rules_folder setting/);
+		assert.match(text, /- cwt.rulesFolder setting: `\/my\/rules` \(exists\)/);
+		assert.match(text, /- Source: cwt.rulesFolder setting/);
 		assert.match(text, new RegExp(`- Git HEAD: ${"a".repeat(40)}`));
 		assert.doesNotMatch(text, /Differs from/);
 	});
 
-	test("says when rules_folder is unset and no git HEAD was found", () => {
+	test("says when rulesFolder is unset and no git HEAD was found", () => {
 		const text = render();
-		assert.match(text, /- rules_folder setting: not set/);
+		assert.match(text, /- cwt.rulesFolder setting: not set/);
 		assert.match(text, /- Git HEAD: none found \(not a git checkout, or git is not available\)/);
 	});
 
@@ -169,20 +169,20 @@ suite("setup report text", () => {
 			vanillaSetting: "/games/hoi4",
 			vanillaSettingExists: true,
 		});
-		assert.match(text, /- cwtools\.cache\.hoi4 setting: `\/games\/hoi4` \(exists\)/);
+		assert.match(text, /- cwt\.cache\.vic3 setting: `\/games\/hoi4` \(exists\)/);
 		assert.match(text, /- Directory: `\/games\/hoi4`$/m);
 		assert.match(text, /- Cache file: `\/cache\/vanilla-hoi4-x\.cwv`/);
 	});
 
 	test("says a base-game directory was found automatically when the setting is unset", () => {
 		const text = render();
-		assert.match(text, /- cwtools\.cache\.hoi4 setting: not set/);
+		assert.match(text, /- cwt\.cache\.vic3 setting: not set/);
 		assert.match(text, /- Directory: `\/games\/hoi4` \(found automatically\)/);
 	});
 
 	test("says so when the base-game setting points at a path that does not exist", () => {
 		const text = render({ ...facts(), vanillaSetting: "/gone/hoi4" });
-		assert.match(text, /- cwtools\.cache\.hoi4 setting: `\/gone\/hoi4` does not exist/);
+		assert.match(text, /- cwt\.cache\.vic3 setting: `\/gone\/hoi4` does not exist/);
 		assert.match(text, /- Directory: `\/games\/hoi4` \(differs from the setting\)/);
 	});
 
@@ -216,19 +216,19 @@ suite("setup report text", () => {
 		);
 		assert.match(text, /- Server binary: not found/);
 		assert.match(text, /- Server: not available \(the language server is not running\)/);
-		assert.match(text, /- Directory: `\/cache\/\.cwtools\/hoi4`/);
-		assert.match(text, /- cwtools\.cache\.hoi4 setting: `\/games\/hoi4` \(exists\)/);
+		assert.match(text, /- Directory: `\/cache\/\.cwt\/hoi4`/);
+		assert.match(text, /- cwt\.cache\.vic3 setting: `\/games\/hoi4` \(exists\)/);
 		assert.doesNotMatch(text, /## Index|## Last scan|## Ignore lists/);
 	});
 
 	test("names why CWTools did not start and which folders it looked at", () => {
 		const text = renderNotStartedReport(
 			{ extensionVersion: "4.0.5", vscodeVersion: "1.95.0" },
-			"the cwtools.enable setting is false",
+			"the cwt.enable setting is false",
 			["/mods/a", "/mods/b"],
 		);
-		assert.match(text, /- CWTools: 4\.0\.5/);
-		assert.match(text, /- Reason: the cwtools\.enable setting is false/);
+		assert.match(text, /- CWT Victoria 3: 4\.0\.5/);
+		assert.match(text, /- Reason: the cwt\.enable setting is false/);
 		assert.match(text, /- Workspace folders: `\/mods\/a`, `\/mods\/b`/);
 		assert.doesNotMatch(text, /## Game|## Rules/);
 	});
@@ -237,7 +237,7 @@ suite("setup report text", () => {
 		assert.match(
 			renderNotStartedReport(
 				{ extensionVersion: "4.0.5", vscodeVersion: "1.95.0" },
-				"no workspace folder has a descriptor.mod file at its root",
+				"the workspace root has no .metadata/metadata.json file",
 				[],
 			),
 			/- Workspace folders: none/,
@@ -258,27 +258,27 @@ suite("setup report manifest", () => {
 
 	test("copy is one click away on the report's editor title only", () => {
 		const entries = manifest.contributes.menus["editor/title"].filter(
-			(entry) => entry.command === "cwtools.copySetupReport",
+			(entry) => entry.command === "cwt.copySetupReport",
 		);
 		assert.strictEqual(entries.length, 1);
 		assert.strictEqual(entries[0].when, `resourceScheme == ${SETUP_REPORT_SCHEME}`);
 		assert.strictEqual(entries[0].group, "navigation");
 		const copy = manifest.contributes.commands.find(
-			(entry) => entry.command === "cwtools.copySetupReport",
+			(entry) => entry.command === "cwt.copySetupReport",
 		);
 		assert.ok(copy?.icon, "a title button needs an icon");
 	});
 
 	test("show is in the palette even where CWTools did not start, copy only on a report", () => {
 		const contributed = manifest.contributes.commands.map((entry) => entry.command);
-		assert.ok(contributed.includes("cwtools.showSetupReport"));
+		assert.ok(contributed.includes("cwt.showSetupReport"));
 		const palette = manifest.contributes.menus.commandPalette;
 		assert.strictEqual(
-			palette.find((entry) => entry.command === "cwtools.showSetupReport")?.when,
+			palette.find((entry) => entry.command === "cwt.showSetupReport")?.when,
 			undefined,
 		);
 		assert.strictEqual(
-			palette.find((entry) => entry.command === "cwtools.copySetupReport")?.when,
+			palette.find((entry) => entry.command === "cwt.copySetupReport")?.when,
 			`resourceScheme == ${SETUP_REPORT_SCHEME}`,
 		);
 	});

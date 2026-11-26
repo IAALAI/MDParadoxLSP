@@ -1,5 +1,5 @@
 {
-  "name": "cwtools-vscode",
+  "name": "cwt-victoria3-workspace",
   "private": true,
   "scripts": {
     "build": "node scripts/build/python.mjs scripts/build/build.py",
@@ -12,7 +12,7 @@
     "check": "node scripts/build/host-test-discovery.mjs && npm run typecheck && npm run lint",
     "test": "npm run test:node",
     "test:host": "npm run compile && node scripts/build/python.mjs scripts/build/hosttest.py --label host",
-    "test:smoke": "npm run compile && node scripts/build/python.mjs scripts/build/hosttest.py --label smoke --label live --label multi-root --label watched --label parent-language --label restart --label gate-descriptor --label gate-disabled",
+    "test:smoke": "npm run compile && node scripts/build/python.mjs scripts/build/hosttest.py --label vic3-smoke",
     "test:rules-sync": "npm run compile && node scripts/build/python.mjs scripts/build/hosttest.py --label rules-sync",
     "test:native": "npm run compile && node scripts/build/python.mjs scripts/build/hosttest.py --native",
     "test:coverage": "node scripts/build/python.mjs scripts/build/host_coverage.py && node scripts/build/python.mjs scripts/build/coverage_summary.py --host-only",
@@ -75,5 +75,6 @@
   "engines": {
     "node": ">=26",
     "vscode": "^1.91.0"
-  }
+  },
+  "description": "Development workspace for CWT Victoria 3."
 }

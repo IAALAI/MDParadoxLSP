@@ -1,0 +1,170 @@
+types = {
+    ## unique = yes
+    type[state_region] = {
+        path = "game/map_data/state_regions"
+        path_extension = .txt
+
+        # Water-only states won't have arable land, and land states always should
+        subtype[land] = {
+            arable_land = int
+        }
+        # Coastal states always have a naval_exit_id
+        subtype[coastal] = {
+            naval_exit_id = int
+        }
+        ## only_if_not = { land coastal }
+        subtype[water] = {}
+
+        localisation = {
+            name = "$"
+        }
+    }
+}
+
+state_region = {
+    ### State's numerical ID
+    id = int
+
+    ## cardinality = 0..1
+    ### List of impassable provinces, each with double quotes, also listed in provinces block
+    impassable = {
+        ## cardinality = 0..inf
+        enum[provinces]
+    }
+
+    ## cardinality = 0..1
+    ### Which type of subsistence building is used
+    subsistence_building = <building>
+
+    ### List of provinces, each with double quotes
+    provinces = {
+        ## cardinality = 1..inf
+        enum[provinces]
+    }
+
+    ## cardinality = 0..1
+    center_province = enum[provinces]
+
+    ## cardinality = 0..1
+    ### List of prime provinces, each with double quotes, also listed in provinces block
+    prime_land = {
+        ## cardinality = 0..inf
+        enum[provinces]
+    }
+
+    ## cardinality = 0..inf
+    ### State traits, each with double quotes
+    traits = {
+        ## cardinality = 0..inf
+        <state_trait>
+    }
+
+    ## cardinality = 0..1
+    ### City hub province
+    city = enum[provinces]
+
+    ## cardinality = 0..1
+    ### Farm hub province
+    farm = enum[provinces]
+
+    ## cardinality = 0..1
+    ### Wood hub province
+    wood = enum[provinces]
+
+    ## cardinality = 0..1
+    ### Mine hub province
+    mine = enum[provinces]
+
+    ## cardinality = 0..1
+    ### Arable land
+    arable_land = int
+
+    ## cardinality = 0..1
+    ### Farm/plantation types, each with double quotes
+    arable_resources = {
+        ## cardinality = ~1..inf
+        <building>
+    }
+
+    ### Non-farm resource buildings, each with double quotes
+    ## cardinality = ~0..1
+    capped_resources = {
+        ## cardinality = ~1..inf
+        <building> = int
+    }
+
+    ## cardinality = 0..inf
+    ### Undiscovered resources, one block per type
+    resource = {
+        type = <building>
+
+        ## cardinality = 0..1
+        ### For resources which can "deplete"
+        depleted_type = <building>
+
+        ## cardinality = ~0..1
+        undiscovered_amount = int
+
+        ## cardinality = 0..1
+        ### For resources which are partially discovered at start
+        discovered_amount = int
+    }
+
+    ## cardinality = 0..1
+    ### Port hub province
+    port = enum[provinces]
+
+    ### Optional: cold effect in the middle of summer for this hemisphere
+    ## cardinality = 0..1
+    min_cold_effect = float
+
+    ### Optional: cold effect in the middle of winter for this hemisphere, must be at least min_cold_effect
+    ## cardinality = 0..1
+    max_cold_effect = float
+
+    ## cardinality = 0..1
+    ### Which sea province adjoins, matches the ID of a water state
+    naval_exit_id = int
+
+    subtype[coastal] = {
+        ### Blockade diorama locator (optional, for coastal regions)
+        ## cardinality = 0..1
+        blockade_locator = {
+            ### World-space position for the blockade diorama
+            position = {
+                ## cardinality = 3..3
+                float
+            }
+
+            ### Optional: rotation in degrees
+            ## cardinality = 0..1
+            yaw = int
+        }
+    }
+
+
+    subtype[water] = {
+        ### Optional: multiplier for BATTLE_DIORAMA_RADIUS_DEFAULT (default: 1.0)
+        ## cardinality = 0..1
+        diorama_radius_multiplier = float
+
+        ### Optional: offset applied to the naval battle diorama center (default: { 0 0 })
+        ## cardinality = 0..1
+        diorama_center_offset = {
+            ## cardinality = 2..2
+            float
+        }
+    }
+}
+
+enums = {
+    ## case_insensitive
+    complex_enum[provinces] = {
+        path = "game/map_data/state_regions"
+        name = {
+            provinces = {
+                enum_name
+            }
+        }
+    }
+}

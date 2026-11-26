@@ -1,0 +1,20 @@
+types = {
+    type[modifier_container] = {
+        path = "game/common/static_modifiers"
+        path_extension = .txt
+        localisation = {
+            ## optional
+            name = "$"
+        }
+    }
+}
+
+modifier_container = {
+    ## cardinality = 0..1
+    icon = filepath
+
+    ## cardinality = 0..inf
+    <modifier_type> = value_field
+    ## cardinality = 0..inf
+    <modifier_type> = bool
+}

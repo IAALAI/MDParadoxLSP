@@ -220,7 +220,9 @@ pub(crate) fn current_token_range_with_encoding(
     let start_byte = prefix
         .char_indices()
         .rev()
-        .find_map(|(byte, c)| (!(c.is_alphanumeric() || c == '_')).then_some(byte + c.len_utf8()))
+        .find_map(|(byte, c)| {
+            (!(c.is_alphanumeric() || c == '_' || c == ':')).then_some(byte + c.len_utf8())
+        })
         .unwrap_or(0);
     Range {
         start: Position {
@@ -246,6 +248,48 @@ pub(crate) fn current_token_text_with_encoding(
     let start = index(start_char);
     let end = index(char0);
     line.get(start..end).unwrap_or("").to_string()
+}
+
+/// The whole identifier (including a data-link prefix such as `c:` or
+/// `var:`) around an LSP cursor. Unlike `current_token_range_with_encoding`,
+/// this also includes the suffix after the cursor, which is what hover and
+/// navigation need.
+pub(crate) fn token_at_position_with_encoding(
+    text: &str,
+    pos: tower_lsp::lsp_types::Position,
+    encoding: &tower_lsp::lsp_types::PositionEncodingKind,
+) -> Option<(String, tower_lsp::lsp_types::Range)> {
+    use tower_lsp::lsp_types::{Position, Range};
+
+    let line = text.lines().nth(pos.line as usize)?;
+    let before = line_prefix_with_encoding(text, pos.line, pos.character, encoding);
+    if before.contains('#') {
+        return None;
+    }
+    let cursor = position_byte_index(line, pos.character, encoding);
+    let is_token = |c: char| c.is_alphanumeric() || c == '_' || c == ':';
+    let start = line[..cursor]
+        .char_indices()
+        .rev()
+        .take_while(|(_, c)| is_token(*c))
+        .last()
+        .map_or(cursor, |(byte, _)| byte);
+    let end = line[cursor..]
+        .char_indices()
+        .take_while(|(_, c)| is_token(*c))
+        .last()
+        .map_or(cursor, |(byte, c)| cursor + byte + c.len_utf8());
+    if start == end {
+        return None;
+    }
+    let token = line.get(start..end)?.to_string();
+    Some((
+        token,
+        Range {
+            start: Position::new(pos.line, encoded_position_len(&line[..start], encoding)),
+            end: Position::new(pos.line, encoded_position_len(&line[..end], encoding)),
+        },
+    ))
 }
 
 pub(crate) fn is_loc_file(uri: &str) -> bool {
@@ -695,9 +739,24 @@ mod tests {
         let r3 = current_token_range_with_encoding(line3, 0, cur3, &PositionEncodingKind::UTF16);
         assert_eq!(
             r3.start.character,
-            "value = event_target:".chars().count() as u32,
-            "`:` is a boundary; token is `foo`"
+            "value = ".chars().count() as u32,
+            "link prefixes are part of the replacement token"
         );
+        assert_eq!(
+            current_token_text_with_encoding(
+                line3,
+                0,
+                cur3,
+                r3.start.character,
+                &PositionEncodingKind::UTF16
+            ),
+            "event_target:foo"
+        );
+
+        let line4 = "c:";
+        let r4 = current_token_range_with_encoding(line4, 0, 2, &PositionEncodingKind::UTF16);
+        assert_eq!(r4.start.character, 0);
+        assert_eq!(r4.end.character, 2);
     }
 
     #[test]
@@ -751,6 +810,23 @@ mod tests {
             ),
             (1, 7)
         );
+    }
+
+    #[test]
+    fn token_at_position_includes_link_prefix_and_suffix() {
+        use tower_lsp::lsp_types::{Position, PositionEncodingKind};
+
+        let text = "is_shown_when_inactive = {\n\tc:BAF ?= ROOT\n}\n";
+        let encoding = PositionEncodingKind::UTF16;
+        let (token, range) = token_at_position_with_encoding(text, Position::new(1, 4), &encoding)
+            .expect("cursor inside c:BAF");
+        assert_eq!(token, "c:BAF");
+        assert_eq!(range.start.character, 1);
+        assert_eq!(range.end.character, 6);
+
+        let (token, _) = token_at_position_with_encoding(text, Position::new(1, 11), &encoding)
+            .expect("cursor inside ROOT");
+        assert_eq!(token, "ROOT");
     }
 
     #[test]

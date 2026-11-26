@@ -17,7 +17,7 @@ use cwtools_validation::position::{
 
 use crate::Backend;
 
-const TOKEN_TYPES: [SemanticTokenType; 11] = [
+const TOKEN_TYPES: [SemanticTokenType; 12] = [
     SemanticTokenType::COMMENT,     // 0
     SemanticTokenType::PROPERTY,    // 1 — a leaf/block key
     SemanticTokenType::OPERATOR,    // 2 — `=`, `>=`, `!=`, …
@@ -29,6 +29,7 @@ const TOKEN_TYPES: [SemanticTokenType; 11] = [
     SemanticTokenType::VARIABLE,    // 8 — script variable read
     SemanticTokenType::NAMESPACE,   // 9 — scope name
     SemanticTokenType::FUNCTION,    // 10 — key resolved through an alias category
+    SemanticTokenType::MACRO,       // 11 — @constant declaration or read
 ];
 
 const TOKEN_MODIFIERS: [SemanticTokenModifier; 1] = [
@@ -46,6 +47,7 @@ const TY_ENUM_MEMBER: u32 = 7;
 const TY_VARIABLE: u32 = 8;
 const TY_NAMESPACE: u32 = 9;
 const TY_FUNCTION: u32 = 10;
+const TY_MACRO: u32 = 11;
 
 const MOD_NONE: u32 = 0;
 const MOD_DECLARATION: u32 = 1 << 0;
@@ -411,7 +413,7 @@ fn collect_leaf(
         _ => (Vec::new(), false),
     };
 
-    let (key_ty, key_mods) = key_token_class(cx, block_rules, &matched, is_alias_key);
+    let (key_ty, key_mods) = key_token_class(cx, block_rules, &matched, is_alias_key, key);
     if let Some(t) = cx.token(line0, key_col, key_col + key_len, key_ty, key_mods) {
         out.push(t);
     }
@@ -466,7 +468,11 @@ fn key_token_class(
     block_rules: Option<RuleList<'_>>,
     matched: &[&(RuleType, Options)],
     is_alias_key: bool,
+    key: &str,
 ) -> (u32, u32) {
+    if key.starts_with('@') && key.len() > 1 {
+        return (TY_MACRO, MOD_DECLARATION);
+    }
     let (Some(_), Some(_rules)) = (cx.rules.as_ref(), block_rules) else {
         return (TY_PROPERTY, MOD_NONE);
     };
@@ -502,11 +508,14 @@ fn value_token_type(value: &Value, matched: &[&(RuleType, Options)], cx: &Ctx<'_
         Value::Bool(_) => TY_KEYWORD,
         Value::Clause(_) => TY_STRING,
         Value::String(t) | Value::QString(t) => {
+            let text = cx.table.get_string(t.normal).unwrap_or_default();
+            let text = text.trim_matches('"');
+            if text.starts_with('@') && text.len() > 1 {
+                return TY_MACRO;
+            }
             let Some(r) = cx.rules.as_ref() else {
                 return TY_STRING;
             };
-            let text = cx.table.get_string(t.normal).unwrap_or_default();
-            let text = text.trim_matches('"');
             matched
                 .iter()
                 .find_map(|(rt, _)| {
@@ -522,6 +531,13 @@ fn leaf_value_token_type(value: &Value, cx: &Ctx<'_>, block_rules: Option<RuleLi
         Value::Int(_) | Value::Float(_) => TY_NUMBER,
         Value::Bool(_) => TY_KEYWORD,
         _ => {
+            if let Value::String(t) | Value::QString(t) = value {
+                let text = cx.table.get_string(t.normal).unwrap_or_default();
+                let text = text.trim_matches('"');
+                if text.starts_with('@') && text.len() > 1 {
+                    return TY_MACRO;
+                }
+            }
             let Some(rules) = block_rules else {
                 return TY_STRING;
             };
@@ -1108,6 +1124,17 @@ mod tests {
         assert_eq!(at(&tokens, 0, 5).length, 1);
         assert_eq!(at(&tokens, 0, 7).token_type, TY_NUMBER);
         assert_eq!(at(&tokens, 0, 7).length, 1);
+    }
+
+    #[test]
+    fn at_constants_are_macros_and_declarations_are_marked() {
+        let tokens = tokens_for("@base_cost = 5\ncost = @base_cost\n");
+        let declaration = at(&tokens, 0, 0);
+        assert_eq!(declaration.token_type, TY_MACRO);
+        assert_eq!(declaration.modifiers, MOD_DECLARATION);
+        let reference = at(&tokens, 1, 7);
+        assert_eq!(reference.token_type, TY_MACRO);
+        assert_eq!(reference.length, 10);
     }
 
     #[test]

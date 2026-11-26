@@ -1,0 +1,247 @@
+# ============================================================
+# == DO NOT ADD LISTS HERE ANYMORE
+# == ADD THEM IN lists.cwt
+# ============================================================
+
+### Iterate through all items in global list. list = name or variable = name random_in_global_list = { limit = { <triggers> } (optional) weight = { mtth } <effects> }
+## push_scope = any
+alias[effect:random_in_global_list] = {
+    variable = value[global_variable_list]
+
+    ## cardinality = 0..1
+    limit = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..inf
+    alternative_limit = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..1
+    weight = single_alias_right[weight]
+
+    alias_name[effect] = alias_match_left[effect]
+}
+
+### Iterate through all items in list. list = name or variable = name random_in_list = { limit = { <triggers> } (optional) weight = { mtth } <effects> }
+## push_scope = any
+alias[effect:random_in_list] = {
+    ## cardinality = 0..1
+    list = value[list]
+    ## cardinality = 0..1
+    variable = value[variable_list]
+
+    ## cardinality = 0..1
+    limit = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..inf
+    alternative_limit = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..1
+    weight = single_alias_right[weight]
+
+    alias_name[effect] = alias_match_left[effect]
+}
+
+### Iterate through all items in local list. list = name or variable = name random_in_local_list = { limit = { <triggers> } (optional) weight = { mtth } <effects> }
+## push_scope = any
+alias[effect:random_in_local_list] = {
+    variable = value[local_variable_list]
+
+    ## cardinality = 0..1
+    limit = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..inf
+    alternative_limit = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..1
+    weight = single_alias_right[weight]
+
+    alias_name[effect] = alias_match_left[effect]
+}
+
+### Iterate through all items in global list. list = name or variable = name every_in_global_list = { limit = { <triggers> } <effects> }
+## push_scope = any
+alias[effect:every_in_global_list] = {
+    variable = value[global_variable_list]
+
+    ## cardinality = 0..1
+    limit = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..inf
+    alternative_limit = single_alias_right[trigger_clause]
+
+    alias_name[effect] = alias_match_left[effect]
+}
+
+### Iterate through all items in list. list = name or variable = name every_in_list = { limit = { <triggers> } <effects> }
+## push_scope = any
+alias[effect:every_in_list] = {
+    ## cardinality = 0..1
+    list = value[list]
+    ## cardinality = 0..1
+    variable = value[variable_list]
+
+    ## cardinality = 0..1
+    limit = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..inf
+    alternative_limit = single_alias_right[trigger_clause]
+
+    alias_name[effect] = alias_match_left[effect]
+}
+
+### Iterate through all items in local list. list = name or variable = name every_in_local_list = { limit = { <triggers> } <effects> }
+## push_scope = any
+alias[effect:every_in_local_list] = {
+    variable = value[local_variable_list]
+
+    ## cardinality = 0..1
+    limit = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..inf
+    alternative_limit = single_alias_right[trigger_clause]
+
+    alias_name[effect] = alias_match_left[effect]
+}
+
+### Iterate through all items in global list. list = name or variable = name ordered_in_global_list = { limit = { <triggers> } order_by = script_value position = int min = int max = script_value check_range_bounds = no # If you don't want an error logged if the list is smaller than the min/max <effects> }
+## push_scope = any
+alias[effect:ordered_in_global_list] = {
+    variable = value[global_variable_list]
+
+    ## cardinality = 0..1
+    limit = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..inf
+    alternative_limit = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..1
+    order_by = value_field
+    ## cardinality = 0..1
+    order_by = single_alias_right[formula]
+
+    ## cardinality = 0..1
+    min = int_value_field
+    ## cardinality = 0..1
+    min = single_alias_right[formula]
+
+    ## cardinality = 0..1
+    max = int_value_field
+    ## cardinality = 0..1
+    max = single_alias_right[formula]
+
+    ## cardinality = 0..1
+    position = int
+
+    ## cardinality = 0..1
+    check_range_bounds = bool
+
+    alias_name[effect] = alias_match_left[effect]
+}
+
+### Iterate through all items in list. list = name or variable = name ordered_in_list = { limit = { <triggers> } order_by = script_value position = int min = int max = script_value check_range_bounds = no # If you don't want an error logged if the list is smaller than the min/max <effects> }
+## push_scope = any
+alias[effect:ordered_in_list] = {
+    ## cardinality = 0..1
+    list = value[list]
+    ## cardinality = 0..1
+    variable = value[variable_list]
+
+    ## cardinality = 0..1
+    limit = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..inf
+    alternative_limit = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..1
+    order_by = value_field
+    ## cardinality = 0..1
+    order_by = single_alias_right[formula]
+
+    ## cardinality = 0..1
+    min = int_value_field
+    ## cardinality = 0..1
+    min = single_alias_right[formula]
+
+    ## cardinality = 0..1
+    max = int_value_field
+    ## cardinality = 0..1
+    max = single_alias_right[formula]
+
+    ## cardinality = 0..1
+    position = int
+
+    ## cardinality = 0..1
+    check_range_bounds = bool
+
+    alias_name[effect] = alias_match_left[effect]
+}
+
+### Iterate through all items in local list. list = name or variable = name ordered_in_local_list = { limit = { <triggers> } order_by = script_value position = int min = int max = script_value check_range_bounds = no # If you don't want an error logged if the list is smaller than the min/max <effects> }
+## push_scope = any
+alias[effect:ordered_in_local_list] = {
+    variable = value[local_variable_list]
+
+    ## cardinality = 0..1
+    limit = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..inf
+    alternative_limit = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..1
+    order_by = value_field
+    ## cardinality = 0..1
+    order_by = single_alias_right[formula]
+
+    ## cardinality = 0..1
+    min = int_value_field
+    ## cardinality = 0..1
+    min = single_alias_right[formula]
+
+    ## cardinality = 0..1
+    max = int_value_field
+    ## cardinality = 0..1
+    max = single_alias_right[formula]
+
+    ## cardinality = 0..1
+    position = int
+
+    ## cardinality = 0..1
+    check_range_bounds = bool
+
+    alias_name[effect] = alias_match_left[effect]
+}
+
+
+## scopes = { country }
+## push_scope = container
+alias[effect:ordered_in_local_list] = {
+    variable = value[local_variable_list]
+
+    ## cardinality = 0..1
+    limit = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..inf
+    alternative_limit = single_alias_right[trigger_clause]
+
+    ## cardinality = 0..1
+    order_by = value_field
+    ## cardinality = 0..1
+    order_by = single_alias_right[formula]
+
+    ## cardinality = 0..1
+    min = int_value_field
+    ## cardinality = 0..1
+    min = single_alias_right[formula]
+
+    ## cardinality = 0..1
+    max = int_value_field
+    ## cardinality = 0..1
+    max = single_alias_right[formula]
+
+    ## cardinality = 0..1
+    position = int
+
+    ## cardinality = 0..1
+    check_range_bounds = bool
+
+    alias_name[effect] = alias_match_left[effect]
+}

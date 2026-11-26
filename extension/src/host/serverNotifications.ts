@@ -88,21 +88,21 @@ export function registerServerNotifications(
 	// Persistent and visible even when idle, rather than the scan-only item
 	// this used to be, so restart/stopped state has somewhere to show.
 	const status = window.createStatusBarItem(StatusBarAlignment.Left);
-	status.command = "cwtools.statusBarMenu";
+	status.command = "cwt.statusBarMenu";
 	status.text = l10n.t("CWTools: starting");
 	context.subscriptions.push(status);
 	status.show();
 
 	context.subscriptions.push(
 		// Literal id so the commands.test.ts namespace scan sees it.
-		commands.registerCommand("cwtools.statusBarMenu", async () => {
+		commands.registerCommand("cwt.statusBarMenu", async () => {
 			const restart = l10n.t("Restart Server");
 			const showOutput = l10n.t("Show Output");
 			const choice = await window.showQuickPick([restart, showOutput]);
 			if (choice === restart) {
-				await commands.executeCommand("cwtools.restartServer");
+				await commands.executeCommand("cwt.restartServer");
 			} else if (choice === showOutput) {
-				await commands.executeCommand("cwtools.showOutput");
+				await commands.executeCommand("cwt.showOutput");
 			}
 		}),
 	);

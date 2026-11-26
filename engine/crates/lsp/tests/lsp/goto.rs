@@ -208,6 +208,23 @@ fn test_goto_special_project_sp_prefix() {
 }
 
 #[test]
+fn test_goto_prefixed_country_tag() {
+    let files = &[
+        ("common/countries/c.txt", "BAF = { capital = CAPITAL }\n"),
+        (
+            "common/decisions/d.txt",
+            "my_dec = {\n    available = {\n        c:BAF ?= ROOT\n    }\n}\n",
+        ),
+    ];
+    let locs = goto_def(GOTO_RULES, &[], files, "common/decisions/d.txt", 2, 10);
+    assert!(
+        locs.iter().any(|(uri, _)| uri.ends_with("countries/c.txt")),
+        "goto should resolve c:BAF through the link data_source, got: {:?}",
+        locs
+    );
+}
+
+#[test]
 fn test_goto_loc_key_prefers_english() {
     // The key exists in both English and Brazilian Portuguese; goto must land on
     // the English (primary) entry, not whichever was scanned first.

@@ -1,0 +1,8 @@
+types = {
+    type[on_action] = {
+        path = "game/common/on_actions"
+        path_extension = .txt
+    }
+}
+
+on_action = single_alias_right[on_action]

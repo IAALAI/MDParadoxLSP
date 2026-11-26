@@ -207,19 +207,44 @@ export function registerCommands(
 	workspaceFolder?: vscode.WorkspaceFolder,
 ): void {
 	context.subscriptions.push(
-		commands.registerCommand("cwtools.showReferences", showReferences),
-		commands.registerCommand("cwtools.ignoreDiagnosticCode", ignoreDiagnosticCode),
-		commands.registerCommand("cwtools.applyCodeAction", applyCodeAction),
+		commands.registerCommand("cwt.showReferences", showReferences),
+		commands.registerCommand("cwt.ignoreDiagnosticCode", ignoreDiagnosticCode),
+		commands.registerCommand("cwt.applyCodeAction", applyCodeAction),
 	);
+	const serverWorkspaceCommands = [
+		"cacheVanilla",
+		"reloadrulesconfig",
+		"reindexWorkspace",
+		"validateWorkspace",
+	] as const;
+	const serverWorkspaceTitles = {
+		cacheVanilla: l10n.t("CWT Victoria 3: Regenerate vanilla cache"),
+		reloadrulesconfig: l10n.t("CWT Victoria 3: Reload rules"),
+		reindexWorkspace: l10n.t("CWT Victoria 3: Re-index workspace"),
+		validateWorkspace: l10n.t("CWT Victoria 3: Validate workspace"),
+	};
+	for (const command of serverWorkspaceCommands) {
+		context.subscriptions.push(
+			commands.registerCommand(`cwt.${command}`, async () => {
+				if (!requireRunningServer(client)) return;
+				await runCancellableExecuteCommand(
+					client,
+					serverCommand(command),
+					[],
+					serverWorkspaceTitles[command],
+				);
+			}),
+		);
+	}
 	context.subscriptions.push(
-		commands.registerCommand("cwtools.writeDiagnosticsBaseline", async (targetValue?: unknown) => {
+		commands.registerCommand("cwt.writeDiagnosticsBaseline", async (targetValue?: unknown) => {
 			if (!workspaceFolder) {
 				window.showErrorMessage(l10n.t("CWTools: no descriptor workspace is selected."));
 				return;
 			}
 			if (!requireRunningServer(client)) return;
 			const configured = workspace
-				.getConfiguration("cwtools", workspaceFolder.uri)
+				.getConfiguration("cwt", workspaceFolder.uri)
 				.get<string>("diagnostics.baselineFile", "");
 			const target = typeof targetValue === "string"
 				? targetValue
@@ -254,7 +279,7 @@ export function registerCommands(
 					throw new Error(l10n.t("The server returned an invalid baseline result."));
 				}
 				await workspace
-					.getConfiguration("cwtools", workspaceFolder.uri)
+					.getConfiguration("cwt", workspaceFolder.uri)
 					.update("diagnostics.baselineFile", target, vscode.ConfigurationTarget.WorkspaceFolder);
 				window.showInformationMessage(
 					l10n.t("CWTools: wrote diagnostics baseline ({0} hashes).", (result as { hashes: number }).hashes),
@@ -266,12 +291,12 @@ export function registerCommands(
 		}),
 	);
 	context.subscriptions.push(
-		commands.registerCommand("cwtools.showOutput", () => {
+		commands.registerCommand("cwt.showOutput", () => {
 			outputChannel.show();
 		}),
 	);
 	context.subscriptions.push(
-		commands.registerCommand("cwtools.selectBaseGame", async () => {
+		commands.registerCommand("cwt.selectBaseGame", async () => {
 			const game = GAMES.find((item) => item.id === activeGame);
 			if (!game) {
 				void window.showWarningMessage(
@@ -300,7 +325,7 @@ export function registerCommands(
 			if (!folder) return;
 			// The reload prompt for cwtools.cache.* settings is the existing one.
 			await workspace
-				.getConfiguration("cwtools")
+				.getConfiguration("cwt")
 				.update(
 					`cache.${game.id}`,
 					vanillaContentRoot(game, folder),
@@ -310,7 +335,7 @@ export function registerCommands(
 	);
 	let restartInFlight = false;
 	context.subscriptions.push(
-		commands.registerCommand("cwtools.restartServer", async () => {
+		commands.registerCommand("cwt.restartServer", async () => {
 			if (restartInFlight) {
 				return;
 			}
@@ -347,7 +372,7 @@ export function registerCommands(
 	// render or persist its source. A failed request never revives older results.
 	let latestGraphRequest = 0;
 	const wheelSensitivity = (): number =>
-		workspace.getConfiguration("cwtools.graph").get("zoomSensitivity") ?? 1;
+		workspace.getConfiguration("cwt.graph").get("zoomSensitivity") ?? 1;
 	const reportNoGraph = (): void => {
 		window.showInformationMessage(l10n.t("CWTools: no graph for this file."));
 	};
@@ -410,12 +435,12 @@ export function registerCommands(
 		});
 	};
 	context.subscriptions.push(
-		commands.registerCommand("cwtools.showGraph", async () => {
+		commands.registerCommand("cwt.showGraph", async () => {
 			await showGraph();
 		}),
 	);
 	context.subscriptions.push(
-		commands.registerCommand("cwtools.showGraphFromHere", async () => {
+		commands.registerCommand("cwt.showGraphFromHere", async () => {
 			if (!requireRunningServer(client)) return;
 			if (!serverProvidesGraphData(client)) {
 				window.showWarningMessage(
@@ -458,7 +483,7 @@ export function registerCommands(
 		}),
 	);
 	context.subscriptions.push(
-		commands.registerCommand("cwtools.setGraphDepth", async () => {
+		commands.registerCommand("cwt.setGraphDepth", async () => {
 			// Redrawing at a new depth re-queries the server, so a graph imported
 			// from JSON can't be re-cut without it either.
 			if (!requireRunningServer(client)) {
@@ -491,7 +516,7 @@ export function registerCommands(
 		}),
 	);
 	context.subscriptions.push(
-		commands.registerCommand("cwtools.graphFromJson", async () => {
+		commands.registerCommand("cwt.graphFromJson", async () => {
 			const uri = await window.showOpenDialog({ filters: { Json: ["json"] } });
 			if (!uri?.length) {
 				return;
@@ -627,7 +652,7 @@ export function registerCommands(
 	// The server only fills the buffer when launched with CWTOOLS_PROFILE=1
 	// (the cwtools.profiling setting), so prompt to enable it if empty.
 	context.subscriptions.push(
-		commands.registerCommand("cwtools.exportProfilingLog", async () => {
+		commands.registerCommand("cwt.exportProfilingLog", async () => {
 			let log: unknown;
 			try {
 				log = await runCancellableExecuteCommand(
@@ -649,7 +674,7 @@ export function registerCommands(
 			if (typeof log !== "string" || log.length === 0) {
 				window.showWarningMessage(
 					l10n.t(
-						"CWTools: profiling log is empty. Turn on 'cwtools.profiling', reload the window, reproduce the slowdown, then export.",
+						"CWTools: profiling log is empty. Turn on 'cwt.profiling', reload the window, reproduce the slowdown, then export.",
 					),
 				);
 				return;
@@ -669,7 +694,7 @@ export function registerCommands(
 	);
 
 	context.subscriptions.push(
-		commands.registerCommand("cwtools.fixAllWorkspace", async () => {
+		commands.registerCommand("cwt.fixAllWorkspace", async () => {
 			if (!requireRunningServer(client)) {
 				return;
 			}
@@ -712,7 +737,7 @@ export function registerCommands(
 	);
 
 	context.subscriptions.push(
-		commands.registerCommand("cwtools.formatWorkspace", async () => {
+		commands.registerCommand("cwt.formatWorkspace", async () => {
 			if (!requireRunningServer(client)) {
 				return;
 			}

@@ -120,7 +120,7 @@ suite("reindexSettings — settings change classification", () => {
 		};
 		const settings = manifest.contributes.configuration.flatMap((section) =>
 			Object.keys(section.properties).filter((key) =>
-				key.startsWith("cwtools."),
+				key.startsWith("cwt."),
 			),
 		);
 		const live: readonly string[] = LIVE_SETTINGS_KEYS;
@@ -136,21 +136,21 @@ suite("reindexSettings — settings change classification", () => {
 		for (const key of RELOAD_SETTINGS_KEYS) {
 			assert.strictEqual(isReloadSettingsChange(touching(key)), true, key);
 		}
-		for (const key of ["cwtools.rules_folder", "cwtools.hover.debug", "cwtools.notASetting"]) {
+		for (const key of ["cwt.rulesFolder", "cwt.hover.debug", "cwt.notASetting"]) {
 			assert.strictEqual(isReloadSettingsChange(touching(key)), false, key);
 		}
 		assert.strictEqual(isReloadSettingsChange(touching()), false);
 	});
 
 	test("each live key applies live, including the rules settings, reload keys do not", () => {
-		for (const key of [...LIVE_SETTINGS_KEYS, "cwtools.rules_folder", "cwtools.rules.autoReload"]) {
+		for (const key of [...LIVE_SETTINGS_KEYS, "cwt.rulesFolder", "cwt.rules.autoReload"]) {
 			assert.strictEqual(isLiveSettingsChange(touching(key)), true, key);
 		}
 		assert.strictEqual(
-			isLiveSettingsChange(touching("cwtools.cache.hoi4", "cwtools.hover.debug")),
+			isLiveSettingsChange(touching("cwt.cache.hoi4", "cwt.hover.debug")),
 			true,
 		);
-		assert.strictEqual(isLiveSettingsChange(touching("cwtools.cache.hoi4")), false);
+		assert.strictEqual(isLiveSettingsChange(touching("cwt.cache.hoi4")), false);
 		assert.strictEqual(isLiveSettingsChange(touching()), false);
 	});
 });

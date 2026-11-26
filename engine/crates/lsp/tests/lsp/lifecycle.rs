@@ -198,7 +198,8 @@ fn test_initialize_advertises_the_new_capabilities() {
         types[0], "comment",
         "legend order is the wire encoding; index 0 must stay `comment`"
     );
-    assert_eq!(types.len(), 11);
+    assert_eq!(types.len(), 12);
+    assert_eq!(types[11], "macro", "the macro token is appended last");
     assert_eq!(
         caps["semanticTokensProvider"]["legend"]["tokenModifiers"][0],
         "declaration"

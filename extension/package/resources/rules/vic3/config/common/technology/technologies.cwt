@@ -1,0 +1,54 @@
+types = {
+    type[technology] = {
+        path = "game/common/technology/technologies"
+        path_extension = .txt
+        localisation = {
+            name = $
+            ## required
+            desc = $_desc
+        }
+        images = {
+            ## primary
+            texture = texture
+        }
+    }
+}
+
+## replace_scope = { this = country root = country }
+technology = {
+    ### era of this technology
+    era = <era>
+
+    ### technology icon
+    texture = filepath
+
+    ### Category/Tab this technology is shown in
+    category = enum[technology_category]
+
+    ## cardinality = 0..1
+    ### can this technology be researched normally\nit can still be given using scripts
+    can_research = bool
+
+    ## cardinality = 0..1
+    ### does this technology change how the map is rendered?
+    should_update_map = bool
+
+    ## cardinality = 0..1
+    ### optional list of required technologies to be able to research this technology
+    unlocking_technologies = {
+        ## cardinality = 0..inf
+        <technology>
+    }
+
+    ## cardinality = 0..inf
+    ### these modifiers are applied to the country if this technology is researched
+    modifier = single_alias_right[modifier_clause]
+
+    ## cardinality = 0..1
+    ### Effect that is executed after this technology was researched
+    on_researched = single_alias_right[effect_clause]
+
+    ## cardinality = 0..1
+    ### base AI weight, default 1.0
+    ai_weight = single_alias_right[formula]
+}

@@ -12,10 +12,9 @@ const manifest = JSON.parse(
 ) as { activationEvents: string[] };
 
 suite("manifest activation events", () => {
-	test("only a root descriptor triggers workspace activation", () => {
+	test("only a root .metadata marker triggers workspace activation", () => {
 		assert.deepStrictEqual(manifest.activationEvents, [
-			"workspaceContains:descriptor.mod",
-			"onWebviewPanel:cwtools-graph",
+			"workspaceContains:.metadata/metadata.json",
 		]);
 	});
 });

@@ -1,0 +1,5564 @@
+links = {
+	### Scope to country or country definition's primary religion or pop religion
+	religion = {
+		input_scopes = { country pop character country_definition political_movement }
+		output_scope = religion
+	}
+	### Scope to the strategic region of the object!
+	region = {
+		input_scopes = { building diplomatic_play hq interest_marker province state state_region }
+		output_scope = strategic_region
+	}
+	### Scope to the related building
+	building = {
+		input_scopes = { combat_unit new_combat_unit }
+		output_scope = building
+	}
+	### Scope to the related commander
+	commander = {
+		input_scopes = { combat_unit new_combat_unit }
+		output_scope = character
+	}
+	### Get the current debt principal of the country
+	principal = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Returns the current HQ of the scoped military formation (may not be valid if the formation is not currently stationed in an HQ)
+	current_hq = {
+		input_scopes = { military_formation }
+		output_scope = hq
+	}
+	### Returns the home HQ of the scoped military formation
+	home_hq = {
+		input_scopes = { military_formation }
+		output_scope = hq
+	}
+	### Get the scoped combat unit's morale (0-1)
+	morale = {
+		input_scopes = { combat_unit new_combat_unit }
+		output_scope = value
+		type = value
+	}
+	### Scope from a market to the MarketGoods with the specified key
+	mg = {
+		input_scopes = market
+		output_scope = market_goods
+		from_data = yes
+		prefix = mg:
+		data_source = <good> # TODO: market goods vs goods
+	}
+	### Get the total number of participating countries in the scoped market
+	participants = {
+		input_scopes = market
+		output_scope = value
+		type = value
+	}
+	### Scope to the trade center state of the market!
+	trade_center = {
+		input_scopes = market
+		output_scope = state
+	}
+	### Scope to the interest group of the character!
+	interest_group = {
+		input_scopes = character
+		output_scope = interest_group
+	}
+	### Returns the number of battalions under a commander
+	num_battalions = {
+		input_scopes = character
+		output_scope = value
+		type = value
+	}
+	### Returns the number of fully mobilized units under a General
+	num_mobilized_battalions = {
+		input_scopes = character
+		output_scope = value
+		type = value
+	}
+	### Get the current of units for a commander
+	num_units = {
+		input_scopes = character
+		output_scope = value
+		type = value
+	}
+	### Get the number of active units not in battle for military formations in the province that are allied to the specified country
+	num_units_not_in_battle_link = {
+		input_scopes = province
+		from_data = yes
+		from_argument = yes
+		prefix = num_units_not_in_battle:
+		data_source = scope[country]
+		output_scope = value
+		type = value
+	}
+	### Scope from a character in battle to the character on the other side of the battle
+	opposing_commander = {
+		input_scopes = character
+		output_scope = character
+	}
+	### Get the scoped character's popularity, normally ranging between -100 and +100
+	popularity = {
+		input_scopes = character
+		output_scope = value
+		type = value
+	}
+	### Scope from a battle side to the battle itself
+	battle = {
+		input_scopes = battle_side
+		output_scope = battle
+	}
+	### Scope from a battle side to the province in which the battle is being fought
+	province = {
+		input_scopes = battle_side
+		output_scope = province
+	}
+	### Scope to the front where a battle takes place / where a character is located
+	front = {
+		input_scopes = { battle character military_formation invasion province }
+		output_scope = front
+	}
+	### Returns the average defense of units on Front on the same side as Country
+	average_defense = {
+		input_scopes = front
+		output_scope = value
+		type = value
+	}
+	### Returns the average offense of units on Front on the same side as Country
+	average_offense = {
+		input_scopes = front
+		output_scope = value
+		type = value
+	}
+	### Returns the number of provinces in Front
+	front_length = {
+		input_scopes = front
+		output_scope = value
+		type = value
+	}
+	### Returns the total number of defending units on Front on the same side as Country
+	num_defending_battalions = {
+		input_scopes = front
+		output_scope = value
+		type = value
+	}
+	### Gets the number of enemy units a commander is facing on a front
+	num_enemy_units = {
+		input_scopes = front
+		output_scope = value
+		type = value
+	}
+	### Returns the total number of units on Front on the same side as Country
+	num_total_battalions = {
+		input_scopes = front
+		output_scope = value
+		type = value
+	}
+	### Get the scoped entity's current number of provinces
+	num_provinces = {
+		input_scopes = { state state_region front }
+		output_scope = value
+		type = value
+	}
+	### Scope to the state of the object
+	state = {
+		input_scopes = { province pop building market }
+		output_scope = state
+	}
+	### Scope to the diplomatic play of a country or strategic region
+	active_diplomatic_play = {
+		input_scopes = { country strategic_region }
+		output_scope = diplomatic_play
+	}
+	### Scope to the country with specified tag
+	c = {
+		output_scope = country
+		from_data = yes
+		prefix = c:
+		data_source = <country_definition>
+	}
+	### Scope to the country definition with specified tag
+	cd = {
+		output_scope = country_definition
+		from_data = yes
+		prefix = cd:
+		data_source = <country_definition>
+	}
+	### A comparison trigger that will return its value in the context it is used eg: root.gold
+	compare_value = {
+		output_scope = value
+		type = value
+	}
+	### Scope to the culture with specified key
+	cu = {
+		output_scope = culture
+		from_data = yes
+		prefix = cu:
+		data_source = <culture>
+	}
+	### Flag literals eg: flag:the_boss
+	flag = {
+		output_scope = flag
+		from_data = yes
+		data_source = localisation
+		prefix = flag:
+	}
+	### Flag literals eg: flag:the_boss
+	flag_scalar = {
+		output_scope = flag
+		from_data = yes
+		data_source = scalar
+		prefix = flag:
+	}
+	### Scope to the goods with specified key
+	g = {
+		output_scope = goods
+		from_data = yes
+		prefix = g:
+		data_source = <good>
+	}
+	### Get the global yearly predicted GDP
+	global_gdp = {
+		output_scope = value
+		type = value
+	}
+	### Reference a previous set global variable via its name eg: global_var:important_thing
+	global_var = {
+		output_scope = any
+		from_data = yes
+		type = both
+		prefix = global_var:
+		data_source = value[global_variable]
+	}
+	### Scope to infamy level threshold for comparison purposes (infamy_threshold:infamous)
+	infamy_threshold = {
+		output_scope = value
+		type = value
+		from_data = yes
+		prefix = infamy_threshold:
+		data_source = enum[infamy_threshold]
+	}
+	### Scope to true/false if gamestate is being initialized!
+	is_setup = {
+		output_scope = bool
+	}
+	### Scope to the active tutorial lesson's journal entry (do not use this outside tutorial)
+	je_tutorial = {
+		output_scope = journal_entry
+	}
+	### Scope to a law type from its name (law_type:law_protected_speech)
+	law_type_link = {
+		output_scope = law_type
+		type = scope
+		from_data = yes
+		prefix = law_type:
+		data_source = <law>
+	}
+    ### Scope from an object to its law type
+    law_type = {
+        output_scope = law_type
+        input_scopes = { law }
+        type = scope
+    }
+	### Reference a previous set local variable via its name eg: local_var:person_of_interest
+	local_var = {
+		output_scope = any
+		type = both
+		from_data = yes
+		prefix = local_var:
+		data_source = value[local_variable]
+	}
+	### A script value that will calculate and returns its value in the context it is used
+	named_script_value = {
+		output_scope = value
+		type = value
+	}
+	### Scope to province specified by hex key
+	p = {
+		output_scope = province
+		from_data = yes
+		prefix = p:
+		data_source = enum[provinces]
+	}
+	### Scope to the player (do not use this outside tutorial)
+	player = {
+		output_scope = country
+	}
+	### Scope to a pop type from its name (pop_type:laborers)
+	pop_type = {
+		output_scope = pop_type
+		from_data = yes
+		prefix = pop_type:
+		data_source = <pop_type>
+	}
+	pop_loyalist_fraction = {
+		input_scopes = pop
+		output_scope = value
+		type = value
+	}
+	pop_radical_fraction = {
+		input_scopes = pop
+		output_scope = value
+		type = value
+	}
+	### Checks if a pop, state or country has a certain amount of literacy literacy = value
+	literacy_rate = {
+		input_scopes = { pop country state }
+		output_scope = value
+		type = value
+	}
+	### Checks if a pop has a certain amount of wealth
+	wealth = {
+		input_scopes = pop
+		output_scope = value
+		type = value
+	}
+	### Compares the standard of living of a given pop
+	standard_of_living = {
+		input_scopes = pop
+		output_scope = value
+		type = value
+	}
+	### Scope to rank value of a particular country rank (rank_value:great_power)
+	rank_value = {
+		output_scope = value
+		type = value
+		from_data = yes
+		prefix = rank_value:
+		data_source = <country_rank>
+	}
+	### Scope to the religion with specified key
+	rel = {
+		output_scope = religion
+		from_data = yes
+		prefix = rel:
+		data_source = <religion>
+	}
+	### Scope to relations threshold level for comparison purposes (relations_threshold:warm)
+	relations_threshold = {
+		output_scope = value
+		type = value
+		from_data = yes
+		prefix = relations_threshold:
+		data_source = enum[relations_thresholds]
+	}
+	### Scope to state region specified by key
+	s = {
+		output_scope = state_region
+		from_data = yes
+		prefix = s:
+		data_source = <state_region>
+	}
+	### Reference a previously saved scope via its name eg: scope:target
+	scope = {
+		from_data = yes
+		prefix = scope:
+		data_source = value[event_target]
+	}
+	### Reference a an interest group
+	ig_trait = {
+		from_data = yes
+		prefix = ig_trait:
+		data_source = <interest_group_trait>
+		output_scope = interest_group_trait
+		type = scope
+	}
+	ig_clout = {
+		input_scopes = { interest_group }
+		output_scope = value
+		type = value
+	}
+	### Compare to scoped interest group approval
+	ig_approval = {
+		input_scopes = { interest_group }
+		output_scope = value
+		type = value
+	}
+	### Compare support of political movement
+	political_movement_support = {
+		input_scopes = political_movement
+		output_scope = value
+		type = value
+	}
+	### Scope to the strategic region of specified key
+	sr = {
+		output_scope = strategic_region
+		from_data = yes
+		prefix = sr:
+		data_source = <strategic_region>
+	}
+	### Scope to tension level threshold for comparison purposes (tension_threshold:warm)
+	tension_threshold = {
+		output_scope = value
+		type = value
+        from_data = yes
+        prefix = tension_threshold:
+        data_source = enum[tension_threshold]
+	}
+	### Reference a previous set variable via its name eg: var:mortal_enemy
+	var = {
+		output_scope = any
+		type = both
+		from_data = yes
+		prefix = var:
+		data_source = value[variable]
+	}
+	### Scope to the value of the modifier type of specified key belonging to the current object
+	modifier = {
+		input_scopes = { country state building interest_group market character }
+		output_scope = value
+		type = value
+		from_data = yes
+		prefix = modifier:
+		data_source = <modifier_type>
+	}
+	### Scope to combat width multiplier of scope province
+	combat_width = {
+		input_scopes = province
+		output_scope = value
+		type = value
+	}
+	### Returns local land HQ
+	land_hq = {
+		input_scopes = province
+		output_scope = hq
+	}
+	### Returns local navy HQ
+	naval_hq = {
+		input_scopes = province
+		output_scope = hq
+	}
+	### Scope to the scoped country's active law in the named law group (active_law:lawgroup_trade_policy)
+	active_law = {
+		output_scope = law
+		from_data = yes
+		prefix = active_law:
+		data_source = <law_group>
+	}
+	progressiveness = {
+		output_scope = value
+		type = value
+	}
+	### Number of battalions of scope country.
+	army_size = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Get the total number of non-subsistence building levels of the scoped country
+	building_levels = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope to the capital state of a country
+	capital = {
+		input_scopes = country
+		output_scope = state
+	}
+	### Scope to the origin country of a civil war country
+	civil_war_origin_country = {
+		input_scopes = country
+		output_scope = country
+	}
+	### Scope to civil war
+	civil_war = {
+		input_scopes = political_movement
+		output_scope = civil_war
+	}
+	### Scope to the country's colonial growth per colony value (example: colonial_growth_per_colony > 0)
+	colonial_growth_per_colony = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope to country's definition
+	country_definition = {
+		input_scopes = country
+		output_scope = country_definition
+	}
+	### Scope to the current amount of max credit the country can take
+	credit = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope from a country to the law that they're currently enacting
+	currently_enacting_law = {
+		input_scopes = country
+		output_scope = law
+	}
+	currently_active_law_in_group = {
+		input_scopes = law
+		output_scope = law
+	}
+	### Scope to a country's cost for a certain decree
+	decree_cost = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope to a country's cost for a certain decree
+	decree_cost_link = {
+		input_scopes = country
+		output_scope = value
+		from_data = yes
+		prefix = decree_cost:
+		data_source = <decree>
+	}
+	### Get the scoped country's current number of Parties & independent IGs in government
+	government_size = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope to the heir of a country
+	heir = {
+		input_scopes = country
+		output_scope = character
+	}
+	### Scope to the interest group of specified key belonging to the country
+	ig = {
+		input_scopes = country
+		output_scope = interest_group
+		from_data = yes
+		prefix = ig:
+		data_source = <interest_group>
+	}
+	### Get the current weekly income of the scoped country
+	income = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope to infamy of scope country (example: infamy >= 2)
+	infamy = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope to a country's institution from its name (institution:institution_health_system)
+	institution = {
+		input_scopes = country
+		output_scope = institution
+		from_data = yes
+		prefix = institution:
+		data_source = <institution>
+	}
+	### Scope to the journal entry of specified key belonging to the country
+	je = {
+		input_scopes = country
+		output_scope = journal_entry
+		from_data = yes
+		prefix = je:
+		data_source = <journal_entry>
+	}
+	### Scope to the current amount of legitimacy in country
+	legitimacy = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope to the market capital of a country
+	market_capital = {
+		input_scopes = country
+		output_scope = state
+	}
+	### Number of warships of scope country.
+	navy_size = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope to the number of active interests a country has
+	num_active_interests = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope to the number of active natural interests a country has
+	num_active_natural_interests = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Get the current number of active Diplomatic Plays the scoped country started
+	num_active_plays = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope to the country's number of admirals
+	num_admirals = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Get the maximum amount of goods the market can export based on it's production of the scoped MarketGoods
+	market_export_cap = {
+		input_scopes = market_goods
+		output_scope = value
+		type = value
+	}
+	### Get the maximum amount of goods the market can import based on it's consumption of the scoped MarketGoods
+	market_import_cap = {
+		input_scopes = market_goods
+		output_scope = value
+		type = value
+	}
+	### Checks if market goods has the specified number of total consumption
+	market_goods_consumption = {
+		input_scopes = market_goods
+		output_scope = value
+		type = value
+	}
+	### Checks weekly profit of building
+	weekly_profit = {
+		input_scopes = building
+		output_scope = value
+		type = value
+	}
+	### Scope to the number of alliances target country has in total
+	num_alliances = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope to the number of alliances target country has in total (example: num_alliances:root >= 2)
+	num_alliances_scope = {
+		input_scopes = country
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = num_alliances:
+		data_source = scope[country]
+	}
+	### Scope to the number of alliances target country has with allies of scope country (example: num_alliances_and_defensive_pacts_with_allies:root >= 2)
+	num_alliances_and_defensive_pacts_with_allies = {
+		input_scopes = country
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = num_alliances_and_defensive_pacts_with_allies:
+		data_source = scope[country]
+	}
+	### Scope to the number of alliances & defensive pacts target country has with rivals of scope country (example: num_alliances_and_defensive_pacts_with_rivals:root >= 2)
+	num_alliances_and_defensive_pacts_with_rivals = {
+		input_scopes = country
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = num_alliances_and_defensive_pacts_with_rivals:
+		data_source = scope[country]
+	}
+	### Scope to the country's number of characters
+	num_characters = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Get the scoped country's current number of incomplete / in progress colony projects
+	num_colony_projects = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope to the country's number of commanders
+	num_commanders = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope to the number of defensive pacts target country has in total (example: num_defensive_pacts >= 2)
+	num_defensive_pacts = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope to the country's number of generals
+	num_generals = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope to the number of income-transfering (to others) actions target country has in total (example: num_income_transfer_pacts >= 2)
+	num_income_transfer_pacts = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Get the scoped country's current number of incorporated states
+	num_incorporated_states = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope to the number of interests a country has (including inactive)
+	num_interests = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope to the number of natural interests a country has (including inactive)
+	num_natural_interests = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope from a country to the number of obligations others owe them (=which they have earned)
+	num_obligations_earned = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope to the country's number of politicians
+	num_politicians = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Get the current number of countries with positive Relation with the scoped country
+	num_positive_relations = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope to the number of queued constructions target country has in total (example: num_queued_constructions >= 2)
+	num_queued_constructions = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope to the number of rivals target country has in total (example: num_rivals >= 2)
+	num_rivals = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Get the scoped country's current number of IGs in government
+	num_ruling_igs = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	###Scope to the number of shared rivals scope country has with target country (example: num_shared_rivals:root >= 2)
+	num_shared_rivals = {
+		input_scopes = country
+		output_scope = value
+		from_data = yes
+		from_argument = yes
+		prefix = num_shared_rivals:
+		data_source = scope[country]
+	}
+	### Get the scoped country's current number of states
+	num_states = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Get the scoped country's current number of unincorporated states
+	num_unincorporated_states = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope to the direct overlord of the country in scope
+	overlord = {
+		input_scopes = country
+		output_scope = country
+	}
+	### Scope to the active party of specified key belonging to the country
+	py = {
+		input_scopes = country
+		output_scope = party
+		from_data = yes
+		prefix = py:
+		data_source = <party>
+	}
+	### Scope to the ruler of a country
+	ruler = {
+		input_scopes = country
+		output_scope = character
+	}
+	### Scope to the current technology a country is researching
+	technology_being_researched = {
+		input_scopes = country
+		output_scope = technology
+	}
+	### Scope to the current amount of techs researched of a country
+	techs_researched = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope to tension between two countries (example: tension:root >= 2)
+	tension = {
+		input_scopes = country
+		output_scope = value
+		from_data = yes
+		from_argument = yes
+		prefix = tension:
+		data_source = scope[country]
+	}
+	### Scope to the top overlord of the country in scope
+	top_overlord = {
+		input_scopes = country
+		output_scope = country
+	}
+	### Get the Pop's weight modifier scale multiplier
+	pop_weight_modifier_scale = {
+		input_scopes = pop
+		output_scope = value
+		type = value
+	}
+	### Scope to the workplace of a pop
+	workplace = {
+		input_scopes = pop
+		output_scope = building
+	}
+	### Scope to the target of the object
+	target = {
+		input_scopes = { diplomatic_play journal_entry diplomatic_catalyst political_lobby interest_group political_lobby }
+		output_scope = any
+	}
+	### Scope to the level of an object
+	level = {
+		input_scopes = { building trade_route }
+		output_scope = value
+		type = value
+	}
+	### Scope to current investment level in an institution (example: investment < investment_max)
+	investment = {
+		input_scopes = institution
+		output_scope = value
+		type = value
+	}
+	### Scope to the country's current maximum investment level in an institution (example: investment < investment_max)
+	investment_max = {
+		input_scopes = institution
+		output_scope = value
+		type = value
+	}
+	### Scope to number of days left on an obligation in diplomatic relations scope (example: obligation_days_left >= 2)
+	player_owed_obligation_days_left = {
+		input_scopes = diplomatic_relations
+		output_scope = value
+		type = value
+	}
+	### Scope to relations value in diplomatic relations scope (example: scope_relations >= 2)
+	scope_relations = {
+		input_scopes = diplomatic_relations
+		output_scope = value
+		type = value
+	}
+	### Scope to tension value in diplomatic relations scope (example: scope_tension >= 2)
+	scope_tension = {
+		input_scopes = diplomatic_relations
+		output_scope = value
+		type = value
+	}
+	### Scope from a battle to the BattleSide corresponding to the attacker
+	attacker_side = {
+		input_scopes = battle
+		output_scope = battle_side
+	}
+	### Scope from a battle to the BattleSide corresponding to the defender
+	defender_side = {
+		input_scopes = battle
+		output_scope = battle_side
+	}
+	### Scope to the market of the object
+	market = {
+		input_scopes = { country state province building market market_goods state_region }
+		output_scope = market
+	}
+	### Scope to the owner country of object
+	owner = {
+		input_scopes = { country state company province pop building interest_group market market_goods interest_marker character institution law journal_entry trade_route decree combat_unit new_combat_unit military_formation political_movement ship }
+		output_scope = country
+	}
+	### Scope to the attacker warleader of a war
+	attacker_warleader = {
+		input_scopes = war
+		output_scope = country
+	}
+	### Scope to the defender warleader of a war
+	defender_warleader = {
+		input_scopes = war
+		output_scope = country
+	}
+	### Scope from building type to it's slaves role pop type
+	slaves_role = {
+		input_scopes = building_type
+		output_scope = pop_type
+	}
+	### Scope to the law the scoped political movement wants to enact/preserve.
+	desired_law = {
+		input_scopes = political_movement
+		output_scope = law_type
+	}
+	### Scope to political movement a character supports.
+	political_movement = {
+		input_scopes = { character civil_war }
+		output_scope = political_movement
+	}
+	### Get the current goverment legitimacy of a country.
+	government_legitimacy = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Scope to the leader of the interest group
+	leader = {
+		input_scopes = interest_group
+		output_scope = character
+	}
+	### Scope to the party that an IG is supporting
+	party = {
+		input_scopes = interest_group
+		output_scope = party
+	}
+	### Scope from an object to its type
+	type = {
+		input_scopes = { building company diplomatic_play diplomatic_catalyst political_lobby institution interest_group law political_movement ship harvest_condition_area amendment }
+		output_scope = any
+	}
+	### Scope to a harvest condition type from its name (harvest_condition_type:drought)
+	harvest_condition_type = {
+		input_scopes = any
+		output_scope = harvest_condition_type
+		from_data = yes
+		data_source = <harvest_condition_type>
+		prefix = harvest_condition_type:
+	}
+	### Scope to the goods traded by a trade route
+	goods = {
+		input_scopes = { market_goods trade_route goods }
+		output_scope = goods
+	}
+	### Get the scoped party's raw momentum
+	momentum = {
+		input_scopes = party
+		output_scope = value
+		type = value
+	}
+	### Scope to the building of specified key in the state
+	b = {
+		input_scopes = state
+		output_scope = building
+		from_data = yes
+		from_argument = yes
+		data_source = <building>
+		prefix = b:
+	}
+	### Scope to a Decree of specified key applied to the state
+	nf = {
+		input_scopes = state
+		output_scope = decree
+	}
+	### Scope to the state region of a state
+	state_region = {
+		input_scopes = { state country building }
+		output_scope = state_region
+	}
+	region_state = {
+		input_scopes = state_region
+		output_scope = state
+		from_data = yes
+		data_source = <country_definition>
+		prefix = region_state:
+	}
+	### Scope to the journal entry's goal value
+	goal_value = {
+		input_scopes = journal_entry
+		output_scope = value
+		type = value
+	}
+	### Returns the number of units garrisoned in a HQ
+	num_garrison_units = {
+		input_scopes = hq
+		output_scope = value
+		type = value
+	}
+	### Scope to the controller of the object
+	controller = {
+		input_scopes = { state province }
+		output_scope = country
+	}
+	### Get the average expected Standard of Living of the scope
+	average_expected_sol = {
+		input_scopes = { country state }
+		output_scope = value
+		type = value
+	}
+	### Get the average Standard of Living of the scope
+	average_sol = {
+		input_scopes = { country state }
+		output_scope = value
+		type = value
+	}
+	### Get the scoped country's yearly predicted GDP
+	gdp = {
+		input_scopes = { country state }
+		output_scope = value
+		type = value
+	}
+	### Scope to the initiator of the object
+	initiator = {
+		input_scopes = diplomatic_play
+		output_scope = country
+	}
+	### Scope from a diplomatic play to its war
+	war = {
+		input_scopes = diplomatic_play
+		output_scope = war
+	}
+	### Scope to pop's or character's culture
+	culture = {
+		input_scopes = { pop character combat_unit new_combat_unit political_movement }
+		output_scope = culture
+	}
+	### Scope to a ideology from its name (ideology:ideology_anarchist)
+	ideology_scope = {
+		output_scope = ideology
+		from_data = yes
+		data_source = <ideology>
+		prefix = ideology:
+	}
+	### Scope to a ideology from its name (i:ideology_anarchist)
+	ideology_scope_short = {
+		output_scope = ideology
+		from_data = yes
+		data_source = <ideology>
+		prefix = i:
+	}
+	### Scope to the ideology of a character
+	ideology = {
+		output_scope = ideology
+		input_scopes = character
+	}
+	### Scope to a combat unit type from its name (unit_type:key)
+	unit_type = {
+		output_scope = combat_unit_type
+		from_data = yes
+		data_source = <combat_unit_type>
+		prefix = unit_type:
+	}
+	### Scope to the amount of prosperity for scope company (example: prosperity >= 2)
+	prosperity = {
+		output_scope = value
+		input_scopes = company
+		type = value
+	}
+	### Scope to the weekly prosperity change for scope company (example: weekly_prosperity_change >= 2)
+	weekly_prosperity_change = {
+		output_scope = value
+		input_scopes = company
+		type = value
+	}
+	### Scope from a battle side to its opposite
+	opposite_battle_side = {
+		output_scope = battle_side
+		input_scopes = battle_side
+	}
+	### If used in a military formation scope, scope to the country the formation belongs to.
+	country = {
+		output_scope = country
+		input_scopes = military_formation
+	}
+	### Compares the number of subjects of scoped country
+	num_subjects = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Compare trigger for the Liberty Desire value in a scoped country.
+	liberty_desire = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Compare value to a country's debt relative to debt ceiling
+	scaled_debt = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Compare value to a country's gold reserves relative to reserves limit
+	scaled_gold_reserves = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Used when calculating values for actions between countries such as diplomatic plays
+	first_country = {
+		output_scope = country
+	}
+	### Used when calculating values for actions between countries such as diplomatic plays
+	second_country = {
+		output_scope = country
+	}
+	### Number of units in a MilitaryFormation which currently don't have a commander due to commanders Command Limit. Obs: defeated commanders do not command units, i.e., the more defeated commanders, the more commanderless units.
+	num_commanderless_units = {
+		input_scopes = military_formation
+		output_scope = value
+		type = value
+	}
+	### Returns the province or state controller land HQ
+	land_controller_hq = {
+		input_scopes = { province state }
+		output_scope = hq
+	}
+	###  Scope to a building type
+	bt = {
+		output_scope = building_type
+		from_data = yes
+		prefix = bt:
+		data_source = <building>
+	}
+	### Scope to a company type from its name (company_type:company_rheinmetall)
+	company_type = {
+		output_scope = company_type
+		from_data = yes
+		prefix = company_type:
+		data_source = <company_type>
+	}
+	### Scope to the company owning the scoped country
+	owning_company = {
+		input_scopes = { country }
+		output_scope = company
+	}
+	### Scope to a mobilization option from its name (mobilization_option:key)
+	mobilization_option = {
+		output_scope = mobilization_option
+		from_data = yes
+		prefix = mobilization_option:
+		data_source = <mobilization_option>
+	}
+	### If used in an invasion scope, scope to the country executing the invasion.
+	invasion_attacker = {
+		input_scopes = { invasion }
+		output_scope = country
+	}
+	### If used in an invasion scope, scope to the country the attacked state is controlled by.
+	invasion_defender = {
+		input_scopes = { invasion }
+		output_scope = country
+	}
+	### Returns the invasion of the scoped front if any
+	invasion_defender = {
+		input_scopes = { front }
+		output_scope = invasion
+	}
+	### Scope to AI desire of target country to have scope country as a subject (example: value = ai_subject_value:root)
+	ai_subject_value = {
+		input_scopes = country
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = ai_subject_value:
+		data_source = scope[country]
+	}
+	### Scope to target country AI desire to own scope state (example: value = ai_state_value:root)
+	ai_state_value = {
+		input_scopes = state
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = ai_state_value:
+		data_source = scope[state]
+	}
+	### Scope to target country AI desire to have a treaty port in scope state (example: value = ai_treaty_port_value:root)
+	ai_treaty_port_value = {
+		input_scopes = state
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = ai_treaty_port_value:
+		data_source = scope[state]
+	}
+	### Scope to comparative GDP between two countries (example: value = ai_gdp_comparison:root)
+	ai_gdp_comparison = {
+		input_scopes = country
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = ai_gdp_comparison:
+		data_source = scope[country]
+	}
+	### Scope to comparative army strength between two countries (example: value = ai_army_comparison:root)
+	ai_army_comparison = {
+		input_scopes = country
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = ai_army_comparison:
+		data_source = scope[country]
+	}
+	### Scope to comparative navy strength between two countries (example: value = ai_navy_comparison:root)
+	ai_navy_comparison = {
+		input_scopes = country
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = ai_navy_comparison:
+		data_source = scope[country]
+	}
+	### Scope to AI ideological opinion of scope country on target country (example: value = ai_ideological_opinion:root)
+	ai_ideological_opinion = {
+		input_scopes = country
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = ai_ideological_opinion:
+		data_source = scope[country]
+	}
+	### Scope to target country AI desire to colonize a strategic region (example: value = ai_colonization_value:root)
+	ai_colonization_value = {
+		input_scopes = strategic_region
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = ai_colonization_value:
+		data_source = scope[country]
+	}
+	### Scope to the scoped country's company of the named company type (company:company_rheinmetall)
+	company = {
+		input_scopes = country
+		output_scope = company
+		from_data = yes
+		prefix = company:
+		data_source = <company_type>
+	}
+	### Get the current weekly expenses of the scoped country
+	expenses = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Get the current weekly fixed expenses of the scoped country
+	fixed_expenses = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Does the country have this amount of money saved in its investment pool
+	investment_pool = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Get the baseline number of units from their military formation a commander would normally get, depending on their command limit
+	command_limit_num_units = {
+		input_scopes = character
+		output_scope = value
+		type = value
+	}
+	### Scope to the Military Formation of a Character.
+	commander_military_formation = {
+		input_scopes = character
+		output_scope = military_formation
+	}
+	### Share of units a commander has considering his command limit. Example: if the character has 30 Command Limit, the fleet has 60 total Command Limit, and the formation has 50 total flotillas, then the character should get 25 flotillas for their battle)
+	num_units_share = {
+		input_scopes = character
+		output_scope = value
+		type = value
+	}
+	### Scope from a BattleSide or State to its theater
+	theater = {
+		input_scopes = { battle_side state }
+		output_scope = theater
+	}
+	### Returns the province or state controller navy HQ
+	naval_controller_hq = {
+		input_scopes = province
+		output_scope = hq
+	}
+	### Scope from a war to its diplomatic play
+	diplomatic_play = {
+		input_scopes = war
+		output_scope = diplomatic_play
+	}
+	### Scope to the mass migration target culture of a state
+	mass_migration_culture = {
+		input_scopes = state
+		output_scope = culture
+	}
+	### Scope from a state to the StateGoods with the specified key
+	sg = {
+		input_scopes = state
+		output_scope = state_goods
+		from_data = yes
+		prefix = sg:
+		data_source = <good>
+	}
+	### Returns the unit's offense rating (including impact from their commander)
+	offense = {
+		input_scopes = { combat_unit new_combat_unit }
+		output_scope = value
+		type = value
+	}
+	### Returns the unit's defense rating (including impact from their commander)
+	defense = {
+		input_scopes = { combat_unit new_combat_unit }
+		output_scope = value
+		type = value
+	}
+	### Returns the unit's manpower
+	manpower = {
+		input_scopes = { combat_unit new_combat_unit }
+		output_scope = value
+		type = value
+	}
+	### Returns the unit's mobilization value between 0 and 1
+	mobilization = {
+		input_scopes = { combat_unit new_combat_unit }
+		output_scope = value
+		type = value
+	}
+	### Returns the countries rank
+	country_rank = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Returns the countries prestige
+	prestige = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Returns the countries supply network strength
+	supply_network_strength = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Provides a power bloc principle
+	power_bloc_principle = {
+		from_data = yes
+		data_source = <power_bloc_principle>
+		output_scope = power_bloc_principle
+		prefix = principle:
+	}
+	### Provides a power bloc principle group
+	power_bloc_principle_group = {
+		output_scope = power_bloc_principle_group
+		from_data = yes
+		prefix = principle_group:
+		data_source = <power_bloc_principle_group>
+	}
+	### Provides a power bloc principle group
+	power_bloc_identity = {
+		output_scope = power_bloc_identity
+		from_data = yes
+		prefix = identity:
+		data_source = <power_bloc_identity>
+	}
+	### If used in a country scope, scope to the power bloc this country is a part of.
+	power_bloc = {
+		output_scope = power_bloc
+		input_scopes = country
+	}
+	power_bloc_leader = {
+		output_scope = country
+		input_scopes = power_bloc
+	}
+	power_bloc_share_prestige = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	power_bloc_worst_leader_relations = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	power_bloc_worst_liberty_desire = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	current_cohesion_number = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	leverage_threshold_to_invite = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	current_cohesion_percentage = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	tenure_in_current_power_bloc_years = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	### Compare trigger for the weekly Liberty Desire progress value in a scoped country.
+	liberty_desire_weekly_progress = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Gets a states market access
+	market_access = {
+		input_scopes = state
+		output_scope = value
+		type = value
+	}
+	### Gets a countries power projection from its army
+	army_power_projection = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Gets ruler for a specific type of transfer of power
+	get_ruler_for = {
+		from_data = yes
+		data_source = enum[transfer_of_power_types]
+		output_scope = character
+		prefix = get_ruler_for:
+	}
+	### Gets amount of turmoil in a state
+	turmoil = {
+		input_scopes = state
+		output_scope = value
+		type = value
+	}
+	### Gets a states population
+	state_population = {
+		input_scopes = state
+		output_scope = value
+		type = value
+	}
+	### Gets a characters primary culture
+	primary_culture = {
+		input_scopes = character
+		output_scope = culture
+	}
+	### Gets an imposed law on the country
+	imposed_law = {
+		input_scopes = country
+		output_scope = law
+	}
+	### Scope of characters home country
+	home_country = {
+		input_scopes = character
+		output_scope = country
+	}
+	### Compares the character loyalty
+	loyalty = {
+		input_scopes = character
+		output_scope = value
+		type = value
+	}
+	### Radicalism value of a political movement
+	political_movement_radicalism = {
+		input_scopes = political_movement
+		output_scope = value
+		type = value
+	}
+	### Ranking in the GDP per capita board
+	gdp_per_capita_ranking = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Ranking in the standard of living board
+	sol_ranking = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Gets political lobby type scope
+	lobby_type = {
+		from_data = yes
+		data_source = <political_lobby>
+		output_scope = lobby_type
+		prefix = lobby_type:
+	}
+	### Gets the amount of sell orders in a market for a specific market good
+	market_goods_sell_orders = {
+		input_scopes = market_goods
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of urbanization for a state
+	total_urbanization = {
+		input_scopes = state
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of infrastructure for a state
+	infrastructure = {
+		input_scopes = state
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of cultural communities in a state
+	num_cultural_communities = {
+		input_scopes = state
+		output_scope = value
+		type = value
+	}
+	### Gets the rank of the power bloc in scope
+	power_bloc_rank = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of great powers in the power bloc in scope that are not the leader of the power bloc
+	power_bloc_great_power_non_leader_members = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of mandate progress per great power in the power bloc in scope
+	power_bloc_mandate_progress_per_great_power_member = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of major powers in the power bloc in scope that are not the leader of the power bloc
+	power_bloc_major_power_non_leader_members = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of mandate progress per major power in the power bloc in scope
+	power_bloc_mandate_progress_per_major_power_member = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of minor powers in the power bloc in scope that are not the leader of the power bloc
+	power_bloc_minor_power_non_leader_members = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of mandate progress per minor power in the power bloc in scope
+	power_bloc_mandate_progress_per_minor_power_member = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of unrecognized major powers in the power bloc in scope that are not the leader of the power bloc
+	power_bloc_unrecognized_major_power_non_leader_members = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of mandate progress per unrecognized major power in the power bloc in scope
+	power_bloc_mandate_progress_per_unrecognized_major_power_member = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of unrecognized regional powers in the power bloc in scope that are not the leader of the power bloc
+	power_bloc_unrecognized_regional_power_non_leader_members = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of mandate progress per unrecognized regional power in the power bloc in scope
+	power_bloc_mandate_progress_per_unrecognized_regional_power_member = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of unrecognized powers in the power bloc in scope that are not the leader of the power bloc
+	power_bloc_unrecognized_power_non_leader_members = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of mandate progress per unrecognized power in the power bloc in scope
+	power_bloc_mandate_progress_per_unrecognized_power_member = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of insignificant powers in the power bloc in scope that are not the leader of the power bloc
+	power_bloc_insignificant_power_non_leader_members = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of mandate progress per insignificant power in the power bloc in scope
+	power_bloc_mandate_progress_per_insignificant_power_member = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	### Gets the share in military expenses of the scope country in a power bloc (military_expenses_share < 0.25)
+	military_expenses_share = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Gets the military expenses of the scope country in a power bloc
+	military_expenses = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Gets the free arable land of the scope state
+	free_arable_land = {
+		input_scopes = state
+		output_scope = value
+		type = value
+	}
+	### Gets the fraction of the population that is radical
+	radical_population_fraction = {
+		input_scopes = state
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of used infrastructure for a state
+	infrastructure_usage = {
+		input_scopes = state
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of mobilized units in a theater
+	num_mobilized_units_in_theater = {
+		input_scopes = theater
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of provinces in a theater
+	num_provinces_in_theater = {
+		input_scopes = theater
+		output_scope = value
+		type = value
+	}
+	### Gets the concentration of defensive mobilized battalions in a theater
+	concentration_of_defensive_mobilized_battalions = {
+		input_scopes = theater
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of provinces with hazardous terrain in a state
+	provinces_with_hazardous_terrain = {
+		input_scopes = state
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of provinces with forested terrain in a state
+	provinces_with_forested_terrain = {
+		input_scopes = state
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of provinces with elevated terrain in a state
+	provinces_with_elevated_terrain = {
+		input_scopes = state
+		output_scope = value
+		type = value
+	}
+	### Gets the maximum amount of time a law enactment can suffer setbacks
+	max_law_enactment_setbacks = {
+		input_scopes = law
+		output_scope = value
+		type = value
+	}
+	### Gets the size of a countries army including conscripts
+	army_size_including_conscripts = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Gets the size of a countries military
+	military_size = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Gets the countries turmoil
+	country_turmoil = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Gets the amount of the country that is under occupation
+	enemy_occupation = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Gets share of world gdp that power bloc holds
+	power_bloc_share_gdp = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	### Gets urbanization rate of a state
+	state_urbanization_rate = {
+		input_scopes = state
+		output_scope = value
+		type = value
+	}
+	### Gets average standard of living for slaves in country
+	average_sol_for_slaves = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Gets number of claims a country has
+	number_of_claims = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Gets acceptance of pop
+	pop_acceptance = {
+		input_scopes = pop
+		output_scope = value
+		type = value
+	}
+	### Gets support for identity based political movements
+	political_movement_identity_support = {
+		input_scopes = state
+		output_scope = value
+		type = value
+	}
+	### Gets average standard of living for primary cultures
+	average_sol_for_primary_cultures = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Gets starting appeasement of a positive lobby
+	pro_country_lobby_starting_appeasement = {
+		input_scopes = political_lobby
+		output_scope = value
+		type = value
+	}
+	### Gets starting appeasement of a negative lobby
+	anti_country_lobby_starting_appeasement = {
+		input_scopes = political_lobby
+		output_scope = value
+		type = value
+	}
+	### Gets starting appeasement of a positive lobby
+	pro_overlord_lobby_starting_appeasement = {
+		input_scopes = political_lobby
+		output_scope = value
+		type = value
+	}
+	### Gets starting appeasement of a negative lobby
+	anti_overlord_lobby_starting_appeasement = {
+		input_scopes = political_lobby
+		output_scope = value
+		type = value
+	}
+	### Gets rank of a commander
+	commander_rank = {
+		input_scopes = character
+		output_scope = value
+		type = value
+	}
+	### Gets rank of a commander
+	appeasement = {
+		input_scopes = political_lobby
+		output_scope = value
+		type = value
+	}
+	### Gets organisation of a military formation
+	age = {
+		input_scopes = character
+		output_scope = value
+		type = value
+	}
+	### Gets number of companies in a country
+	num_companies = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Gets maximum number of companies in a country
+	max_num_companies = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Gets ratio of shortage goods
+	market_goods_shortage_ratio = {
+		input_scopes = market
+		output_scope = value
+		type = value
+	}
+	### Gets countries net income of investment pool
+	investment_pool_net_income = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Gets countries gold reserves
+	gold_reserves = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Gets countries gold reserves limit
+	gold_reserves_limit = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Gets countries population that is living below the expected standard of living
+	population_below_expected_sol = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Gets number of mandates of a power bloc
+	num_mandates = {
+		input_scopes = power_bloc
+		output_scope = value
+		type = value
+	}
+	### Gets number of manpower available to a side in a battle
+	current_manpower = {
+		input_scopes = battle_side
+		output_scope = value
+		type = value
+	}
+	### Gets number of manpower that was available at the start of a battle
+	starting_manpower = {
+		input_scopes = battle_side
+		output_scope = value
+		type = value
+	}
+	### Gets experience level of a character
+	experience_level = {
+		input_scopes = character
+		output_scope = value
+		type = value
+	}
+	### Gets tax capacity of a state
+	tax_capacity = {
+		input_scopes = state
+		output_scope = value
+		type = value
+	}
+	### Gets tax capacity usage of a state
+	tax_capacity_usage = {
+		input_scopes = state
+		output_scope = value
+		type = value
+	}
+	### Gets political lobby type scope
+	movement_type = {
+		from_data = yes
+		data_source = <political_movement>
+		output_scope = political_movement
+		prefix = movement_type:
+	}
+	### Gets most desired law of apolitical lobby
+	most_desired_law = {
+		input_scope = political_movement
+		output_scope = law
+	}
+	### Gets leader character of a given scope
+	leader = {
+		input_scope = { political_movement country interest_group }
+		output_scope = character
+	}
+	### Scope to the type of the scoped character's interest group
+	interest_group_type = {
+		input_scope = { character }
+		output_scope = interest_group_type
+	}
+	### Compares the commander's years of service
+	years_of_service = {
+		input_scopes = character
+		output_scope = value
+		type = value
+	}
+	### Does the country have this amount of income after expenses (counting only fixed income & expenses)
+    net_fixed_income = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+    ### Does the country have this amount of income after expenses (counting all income & expenses)
+    net_total_income = {
+        input_scopes = country
+        output_scope = value
+        type = value
+    }
+	### Gets naval power projection
+	naval_power_projection = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Gets number of import trade routes
+	num_import_trade_routes = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Gets tax level value
+	tax_level_value = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Gets number of taxed goods
+	num_taxed_goods = {
+		input_scopes = country
+		output_scope = value
+		type = value
+	}
+	### Gets gdp ownership ratio
+	gdp_ownership_ratio = {
+		input_scopes = country
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = gdp_ownership_ratio:
+		data_source = scope[country]
+	}
+	### Gets market goods buy orders
+	market_goods_buy_orders = {
+		input_scopes = good
+		output_scope = value
+		type = value
+	}
+	### Gets enactment phase of a law
+	enactment_phase = {
+		input_scopes = law
+		output_scope = value
+		type = value
+	}
+	### Gets imposing country of a law
+	imposer_of_law = {
+		input_scopes = country
+		output_scope = country
+	}
+	### Checks if market goods is at least the specified percentage more expensive than base price
+	market_goods_pricier = {
+		input_scopes = good
+		output_scope = value
+		type = value
+	}
+	### Returns the total population of country
+	total_population = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Compares the total population in the scope country and its subjects
+	total_population_including_subjects = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Value of relations between two countries (examples: relations:root >= 2, relations(root.owner) > 10)
+	relations_scope = {
+		type = value
+		from_data = yes
+		prefix = relations:
+		data_source = scope[country]
+		input_scopes = { country }
+		output_scope = any
+	}
+    ### Value of relations between two countries (examples: relations:root >= 2, relations(root.owner) > 10)
+    relations_argument = {
+        type = value
+		from_data = yes
+        from_argument = yes
+        prefix = relations:
+        data_source = scope[country]
+        input_scopes = { country }
+        output_scope = any
+    }
+	### Value of leverage advantage to another country
+	leverage_advantage = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = leverage_advantage:
+		data_source = scope[country]
+		input_scopes = { power_bloc }
+		output_scope = any
+	}
+	### Value of predicted cohesion percentage with another country
+	predicted_cohesion_percentage_with = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = predicted_cohesion_percentage_with:
+		data_source = scope[country]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Value of relation change rate with another country
+	relations_change_rate = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = relations_change_rate:
+		data_source = scope[country]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Value of clout the anti lobby has in another country
+	lobby_foreign_anti_clout = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = lobby_foreign_anti_clout:
+		data_source = scope[country]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Value of clout the pro lobby has in another country
+	lobby_foreign_pro_clout = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = lobby_foreign_pro_clout:
+		data_source = scope[country]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Value of clout the anti lobby that is part of the government has in another country
+	lobby_in_government_foreign_anti_clout = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = lobby_in_government_foreign_anti_clout:
+		data_source = scope[country]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Value of clout the pro lobby that is part of the government has in another country
+	lobby_in_government_foreign_pro_clout = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = lobby_in_government_foreign_pro_clout:
+		data_source = scope[country]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Value of mutual trade route levels with another country
+	num_mutual_trade_route_levels_with_country = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = num_mutual_trade_route_levels_with_country:
+		data_source = scope[country]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Value of ai ideological opinion of another country
+	ai_ideological_opinion = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = ai_ideological_opinion:
+		data_source = scope[country]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Value of ai gdp comparison with another country
+	ai_gdp_comparison = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = ai_gdp_comparison:
+		data_source = scope[country]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Value of ai army comparison with another country
+	ai_army_comparison = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = ai_army_comparison:
+		data_source = scope[country]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Value of how much an ai country values a state
+	ai_state_value = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = ai_state_value:
+		data_source = scope[country]
+		input_scopes = { state }
+		output_scope = any
+	}
+    ### Value of how much an ai country values a state
+    ai_state_value_argument = {
+        type = value
+		from_data = yes
+		from_argument = yes
+        prefix = ai_state_value:
+        data_source = scope[country]
+        input_scopes = { state }
+        output_scope = any
+    }
+	### Number of diplomatic pacts of a specific type a country has
+	num_diplomatic_pacts = {
+		type = value
+		from_data = yes
+		prefix = num_diplomatic_pacts:
+		data_source = <diplomatic_action>
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Check whether another country has a diplomatic pact of this type with given country
+	diplomatic_pact_other_country = {
+		type = scope
+		from_data = yes
+		from_argument = yes
+		prefix = diplomatic_pact_other_country:
+		data_source = scope[country]
+		input_scopes = { diplomatic_pact }
+		output_scope = country
+	}
+	### Number of alliances or defensive pacts with allies of another country
+	num_alliances_and_defensive_pacts_with_allies = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = num_alliances_and_defensive_pacts_with_allies:
+		data_source = scope[country]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Number of alliances or defensive pacts with rivals of another country
+	num_alliances_and_defensive_pacts_with_rivals = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = num_alliances_and_defensive_pacts_with_rivals:
+		data_source = scope[country]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Number of shared rivals with another country
+	num_shared_rivals = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = num_shared_rivals:
+		data_source = scope[country]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Number of battalions that are part of a front from given country
+	num_total_battalions_link = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = num_total_battalions:
+		data_source = scope[country]
+		input_scopes = { front }
+		output_scope = any
+	}
+	### Returns the total number of defending units on Front on the same side as Country
+	num_defending_battalions_link = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = num_defending_battalions:
+		data_source = scope[country]
+		input_scopes = { front }
+		output_scope = any
+	}
+	### Value of economic dependence on another country
+	economic_dependence = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = economic_dependence:
+		data_source = scope[country]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Value of potential diplomatic play power ratio
+	potential_diplomatic_play_power_ratio = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = potential_diplomatic_play_power_ratio:
+		data_source = scope[country]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Value of progress a scripted progress bar has
+	scripted_bar_progress = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = scripted_bar_progress:
+		data_source = <scripted_progress_bar>
+		input_scopes = { journal_entry }
+		output_scope = any
+	}
+	### Value of enactment chance for a given law
+	enactment_chance_for_law = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = enactment_chance_for_law:
+		data_source = scope[law_type]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Number of casualties for a given war
+	num_country_casualties = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = num_country_casualties:
+		data_source = scope[country]
+		input_scopes = { war }
+		output_scope = any
+	}
+	### Checks the number of dead for the target country in the scoped war
+	num_country_dead = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = num_country_dead:
+		data_source = scope[country]
+		input_scopes = { war }
+		output_scope = any
+	}
+	### Checks the number of wounded for the target country in the scoped war
+	num_country_wounded = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = num_country_wounded:
+		data_source = scope[country]
+		input_scopes = { war }
+		output_scope = any
+	}
+	### Value of war support from a lobby for given war
+	lobby_war_support = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = lobby_war_support:
+		data_source = scope[country]
+		input_scopes = { lobby }
+		output_scope = any
+	}
+	### Value of war opposition from a lobby for given war
+	lobby_war_opposition = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = lobby_war_opposition:
+		data_source = scope[country]
+		input_scopes = { lobby }
+		output_scope = any
+	}
+	### Countries rank of production for a specific good
+	goods_production_rank = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = goods_production_rank:
+		data_source = scope[good]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Countries investment level in a given institution
+	institution_investment_level = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = institution_investment_level:
+		data_source = <institution>
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Standard of living for a given religion in country
+	average_sol_for_religion = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = average_sol_for_religion:
+		data_source = scope[religion]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Standard of living for a given culture in country
+	average_sol_for_culture = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = average_sol_for_culture:
+		data_source = scope[culture]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Ratio of gdp ownership another country has
+	gdp_ownership_ratio = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = gdp_ownership_ratio:
+		data_source = scope[country]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Compare the share of GDP of the country in scope against all its Power Bloc members plus an additional country, returns -1 if not in a Power Bloc
+	power_bloc_share_gdp_with = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = power_bloc_share_gdp_with:
+		data_source = scope[country]
+		input_scopes = { power_bloc }
+		output_scope = any
+	}
+	### Compare the share of GDP of the country in scope against all its Power Bloc members minus one of the members, returns -1 if not in a Power Bloc
+	power_bloc_share_gdp_without = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = power_bloc_share_gdp_without:
+		data_source = scope[country]
+		input_scopes = { power_bloc }
+		output_scope = any
+	}
+	### If used in a power bloc scope, compare the Relations value to the power bloc leader for the member country with the worst (lowest) Relations
+	power_bloc_worst_leader_relations_with = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = power_bloc_worst_leader_relations_with:
+		data_source = scope[country]
+		input_scopes = { power_bloc }
+		output_scope = any
+	}
+	### If used in a power bloc scope, compare the Relations value to the power bloc leader for the member country with the worst (lowest) Relations
+	power_bloc_worst_leader_relations_without = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = power_bloc_worst_leader_relations_without:
+		data_source = scope[country]
+		input_scopes = { power_bloc }
+		output_scope = any
+	}
+	### Compare how many members are among the leading producers for all goods worldwide weighted by their position in the ranking.The top producer is weighted by MIN_SPOT_PRESTIGE_AWARD and then each subsequent position is weighted by one less until.By default this means 1st counts as 3, 2nd as 2 and 3rd as 1. Any other positions as 0.
+	power_bloc_total_leading_goods_producers = {
+		type = value
+		input_scopes = { power_bloc }
+		output_scope = value
+	}
+	### Compare how many members are among the leading producers for all goods worldwide weighted by their position in the ranking, plus one additional country not currently in the power bloc.The top producer is weighted by MIN_SPOT_PRESTIGE_AWARD and then each subsequent position is weighted by one less until.By default this means 1st counts as 3, 2nd as 2 and 3rd as 1. Any other positions as 0.
+	power_bloc_total_leading_goods_producers_with = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = power_bloc_total_leading_goods_producers_with:
+		data_source = scope[country]
+		input_scopes = { power_bloc }
+		output_scope = any
+	}
+	### Compare how many members are among the leading producers for all goods worldwide weighted by their position in the ranking, minus one country that is currently in the power bloc.The top producer is weighted by MIN_SPOT_PRESTIGE_AWARD and then each subsequent position is weighted by one less until.By default this means 1st counts as 3, 2nd as 2 and 3rd as 1. Any other positions as 0.
+	power_bloc_total_leading_goods_producers_without = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = power_bloc_total_leading_goods_producers_without:
+		data_source = scope[country]
+		input_scopes = { power_bloc }
+		output_scope = any
+	}
+	### Check how many shortages a market has on any of its building inputs, plus the ones from the target country
+	market_number_goods_shortages_with = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = market_number_goods_shortages_with:
+		data_source = scope[country]
+		input_scopes = { market }
+		output_scope = any
+	}
+	### Check how many shortages a market has on any of its building inputs, subtracting the ones from the target country
+	market_number_goods_shortages_without = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = market_number_goods_shortages_without:
+		data_source = scope[country]
+		input_scopes = { market }
+		output_scope = any
+	}
+	### Check how many shortages a market has on any of its building inputs
+	market_number_goods_shortages = {
+		type = value
+		input_scopes = { market }
+		output_scope = value
+	}
+
+	### If used in a power bloc scope, compare the member with the lowest economic dependence on the leader.
+	power_bloc_worst_economic_dependence = {
+		type = value
+		input_scopes = { power_bloc }
+		output_scope = value
+	}
+	### If used in a power bloc scope, compare the member with the lowest economic dependence on the leader.
+	power_bloc_worst_economic_dependence_with = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = power_bloc_worst_economic_dependence_with:
+		data_source = scope[country]
+		input_scopes = { power_bloc }
+		output_scope = any
+	}
+	### If used in a power bloc scope, compare the member with the lowest economic dependence on the leader.
+	power_bloc_worst_economic_dependence_without = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = power_bloc_worst_economic_dependence_without:
+		data_source = scope[country]
+		input_scopes = { power_bloc }
+		output_scope = any
+	}
+	### Compare the share of Prestige of the country in scope against all its Power Bloc members plus an additional country, returns -1 if not in a Power Bloc
+	power_bloc_share_prestige_with = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = power_bloc_share_prestige_with:
+		data_source = scope[country]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Compare the share of Prestige of the country in scope against all its Power Bloc members minus one of the members, returns -1 if not in a Power Bloc
+	power_bloc_share_prestige_without = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = power_bloc_share_prestige_without:
+		data_source = scope[country]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### If used in a power bloc scope, compare the Liberty Desire value of the member country with the worst (highest) Liberty Desire
+	power_bloc_worst_liberty_desire_with = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = power_bloc_worst_liberty_desire_with:
+		data_source = scope[country]
+		input_scopes = { power_bloc }
+		output_scope = any
+	}
+	### If used in a power bloc scope, compare the Liberty Desire value of the member country with the worst (highest) Liberty Desire
+	power_bloc_worst_liberty_desire_without = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = power_bloc_worst_liberty_desire_without:
+		data_source = scope[country]
+		input_scopes = { power_bloc }
+		output_scope = any
+	}
+	### If used in a power bloc scope, compare the total Progressiveness value difference for the member country with the worst (highest) difference in progressiveness between their Governance Principles and Distribution of Power Laws compared to the power bloc leader
+	power_bloc_worst_progressiveness_difference_government_type = {
+		type = value
+		input_scopes = { power_bloc }
+		output_scope = value
+	}
+	### If used in a power bloc scope, compare the total Progressiveness value difference for the member country with the worst (highest) difference in progressiveness between their Governance Principles and Distribution of Power Laws compared to the power bloc leader
+	power_bloc_worst_progressiveness_difference_government_type_with = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = power_bloc_worst_progressiveness_difference_government_type_with:
+		data_source = scope[country]
+		input_scopes = { power_bloc }
+		output_scope = any
+	}
+	### If used in a power bloc scope, compare the total Progressiveness value difference for the member country with the worst (highest) difference in progressiveness between their Governance Principles and Distribution of Power Laws compared to the power bloc leader
+	power_bloc_worst_progressiveness_difference_government_type_without = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = power_bloc_worst_progressiveness_difference_government_type_without:
+		data_source = scope[country]
+		input_scopes = { power_bloc }
+		output_scope = any
+	}
+	### Compare the share of Power Projection of the country in scope against all its Power Bloc members, returns -1 if not in a Power Bloc
+	power_bloc_share_power_projection = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compare the share of Power Projection of the country in scope against all its Power Bloc members plus an additional country, returns -1 if not in a Power Bloc
+	power_bloc_share_power_projection_with = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = power_bloc_share_power_projection_with:
+		data_source = scope[country]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Compare the share of Power Projection of the country in scope against all its Power Bloc members minus one of the members, returns -1 if not in a Power Bloc
+	power_bloc_share_power_projection_without = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = power_bloc_share_power_projection_without:
+		data_source = scope[country]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### If used in a power bloc scope, compare the Infamy value of the member country with the worst (highest) Infamy
+	power_bloc_worst_infamy = {
+		type = value
+		input_scopes = { power_bloc }
+		output_scope = value
+	}
+	### If used in a power bloc scope, compare the Infamy value of the member country with the worst (highest) Infamy
+	power_bloc_worst_infamy_with = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = power_bloc_worst_infamy_with:
+		data_source = scope[country]
+		input_scopes = { power_bloc }
+		output_scope = any
+	}
+	### If used in a power bloc scope, compare the Infamy value of the member country with the worst (highest) Infamy
+	power_bloc_worst_infamy_without = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = power_bloc_worst_infamy_without:
+		data_source = scope[country]
+		input_scopes = { power_bloc }
+		output_scope = any
+	}
+	### If used in a power bloc scope, compare the lowest population fraction in a member country that follows the leader's religion.
+	power_bloc_worst_leader_religion_population_fraction = {
+		type = value
+		input_scopes = { power_bloc }
+		output_scope = value
+	}
+	### If used in a power bloc scope, compare the lowest population fraction in a member country that follows the leader's religion.
+	power_bloc_worst_leader_religion_population_fraction_with = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = power_bloc_worst_leader_religion_population_fraction_with:
+		data_source = scope[country]
+		input_scopes = { power_bloc }
+		output_scope = any
+	}
+	### If used in a power bloc scope, compare the lowest population fraction in a member country that follows the leader's religion.
+	power_bloc_worst_leader_religion_population_fraction_without = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = power_bloc_worst_leader_religion_population_fraction_without:
+		data_source = scope[country]
+		input_scopes = { power_bloc }
+		output_scope = any
+	}
+	### Determines the fraction of battles the target country has lost in the target war, weighted by manpower size of all battles in the war
+	size_weighted_lost_battles_fraction = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = size_weighted_lost_battles_fraction:
+		data_source = scope[war]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Determines the fraction of wargoals that enemies in the war are currently contesting
+	enemy_contested_wargoals = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = enemy_contested_wargoals:
+		data_source = scope[war]
+		input_scopes = { country }
+		output_scope = any
+	}
+	### Compares the fraction of this building's levels that are owned by a country
+	country_ownership_fraction = {
+		type = value
+		input_scopes = { building }
+		output_scope = value
+	}
+	### Checks the amount of weekly innovation a country produces
+	country_innovation = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compares the very roughly approximated weeks remaining to finish the constructions in the private queue: construction_queue_private_duration < 52
+	construction_queue_private_duration = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compares the number of privately constructed building levels in the construction queue
+	construction_queue_num_queued_private_levels = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compares the very roughly approximated weeks remaining to finish the constructions in the government queue: construction_queue_government_duration < 52
+	construction_queue_government_duration = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compares the number of government constructed building levels in the construction queue
+	construction_queue_num_queued_government_levels = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compare average standard of living for primary cultures
+	average_sol_for_primary_cultures = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compare average standard of living for enslaved pops
+	average_sol_for_slaves = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compare to a country's total army power projection
+	army_power_projection = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compares the appeasement of a political lobby.
+	appeasement = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compare to a country's total army power projection
+	### ### scope:example_country = { army_power_projection < root.army_power_projection
+	army_power_projection = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Day value
+	day_value = {
+		type = value
+		input_scopes = { any }
+		output_scope = value
+	}
+	### DayNight value
+	daynight_value = {
+		type = value
+		input_scopes = { any }
+		output_scope = value
+	}
+	### Night value
+	night_value = {
+		type = value
+		input_scopes = { any }
+		output_scope = value
+	}
+	### Compares the dependents size of the scoped pop
+	### dependents >= 2000
+	dependents = {
+		type = value
+		input_scopes = { pop }
+		output_scope = value
+	}
+	### Compares the current enactment chance in scope country (including values from enactment modifier)
+	enactment_chance = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compares the current enactment chance in scope country but excludes values from enactment modifier
+	enactment_chance_without_enactment_modifier = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compares the current enactment setback count in scope country.
+	enactment_setback_count = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compares the character experience level
+	experience_level = {
+		type = value
+		input_scopes = { character }
+		output_scope = value
+	}
+	### Checks if a pop has a certain amount of food security
+	food_security = {
+		type = value
+		input_scopes = { pop }
+		output_scope = value
+	}
+	### Compare a power bloc's free principle slot count
+	free_principle_slots = {
+		type = value
+		input_scopes = { power_bloc }
+		output_scope = value
+	}
+	### Compares a Country's GDP per Capita Ranking (position)
+	gdp_per_capita_ranking = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compares the global population
+	global_population = {
+		type = value
+		input_scopes = { any }
+		output_scope = value
+	}
+	### Does the country have the required gold reserves
+	gold_reserves = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compares the country's gold reserves limit
+	gold_reserves_limit = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compares the government wage level value of scoped country
+	government_wage_level_value = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compares the base income transfer of the diplomatic pact
+	income_transfer = {
+		type = value
+		input_scopes = { diplomatic_pact }
+		output_scope = value
+	}
+	### Does the country have this amount of gross income (income before expenses) for its investment pool
+	investment_pool_gross_income = {
+		type = value
+		input_scopes = { diplomatic_pact }
+		output_scope = value
+	}
+	### Compares the progressiveness of the scoped law type to the target law type, higher value means greater difference
+	law_progressiveness_difference = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = law_progressiveness_difference:
+		data_source = scope[law_type]
+		input_scopes = { law_type }
+		output_scope = value
+	}
+	### Compare to total clout of scoped lobby's interest groups
+	lobby_clout = {
+		type = value
+		input_scopes = { political_lobby }
+		output_scope = value
+	}
+	### Compares the military wage level value of scoped country
+	military_wage_level_value = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compare to current game date month (Jan: 0, Dec: 11)
+	month = {
+		type = value
+		input_scopes = { any }
+		output_scope = value
+	}
+	### Compare to current real date month (Jan: 1, Dec: 12)
+	real_month = {
+		type = value
+		input_scopes = { any }
+		output_scope = value
+	}
+	### Compare to number of political lobbies in scoped country or interest group
+	num_political_lobbies = {
+		type = value
+		input_scopes = { country interest_group }
+		output_scope = value
+	}
+	### Compare the number of states in a power bloc against a value
+	num_power_bloc_states = {
+		type = value
+		input_scopes = { power_bloc }
+		output_scope = value
+	}
+	### The number of possible Descision a Country can take
+	number_of_possible_decisions = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compare military support of political movement
+	political_movement_military_support = {
+		type = value
+		input_scopes = { political_movement }
+		output_scope = value
+	}
+	### Compare popular support of political movement
+	political_movement_popular_support = {
+		type = value
+		input_scopes = { political_movement }
+		output_scope = value
+	}
+	### Compare wealth support of political movement
+	political_movement_wealth_support = {
+		type = value
+		input_scopes = { political_movement }
+		output_scope = value
+	}
+	### Compares the percentage of politically involved population in a country
+	politically_involved_ratio = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compares the number of Radicals in a pop to its total size
+	pop_loyalist_fraction = {
+		type = value
+		input_scopes = { pop }
+		output_scope = value
+	}
+	### Compares the number of Neutrals (not Radical, not Loyalist) in a pop to its total size
+	pop_neutral_fraction = {
+		type = value
+		input_scopes = { pop }
+		output_scope = value
+	}
+	### Compares the number of Radicals in a pop to its total size
+	pop_radical_fraction = {
+		type = value
+		input_scopes = { pop }
+		output_scope = value
+	}
+	### Checks that a country's population has a certain percentage of the country's primary cultures
+	primary_cultures_percent_country = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compares the fraction of this building's levels that are owned by the building itself
+	self_ownership_fraction = {
+		type = value
+		input_scopes = { building }
+		output_scope = value
+	}
+	### Compare the target Cohesion as a numeric value
+	target_cohesion_number = {
+		type = value
+		input_scopes = { power_bloc }
+		output_scope = value
+	}
+	### Compare the target Cohesion as a percentage of the maximum of a Power Bloc in scope
+	target_cohesion_percentage = {
+		type = value
+		input_scopes = { power_bloc }
+		output_scope = value
+	}
+	### Compare the number of days the country in scope has been a member of their current Power Bloc
+	tenure_in_current_power_bloc_days = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compare the number of (whole) months the country in scope has been a member of their current Power Bloc
+	tenure_in_current_power_bloc_months = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compare the number of (whole) weeks the country in scope has been a member of their current Power Bloc
+	tenure_in_current_power_bloc_weeks = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compare the number of (whole) years the country in scope has been a member of their current Power Bloc
+	tenure_in_current_power_bloc_years = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compares the total population of a given country's share of the global population
+	total_population_share = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compares the total size of the scoped pop
+	total_size = {
+		type = value
+		input_scopes = { pop }
+		output_scope = value
+	}
+	### Compares the consumed authority of the scoped country
+	authority_usage = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compare to state's blockade level
+	blockade_level = {
+		type = value
+		input_scopes = { state }
+		output_scope = value
+	}
+	### Compares the consumed bureaucracy of the scoped country
+	bureaucracy_usage = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Check the number of employed building levels of the scoped company
+	company_employed_levels = {
+		type = value
+		input_scopes = { company }
+		output_scope = value
+	}
+	### Check the average global productivity of buildings matching this company's buildings, scaled by owned levels for each type
+	company_global_productivity_comparison = {
+		type = value
+		input_scopes = { company }
+		output_scope = value
+	}
+	### Check the number of owned building levels of the scoped company
+	company_owned_levels = {
+		type = value
+		input_scopes = { company }
+		output_scope = value
+	}
+	### Check the productivity of the scoped company
+	company_productivity = {
+		type = value
+		input_scopes = { company }
+		output_scope = value
+	}
+	### Check the prosperity of a company
+	company_prosperity = {
+		type = value
+		input_scopes = { company }
+		output_scope = value
+	}
+	### Compare to state goods export advantage
+	export_advantage = {
+		type = value
+		input_scopes = { state_goods }
+		output_scope = value
+	}
+	### Compare to state goods export advantage
+	import_advantage = {
+		type = value
+		input_scopes = { state_goods }
+		output_scope = value
+	}
+	### Compares the consumed influence of the scoped country
+	influence_usage = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compares the infrastructure balance of a given state
+	infrastructure_delta = {
+		type = value
+		input_scopes = { state_region state }
+		output_scope = value
+	}
+	### Compare trigger for the weekly Liberty Desire progress value from the scoped country having their independence supported
+	liberty_desire_weekly_progress_from_support_independence = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Checks if market goods exports are the specified fraction of world market exports
+	market_goods_export_share = {
+		type = value
+		input_scopes = { market_goods }
+		output_scope = value
+	}
+	### Checks if market goods imports are the specified fraction of world market imports
+	market_goods_import_share = {
+		type = value
+		input_scopes = { market_goods }
+		output_scope = value
+	}
+	### Check the maximum contraventions for the article type of the scoped article or article_options
+	max_contraventions = {
+		type = value
+		input_scopes = { treaty_article treaty_article_options }
+		output_scope = value
+	}
+	### Compares the pressure of the scoped movement on the target IG
+	movement_pressure = {
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = movement_pressure:
+		data_source = scope[interest_group]
+		input_scopes = { political_movement }
+		output_scope = value
+	}
+	### Compares the target Organization of the Military Formation in scope
+	organization_target = {
+		type = value
+		input_scopes = { military_formation }
+		output_scope = value
+	}
+	### Compares the unused fraction of authority for the scoped country
+	relative_authority = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compares the unused fraction of bureaucracy for the scoped country
+	relative_bureaucracy = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Compare to state goods relative export advantage
+	relative_export_advantage = {
+		type = value
+		input_scopes = { state_goods }
+		output_scope = value
+	}
+	### Compare to state goods relative import advantage
+	relative_import_advantage = {
+		type = value
+		input_scopes = { state_goods }
+		output_scope = value
+	}
+	### Compares the unused fraction of influence for the scoped country
+	relative_influence = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Does the country have this amount of gross income (income before expenses) from money transfer treaties
+	transfer_money_gross_income = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Does the country have this amount of net income (income after expenses) from money transfer treaties
+	transfer_money_net_income = {
+		type = value
+		input_scopes = { country }
+		output_scope = value
+	}
+	### Checks the world market access of the scoped state
+	world_market_access = {
+		type = value
+		input_scopes = { state }
+		output_scope = value
+	}
+	### Checks if goods has the specified number of exports minus imports in the world market
+	world_market_delta = {
+		type = value
+		input_scopes = { goods }
+		output_scope = value
+	}
+	### Checks if goods has the specified number of exports in the world market
+	world_market_exports = {
+		type = value
+		input_scopes = { goods }
+		output_scope = value
+	}
+	### Checks if goods has the specified number of imports in the world market
+	world_market_imports = {
+		type = value
+		input_scopes = { goods }
+		output_scope = value
+	}
+	### Scope to global productivity values (example: global_productivity:high_threshold)
+	global_productivity = {
+		output_scope = value
+		type = value
+		from_data = yes
+		prefix = global_productivity:
+		data_source = enum[productivity_thresholds]
+	}
+	### Scope to target country AI desire to export scoped market good (example: value = ai_market_export_value:root)
+	ai_treaty_export_value = {
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		input_scopes = { market_goods }
+		prefix = ai_treaty_export_value:
+		data_source = scope[country]
+	}
+	### Scope to target country AI desire to import scoped market good (example: value = ai_market_export_value:root)
+	ai_treaty_import_value = {
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		input_scopes = { market_goods }
+		prefix = ai_treaty_import_value:
+		data_source = scope[country]
+	}
+	### Scope to target country AI desire to import and export scoped market good (example: value = ai_market_export_value:root)
+	ai_treaty_trade_value = {
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		input_scopes = { market_goods }
+		prefix = ai_treaty_trade_value:
+		data_source = scope[country]
+	}
+	### Scope to the building type input in a treaty article
+	input_building_type = {
+		input_scopes = { treaty_article treaty_article_options }
+		output_scope = building_type
+		type = scope
+	}
+	### Scope to the company input in a treaty article
+	input_company = {
+		input_scopes = { treaty_article treaty_article_options }
+		output_scope = company
+		type = scope
+	}
+	### Scope to the country input in a treaty article
+	input_country = {
+		input_scopes = { treaty_article treaty_article_options }
+		output_scope = country
+		type = scope
+	}
+	### Scope to the goods input in a treaty article
+	input_goods = {
+		input_scopes = { treaty_article treaty_article_options }
+		output_scope = goods
+		type = scope
+	}
+	### Scope to the law input in a treaty article
+	input_law = {
+		input_scopes = { treaty_article treaty_article_options }
+		output_scope = law_type
+		type = scope
+	}
+	### Scope to the market goods input in a treaty article
+	input_market_goods = {
+		input_scopes = { treaty_article treaty_article_options }
+		output_scope = market_goods
+		type = scope
+		from_data = yes
+		from_argument = yes
+		prefix = input_market_goods:
+		data_source = scope[country]
+	}
+	### Scope to the quantity input in a treaty article
+	input_quantity = {
+		input_scopes = { treaty_article treaty_article_options }
+		output_scope = value
+		type = value
+	}
+	### Scope to the state input in a treaty article
+	input_state = {
+		input_scopes = { treaty_article treaty_article_options }
+		output_scope = state
+		type = scope
+	}
+	### Scope to the strategic region input in a treaty article
+	input_strategic_region = {
+		input_scopes = { treaty_article treaty_article_options }
+		output_scope = strategic_region
+		type = scope
+	}
+	### Scope to the source_country of any of:
+	### 1. treaty article (for directed article types only)
+	### 2. treaty article options (for directed article types only)
+	source_country = {
+		input_scopes = { treaty_article treaty_article_options }
+		output_scope = country
+		type = scope
+	}
+	### Scope to the target_country of any of:
+	### 1. treaty article (for directed article types only)
+	### 2. treaty article options (for directed article types only)
+	target_country = {
+		input_scopes = { treaty_article treaty_article_options }
+		output_scope = country
+		type = scope
+	}
+	### Get the current remaining binding period in days for the scoped treaty
+	remaining_binding_period = {
+		input_scopes = { treaty treaty_options }
+		output_scope = value
+		type = value
+	}
+	### Scope from a company to its executive character
+	executive = {
+		input_scopes = { company }
+		output_scope = character
+		type = scope
+	}
+	### Scope to the treaty a treaty article belongs to
+	treaty = {
+		input_scopes = { treaty_article }
+		output_scope = treaty
+		type = scope
+	}
+	### Scope to AI desire of to have transit rights through target country (example: value = ai_transit_rights_value:root)
+	ai_transit_rights_value = {
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		input_scopes = { country }
+		prefix = ai_transit_rights_value:
+		data_source = scope[country]
+	}
+	### Scope to AI evaluation of how fair (to both sides) it considers existing treaty articles with the target country to be (example: value = ai_treaty_fairness_score:root)
+	ai_treaty_fairness = {
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		input_scopes = { country }
+		prefix = ai_treaty_fairness:
+		data_source = scope[country]
+	}
+	### Scope to AI evaluation of how favorable to itself it considers existing treaty articles with the target country to be (example: value = ai_treaty_value:root)
+	ai_treaty_value = {
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		input_scopes = { country }
+		prefix = ai_treaty_value:
+		data_source = scope[country]
+	}
+	### Scope to the amount of money scope country is transferring to other countries via treaties & pacts (example: income_transfer_expenses >= 100)
+	income_transfer_expenses = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Scope to the fraction of their income country is transferring to other countries via treaties & pacts (example: income_transfer_relative_expenses >= 0.2)
+	income_transfer_relative_expenses = {
+		input_scopes = { treaty treaty_options }
+		output_scope = value
+		type = value
+	}
+	### Scope to the total base value of goods traded in trade routes between the two markets (example: mutual_trade_value_with_country:root >= 1000)
+	mutual_trade_value_with_country = {
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		input_scopes = { country }
+		prefix = mutual_trade_value_with_country:
+		data_source = scope[country]
+	}
+	### Scope to the number of income-transferring (to others) treaty articles target country has in total (example: num_income_transfer_treaty_articles >= 2)
+	num_income_transfer_treaty_articles = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Scope to the number of income-transferring (to others) pacts and treaty articles target country has in total (example: num_income_transfers >= 2)
+	num_income_transfers = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Scope to the company owning the scoped country
+	executive = {
+		input_scopes = { company }
+		output_scope = character
+		type = scope
+	}
+	### Get the total number of trade center levels associated with scope world market hub state
+	num_world_market_hub_trade_center_levels = {
+		input_scopes = { state }
+		output_scope = value
+		type = value
+	}
+	### Get the current remaining binding period in days for the scoped treaty
+	binding_period = {
+		input_scopes = { treaty }
+		output_scope = value
+		type = value
+	}
+	### Scope to the enforced_on_country of an enforced treaty
+	enforced_on_country = {
+		input_scopes = { treaty }
+		output_scope = country
+		type = scope
+	}
+	### Scope to the enforcer_country of an enforced treaty
+	enforcer_country = {
+		input_scopes = { treaty }
+		output_scope = country
+		type = scope
+	}
+	### Get the number of active units in battle for a commander or military formation
+	num_units_in_battle = {
+		input_scopes = { character military_formation }
+		output_scope = value
+		type = value
+	}
+	### Get the number of active units not in battle for a commander or military formation
+	num_units_not_in_battle = {
+		input_scopes = { character military_formation }
+		output_scope = value
+		type = value
+	}
+	### Get the base price of the scoped good
+	base_price = {
+		input_scopes = { goods }
+		output_scope = value
+		type = value
+	}
+	### Scope to the level of a building after all queued constructions finish
+	level_after_queued_constructions = {
+		input_scopes = { building }
+		output_scope = value
+		type = value
+	}
+	### Compares radical fraction in pops in state or country
+	radical_fraction = {
+		input_scopes = { country state }
+		output_scope = value
+		type = value
+	}
+    ### Links from a culture scope to the state region with an active national awakening for that culture
+    national_awakening_state_region = {
+        input_scopes = { culture }
+        output_scope = state_region
+        type = scope
+    }
+    ### Scope to the total value of scope country's exports to the world market (example: total_trade_value >= 1000)
+    total_export_value = {
+        input_scopes = { country }
+        output_scope = value
+        type = value
+    }
+    ### Scope to the total value of scope country's imports from the world market (example: total_trade_value >= 1000)
+    total_import_value = {
+        input_scopes = { country }
+        output_scope = value
+        type = value
+    }
+    ### Scope to the total value of scope country's trade with the world market (example: total_trade_value >= 1000)
+    total_trade_value = {
+        input_scopes = { country }
+        output_scope = value
+        type = value
+    }
+    ### Compares state obstinance
+    obstinance = {
+        input_scopes = { state }
+        output_scope = value
+        type = value
+    }
+    ### Compares with the hightest fervor of a country's primary cultures
+    country_fervor_primary_culture = {
+        input_scopes = { country }
+        output_scope = value
+        type = value
+    }
+    ### Compares the current fervor for a given culture, culture_current_fervor > 0.2
+    culture_current_fervor = {
+        input_scopes = { culture }
+        output_scope = value
+        type = value
+    }
+    ### Compares loyalist fraction in pops in state or country, all parameters except value are optional
+    loyalist_fraction = {
+        input_scopes = { country state }
+        output_scope = value
+        type = value
+    }
+    ### Compares the number of amendments in scope law
+    amendment_count = {
+        input_scopes = { law }
+        output_scope = value
+        type = value
+    }
+    ### Average acceptance of country pops of a specific culture and religion
+    country_average_culture_and_religion_pop_acceptance = {
+        output_scope = value
+        type = value
+        from_argument = yes
+        argument_separator = pipe
+        input_scopes = { country }
+        prefix = country_average_culture_and_religion_pop_acceptance:
+        data_source = scope[culture]
+        data_source = scope[religion]
+    }
+    ### Average acceptance of country pops of a specific culture
+    country_average_culture_pop_acceptance = {
+        output_scope = value
+        type = value
+		from_data = yes
+        from_argument = yes
+        input_scopes = { country }
+        prefix = country_average_culture_pop_acceptance:
+        data_source = scope[culture]
+    }
+    ### Average acceptance of country pops of a specific religion
+    country_average_religion_pop_acceptance = {
+        output_scope = value
+        type = value
+		from_data = yes
+        from_argument = yes
+        input_scopes = { country }
+        prefix = country_average_religion_pop_acceptance:
+        data_source = scope[religion]
+    }
+    ### Average acceptance of state pops of a specific culture and religion
+    state_average_culture_and_religion_pop_acceptance = {
+        output_scope = value
+        type = value
+        from_argument = yes
+        argument_separator = pipe
+        input_scopes = { state }
+        prefix = state_average_culture_and_religion_pop_acceptance:
+        data_source = scope[culture]
+        data_source = scope[religion]
+    }
+    ### Average acceptance of state pops of a specific culture
+    state_average_culture_pop_acceptance = {
+        output_scope = value
+        type = value
+		from_data = yes
+        from_argument = yes
+        input_scopes = { state }
+        prefix = state_average_culture_pop_acceptance:
+        data_source = scope[culture]
+    }
+    ### Average acceptance of state pops of a specific religion
+    state_average_religion_pop_acceptance = {
+        output_scope = value
+        type = value
+		from_data = yes
+        from_argument = yes
+        input_scopes = { state }
+        prefix = state_average_religion_pop_acceptance:
+        data_source = scope[religion]
+    }
+    ### Check what the scoped country's AI enactment score is for the currently enacting law
+    current_law_enactment_score = {
+        input_scopes = { country }
+        output_scope = value
+        type = value
+    }
+    ### Compares the electoral confidence of scope country
+    electoral_confidence = {
+        input_scopes = { country }
+        output_scope = value
+        type = value
+    }
+    ### Does the country have this amount of weekly fixed expenses
+    fixed_expenses = {
+        input_scopes = { country }
+        output_scope = value
+        type = value
+    }
+    ### Does the country have this amount of weekly fixed income
+    fixed_income = {
+        input_scopes = { country }
+        output_scope = value
+        type = value
+    }
+    ### Does the country have this amount of income after expenses (counting only fixed income & expenses)
+    net_fixed_income = {
+        input_scopes = { country }
+        output_scope = value
+        type = value
+    }
+    ### Does the country have this amount of income after expenses (counting all income & expenses)
+    net_total_income = {
+        input_scopes = { country }
+        output_scope = value
+        type = value
+    }
+    ### Compares the current enactment stall chance in scope country (including values from enactment modifier)
+    stall_chance = {
+        input_scopes = { country }
+        output_scope = value
+        type = value
+    }
+    ### Compares the current enactment stall chance in scope country but excludes values from enactment modifier
+    stall_chance_without_enactment_modifier = {
+        input_scopes = { country }
+        output_scope = value
+        type = value
+    }
+    ### Compares the enactment stall chance in scope country for given law (including values from enactment modifier)
+    stall_chance_for_law = {
+        input_scopes = { country }
+        output_scope = value
+        type = value
+		from_data = yes
+        from_argument = yes
+        input_scopes = { country }
+        prefix = stall_chance_for_law:
+        data_source = scope[law]
+    }
+    ### Compares the enactment stall chance in scope country for given law but excludes values from enactment modifier
+    stall_chance_for_law_without_enactment_modifier = {
+        input_scopes = { country }
+        output_scope = value
+        type = value
+		from_data = yes
+        from_argument = yes
+        input_scopes = { country }
+        prefix = stall_chance_for_law_without_enactment_modifier:
+        data_source = scope[law]
+    }
+    ### Does the country have this amount of expenses, including from temporary sources
+    total_expenses = {
+        input_scopes = { country }
+        output_scope = value
+        type = value
+    }
+    ### Does the country have this amount of income, including from temporary sources
+    total_income = {
+        input_scopes = { country }
+        output_scope = value
+        type = value
+    }
+    ### Scope to the world market hub state associated with the scoped state
+    world_market_hub = {
+        input_scopes = { state }
+        output_scope = state
+        type = scope
+    }
+    ### Links from an amendment scope to the law the amendment is attached to
+    attached_law = {
+        input_scopes = { amendment }
+        output_scope = law
+        type = scope
+    }
+    ### Links from an amendment scope to the law type that is considered the amendment's parent
+    parent_law_type = {
+        input_scopes = { amendment }
+        output_scope = law_type
+        type = scope
+    }
+    ### Links from an amendment scope to the interest group that sponsored the amendment
+    sponsor = {
+        input_scopes = { amendment }
+        output_scope = interest_group
+        type = scope
+    }
+    ### Get the average progressiveness of the scoped character or interest group
+    average_progressiveness = {
+        input_scopes = { character interest_group }
+        output_scope = value
+        type = value
+    }
+    ### Get the required amount of construction for scope building type
+    required_construction = {
+        input_scopes = { building_type }
+        output_scope = value
+        type = value
+    }
+    ### Scope to the largest exporting market for the scope market good to the local market
+    largest_exporting_market = {
+        input_scopes = { market_goods }
+        output_scope = market
+        type = scope
+    }
+    ### Scope to the largest importing market for the scope market good from the local market
+    largest_importing_market = {
+        input_scopes = { market_goods }
+        output_scope = market
+        type = scope
+    }
+	### Scope to an amendment type from its name (amendment_type:key)
+	amendment_type = {
+		input_scopes = { any }
+		output_scope = amendment_type
+		type = scope
+		from_data = yes
+		prefix = amendment_type:
+		data_source = <amendment>
+	}
+	### Scope to the treaty the scoped treaty is amending
+	amended_treaty = {
+		input_scopes = { treaty_options treaty }
+		output_scope = treaty
+		type = scope
+	}
+	### Get the current number of treaty (NOT world market) exports of the good to the market of the scoped MarketGoods
+	treaty_exports = {
+		input_scopes = { market_goods }
+		output_scope = value
+		type = value
+	}
+	### Get the current number of treaty (NOT world market) imports of the good to the market of the scoped MarketGoods
+	treaty_imports = {
+		input_scopes = { market_goods }
+		output_scope = value
+		type = value
+	}
+	### Checks if market has the specified goods delta (production + imports) - (consumption + exports)
+	market_goods_delta = {
+		input_scopes = { market_goods }
+		output_scope = value
+		type = value
+	}
+	### Checks if market goods has the specified number of total production
+	market_goods_production = {
+		input_scopes = { market_goods }
+		output_scope = value
+		type = value
+	}
+	### Checks if market goods has the specified number of imports
+	market_goods_imports = {
+		input_scopes = { market_goods }
+		output_scope = value
+		type = value
+	}
+	### Checks if market goods has the specified number of exports
+	market_goods_exports = {
+		input_scopes = { market_goods }
+		output_scope = value
+		type = value
+	}
+	### Checks if market goods is at least the specified percentage cheaper than base price market_goods_cheaper > X Where X = fixed point
+	market_goods_cheaper = {
+		input_scopes = { market_goods }
+		output_scope = value
+		type = value
+	}
+	### Compare state region pollution
+	pollution_amount = {
+		input_scopes = { state_region }
+		output_scope = value
+		type = value
+	}
+	### Checks the unemployment rate (percentage) in the scoped state state_unemployment_rate > 0.1
+	state_unemployment_rate = {
+		input_scopes = { state }
+		output_scope = value
+		type = value
+	}
+	### Compares the infrastructure to infrastructure usage of a state
+	relative_infrastructure = {
+		input_scopes = { state }
+		output_scope = value
+		type = value
+	}
+	### Compare total pollution generation across all buildings in the state
+	pollution_generation = {
+		input_scopes = { state }
+		output_scope = value
+		type = value
+	}
+	### Checks the sum of building levels for a country
+	country_has_building_levels = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Checks the sum of building levels for a state
+	state_has_building_levels = {
+		input_scopes = { state }
+		output_scope = value
+		type = value
+	}
+	### Checks if state goods has the specified number of total consumption
+	state_goods_consumption = {
+		input_scopes = { state_goods }
+		output_scope = value
+		type = value
+	}
+	### Checks if state goods is at least the specified percentage cheaper than base price
+	state_goods_cheaper = {
+		input_scopes = { state_goods }
+		output_scope = value
+		type = value
+	}
+	### Checks if state has the specified goods delta (production - consumption)
+	state_goods_delta = {
+		input_scopes = { state_goods }
+		output_scope = value
+		type = value
+	}
+	### Checks if state goods is at least the specified percentage pricier than base price
+	state_goods_pricier = {
+		input_scopes = { state_goods }
+		output_scope = value
+		type = value
+	}
+	### Checks if state goods has the specified number of total production
+	state_goods_production = {
+		input_scopes = { state_goods }
+		output_scope = value
+		type = value
+	}
+	### Checks whether a country has empty agitator slots
+	empty_agitator_slots = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Checks whether a building has a specific amount of private ownership
+	private_ownership_fraction = {
+		input_scopes = { building }
+		output_scope = value
+		type = value
+	}
+	### Checks the amount of the specified building type allowed in the state. Will return an error if used on building types that are not level capped
+	num_potential_resources = {
+		input_scopes = { state }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = num_potential_resources:
+		data_source = scope[building_type]
+	}
+	### Compares a Country's GDP Ranking (position)
+	gdp_ranking = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Compares a Country's Power Ranking (position)
+	global_country_ranking = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Checks that a state's population has a certain percentage of the country's primary cultures
+	primary_cultures_percent_state = {
+		input_scopes = { state }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = primary_cultures_percent_state:
+		data_source = scope[country]
+	}
+	### Return the age of the journal entry (since activation) in days
+	journal_entry_age = {
+		input_scopes = { journal_entry }
+		output_scope = value
+		type = value
+	}
+	### Scope to a building group from its name (bg:bg_logging)
+	bg = {
+		input_scopes = { any }
+		output_scope = building_group
+		from_data = yes
+		prefix = bg:
+		data_source = <building_group>
+		type = scope
+	}
+	### Compares the available bureaucracy of the scoped country
+	bureaucracy = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Checks acceptance level of a specific culture in a country
+	cultural_acceptance_base = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = cultural_acceptance_base:
+		data_source = scope[culture]
+	}
+	### Scope to total coastal population recorded in AI spending variables (example: value = cached_ai_coastal_population)
+	cached_ai_coastal_population = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Scope to total incorporated coastal population recorded in AI spending variables (example: value = cached_ai_incorporated_coastal_population)
+	cached_ai_incorporated_coastal_population = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Scope to total incorporated population recorded in AI spending variables (example: value = cached_ai_incorporated_population)
+	cached_ai_incorporated_population = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Scope to total population in direct non-adjacent subjects recorded in AI spending variables (example: value = cached_ai_overseas_subject_population)
+	cached_ai_overseas_subject_population = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Scope to total population in direct subjects recorded in AI spending variables (example: value = cached_ai_subject_population)
+	cached_ai_subject_population = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Scope to total population recorded in AI spending variables (example: value = cached_ai_total_population)
+	cached_ai_total_population = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Scope to total unincorporated coastal population recorded in AI spending variables (example: value = cached_ai_unincorporated_coastal_population)
+	cached_ai_unincorporated_coastal_population = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Scope to total unincorporated population recorded in AI spending variables (example: value = cached_ai_unincorporated_population)
+	cached_ai_unincorporated_population = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Returns the invasion of the scoped front if any
+	invasion = {
+		input_scopes = { front }
+		output_scope = invasion
+		type = scope
+	}
+	### Compare total units of exports from scope to target state (if set) or world state in general (if no state specified)
+	state_exports = {
+		input_scopes = { state }
+		output_scope = value
+		type = value
+	}
+	### Compare total units of imports from scope to target state (if set) or world state in general (if no state specified)
+	state_imports = {
+		input_scopes = { state }
+		output_scope = value
+		type = value
+	}
+	### Compares the current year of the game year > 1850
+	year = {
+		input_scopes = { any }
+		output_scope = value
+		type = value
+	}
+	### Number of battalions of scope country, including currently raised conscripts but excluding unraised conscripts
+	army_size_including_raised_conscripts = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Compares the Organization of the Military Formation in scope
+	organization = {
+		input_scopes = { military_formation }
+		output_scope = value
+		type = value
+	}
+	### Checks how many years it would take for target country to incorporate scope state
+	years_to_incorporate = {
+		input_scopes = { state }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = years_to_incorporate:
+		data_source = scope[country]
+	}
+	### Compare number of Isolated States
+	isolated_states = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Compares the produced authority of the scoped country
+	produced_authority = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Compares the produced bureaucracy of the scoped country
+	produced_bureaucracy = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Compares the produced influence of the scoped country
+	produced_influence = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Scope to a diplomatic play type from its name
+	play_type = {
+		input_scopes = { any }
+		output_scope = diplomatic_play_type
+		from_data = yes
+		prefix = play_type:
+		data_source = <diplomatic_play>
+	}
+	### Compares the total cost of nationalizing all buildings in scope country owned by the government or pops of target country
+	nationalization_cost = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = nationalization_cost:
+		data_source = scope[country]
+	}
+	### Compares the available authority of the scoped country
+	authority = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Compare arable land in *all* states
+	arable_land_country = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Check average infrastructure in all states owned by scope country
+	average_country_infrastructure = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Check average infrastructure in incorporated states owned by the scope country
+	average_incorporated_country_infrastructure = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Checks percentage level of a specific culture in a state
+	culture_percent_state = {
+		input_scopes = { state }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = culture_percent_state:
+		data_source = scope[culture]
+	}
+	### Compare the number of members in a power bloc against a value
+	num_power_bloc_members = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Compares loyalist fraction in pops in state or country, all parameters except value are optional
+	loyalist_fraction_culture_parameter = {
+		input_scopes = { country state }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = loyalist_fraction:
+		data_source = scope[culture]
+	}
+	### Checks the sum of building levels for a building group in a country
+	country_has_building_group_levels = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = country_has_building_group_levels:
+		data_source = scope[building_group]
+	}
+	### Checks the sum of building levels for a building group in a country
+	country_has_building_group_levels_type = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = country_has_building_group_levels:
+		data_source = <building_group>
+	}
+	### Checks whether escalation has passed a certain threshold
+	escalation = {
+		input_scopes = { diplomatic_play }
+		output_scope = value
+		type = value
+	}
+	### Checks that a state's population has a certain percentage of a specific pop type
+	pop_type_percent_state = {
+		input_scopes = { state }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = pop_type_percent_state:
+		data_source = scope[pop_type]
+	}
+	### Compare progress of civil war
+	escalation = {
+		input_scopes = { civil_war }
+		output_scope = value
+		type = value
+	}
+	### Checks the culture's progress percentage towards secession in a country. 0 if no secession movement is active for the culture.
+	culture_secession_progress = {
+		input_scopes = { culture }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = culture_secession_progress:
+		data_source = scope[country]
+	}
+	### Compares the total population in the scope country and its subjects' share of the global population
+	total_population_including_subjects_share = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Compares the character's total trait value
+	trait_value = {
+		input_scopes = { character }
+		output_scope = value
+		type = value
+	}
+	### Returns the number of tooltips currently open on screen
+	current_tooltip_depth = {
+		input_scopes = { any }
+		output_scope = value
+		type = value
+	}
+	### Compares the maximum of all the very roughly approximated weeks remaining to finish the constructions in any queue
+	construction_queue_duration = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Compares the very roughly approximated weeks remaining to finish the constructions in the government queue
+	construction_queue_government_duration = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Does the country's government have the necessary total Clout
+	has_government_clout = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Does the country's government consist of the specified number of IGs
+	has_ruling_interest_group_count = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Does the country have the required progress for an technology
+	has_technology_progress = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = has_technology_progress:
+		data_source = <technology>
+	}
+	### Compares the highest secession progress of any secession movement in a given country
+	highest_secession_progress = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Compares the available influence of the scoped country
+	influence = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Checks whether the scoped country has <percent> of its population belonging to the specified pop type
+	pop_type_percent_country = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = pop_type_percent_country:
+		data_source = scope[pop_type]
+	}
+	### Compares the quality of life of the given pop
+	quality_of_life = {
+		input_scopes = { pop }
+		output_scope = value
+		type = value
+	}
+	### Evaluates a production building's available cash reserves
+	cash_reserves_available = {
+		input_scopes = { building }
+		output_scope = value
+		type = value
+	}
+	### Evaluates a production building's available cash reserve ratio compared to its maximum
+	cash_reserves_ratio = {
+		input_scopes = { building }
+		output_scope = value
+		type = value
+	}
+	### Compare a building's current annual earnings per employee
+	earnings = {
+		input_scopes = { building }
+		output_scope = value
+		type = value
+	}
+	### Evaluates a building's current occupancy
+	occupancy = {
+		input_scopes = { building }
+		output_scope = value
+		type = value
+	}
+	### Checks the war support of the target country in the scoped war
+	has_war_support = {
+		input_scopes = war
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = has_war_support:
+		data_source = scope[country]
+	}
+	### Checks the number of total casualties in the scoped war
+	num_casualties = {
+		input_scopes = { war }
+		output_scope = value
+		type = value
+	}
+	### Checks the number of total dead in the scoped war
+	num_dead = {
+		input_scopes = { war }
+		output_scope = value
+		type = value
+	}
+	### Checks the number of total wounded in the scoped war
+	num_wounded = {
+		input_scopes = { war }
+		output_scope = value
+		type = value
+	}
+	### Compare to scoped interest group's political strength divided by total government political strength
+	ig_government_power_share = {
+		input_scopes = { interest_group }
+		output_scope = value
+		type = value
+	}
+	### Compares percentage of population in an interest group
+	interest_group_population = {
+		input_scopes = { interest_group }
+		output_scope = value
+		type = value
+	}
+	### Compares percentage of population in an interest group
+	interest_group_population_percentage = {
+		input_scopes = { interest_group }
+		output_scope = value
+		type = value
+	}
+	### Compare election momentum of the scoped party against a value
+	election_momentum = {
+		input_scopes = { party }
+		output_scope = value
+		type = value
+	}
+	### Check arable land in state
+	arable_land = {
+		input_scopes = { state }
+		output_scope = value
+		type = value
+	}
+	### Checks the state's number of available jobs in non-subsistence buildings
+	available_jobs = {
+		input_scopes = { state }
+		output_scope = value
+		type = value
+	}
+	### Compares the devastation of a given state
+	devastation = {
+		input_scopes = { state }
+		output_scope = value
+		type = value
+	}
+	### True if IG in scope has scripted political strength in state
+	ig_state_pol_strength_share = {
+		input_scopes = { state }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = ig_state_pol_strength_share:
+		data_source = scope[interest_group]
+	}
+	### Check incorporation progress in state
+	incorporation_progress = {
+		input_scopes = { state }
+		output_scope = value
+		type = value
+	}
+	### Check remaining amount of resource, like gold mines in a state
+	remaining_undepleted = {
+		input_scopes = { state_region }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = remaining_undepleted:
+		data_source = <building>
+	}
+	### Checks that a country has a certain percentage of a specific army unit type
+	country_army_unit_type_fraction = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = country_army_unit_type_fraction:
+		data_source = scope[combat_unit_type]
+	}
+	### Checks that a formation has a certain percentage of a specific army unit type
+	formation_army_unit_type_fraction = {
+		input_scopes = { military_formation }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = formation_army_unit_type_fraction:
+		data_source = scope[combat_unit_type]
+	}
+	### Checks that a countries army has a certain percentage of units with a specific monbilization option
+	army_mobilization_option_fraction = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = army_mobilization_option_fraction:
+		data_source = scope[mobilization_option]
+	}
+	### Checks the sum of building levels for a building type in a country
+	country_has_building_type_levels = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = country_has_building_type_levels:
+		data_source = scope[building_type]
+	}
+	### Checks the sum of building levels for a building type in a state
+	state_has_building_group_levels = {
+		input_scopes = { state }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = state_has_building_group_levels:
+		data_source = <building_group>
+	}
+	### Checks the sum of building levels for a building type in a state
+	state_has_building_type_levels = {
+		input_scopes = { state }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = state_has_building_type_levels:
+		data_source = scope[building_type]
+	}
+	### Compare a power bloc's total number of active principle levels
+	total_used_principle_levels = {
+		input_scopes = { power_bloc }
+		output_scope = value
+		type = value
+	}
+	### Checks the number of buildings levels of a given type the scoped country has outside their own country.
+	num_investments_of_type = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = num_investments_of_type:
+		data_source = <building>
+	}
+	### Compares the average acceptance of a religion that is present in a country against a value
+	country_average_religious_acceptance = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = country_average_religious_acceptance:
+		data_source = scope[religion]
+	}
+	### Checks whether a country has a specific amount of investments
+	country_average_cultural_acceptance = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = country_average_cultural_acceptance:
+		data_source = scope[culture]
+	}
+	### Compare the current local delta (modification) to a culture's acceptance in the scoped state
+	cultural_acceptance_delta = {
+		input_scopes = { state }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = cultural_acceptance_delta:
+		data_source = scope[culture]
+	}
+    ### Compare progress of civil war
+    civil_war_progress = {
+        input_scopes = { civil_war }
+        output_scope = value
+        type = value
+    }
+    ### Get the current weekly investment pool income of the scoped country
+    investment_pool_income = {
+        input_scopes = { country }
+        output_scope = value
+        type = value
+    }
+	### Compare fraction of scope market production coming from target country
+	market_production_share = {
+		input_scopes = { market }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = market_production_share:
+		data_source = scope[country]
+	}
+	### Compare fraction of buy orders in scope market that are due to imports from target market (if set) or world market in general (if no market specified)
+	market_imports_reliance = {
+		input_scopes = { market }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = market_imports_reliance:
+		data_source = scope[market]
+	}
+	### Compare fraction of buy orders in scope market that are due to imports from target market (if set) or world market in general (if no market specified)
+	lobby_join_weight = {
+		input_scopes = { interest_group }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = lobby_join_weight:
+		data_source = scope[political_lobby]
+	}
+	### Scope to the number of pending events in scope country
+	num_pending_events = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Scope to the number of pending events in scope country
+	num_pending_events_category = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		from_data = yes
+		prefix = num_pending_events:
+		data_source = enum[event_category]
+	}
+	### Scope to the number of pending events in scope country
+	num_pending_events_category_custom = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		from_data = yes
+		prefix = num_pending_events:
+		data_source = value[event_category]
+	}
+	### Checks whether a percentage of the country has a specific culture
+	culture_percent_country = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = culture_percent_country:
+		data_source = scope[culture]
+	}
+	### Checks whether a percentage of the country has a specific religion
+	religion_percent_country = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = religion_percent_country:
+		data_source = scope[religion]
+	}
+	### Checks whether a percentage of the state has a specific religion
+	religion_percent_state = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = religion_percent_state:
+		data_source = scope[religion]
+	}
+	### Compare the current population of a target culture in the scoped state
+	population_by_culture = {
+		input_scopes = { state }
+		output_scope = value
+		type = value
+		from_data = yes
+		from_argument = yes
+		prefix = population_by_culture:
+		data_source = scope[culture]
+	}
+	### Get the migration pull for a state or the mass migration pull for a country.
+	migration_pull = {
+		input_scopes = { country state }
+		output_scope = value
+		type = value
+	}
+	### Get the number of active ships for military formations in the province that are allied to the specified country
+	num_active_ships = {
+		input_scopes = { country character military_formation }
+		output_scope = value
+		type = value
+	}
+	### Get the number of active ships in battle for military formations in the province that are allied to the specified country
+	num_active_ships_in_battle = {
+		input_scopes = { country character military_formation }
+		output_scope = value
+		type = value
+	}
+	### Get the number of active ships not in battle for military formations in the province that are allied to the specified country
+	num_active_ships_not_in_battle = {
+		input_scopes = { country character military_formation }
+		output_scope = value
+		type = value
+	}
+	### Get the number of active ships for military formations in the province that are allied to the specified country
+	num_non_destroyed_ships = {
+		input_scopes = { country character military_formation }
+		output_scope = value
+		type = value
+	}
+	### Get the number of active ships in battle for military formations in the province that are allied to the specified country
+	num_non_destroyed_ships_in_battle = {
+		input_scopes = { country character military_formation }
+		output_scope = value
+		type = value
+	}
+	### Get the number of active ships not in battle for military formations in the province that are allied to the specified country
+	num_non_destroyed_ships_not_in_battle = {
+		input_scopes = { country character military_formation }
+		output_scope = value
+		type = value
+	}
+	### Get the number of active ships for military formations in the province that are allied to the specified country
+	num_ships = {
+		input_scopes = { country character military_formation }
+		output_scope = value
+		type = value
+	}
+	### Get the number of active ships in battle for military formations in the province that are allied to the specified country
+	num_ships_in_battle = {
+		input_scopes = { country character military_formation }
+		output_scope = value
+		type = value
+	}
+	### Get the number of active ships not in battle for military formations in the province that are allied to the specified country
+	num_ships_not_in_battle = {
+		input_scopes = { country character military_formation }
+		output_scope = value
+		type = value
+	}
+	### Scope from a military formation to its commander character
+	commander = {
+		input_scopes = { military_formation }
+		output_scope = character
+		type = scope
+	}
+	### Links from a fleet scope to the total detection of the ships in the fleet
+	detection = {
+		input_scopes = { military_formation }
+		output_scope = value
+		type = value
+	}
+	### Links from a fleet scope to the total screening of the ships in the fleet
+	screening = {
+		input_scopes = { military_formation }
+		output_scope = value
+		type = value
+	}
+	### Links from a fleet scope to the total visibility of the ships in the fleet
+	visibility = {
+		input_scopes = { military_formation }
+		output_scope = value
+		type = value
+	}
+	### Links from a fleet scope to the total vulnerability of the ships in the fleet
+	vulnerability = {
+		input_scopes = { military_formation }
+		output_scope = value
+		type = value
+	}
+	### Scope to the ship input in a treaty article
+	input_ship = {
+		input_scopes = { treaty_article treaty_article_options }
+		output_scope = ship
+		type = scope
+	}
+	### Links from a ship scope to the ship fleet
+	ship_fleet = {
+		input_scopes = { ship }
+		output_scope = military_formation
+		type = scope
+	}
+	### Scope from a ship to its group
+	ship_group = {
+		input_scopes = { ship }
+		output_scope = ship_group
+		type = scope
+	}
+	### Scope to a ship group from its name
+	ship_group_link = {
+		input_scopes = { any }
+		output_scope = ship_group
+		type = scope
+		prefix = ship_group:
+		from_data = yes
+		data_source = <ship_group>
+	}
+	### Scope to a ship type from its name
+	ship_type = {
+		input_scopes = { any }
+		output_scope = ship_type
+		type = scope
+		prefix = ship_type:
+		from_data = yes
+		data_source = <ship_type>
+	}
+	### Scope to a ship type from its name
+	strait_type = {
+		input_scopes = { any }
+		output_scope = strait_type
+		type = scope
+		prefix = strait_type:
+		from_data = yes
+		data_source = <strait_definition>
+	}
+	### Get the flagship of the scoped country
+	flagship = {
+		input_scopes = { country }
+		output_scope = ship
+		type = scope
+	}
+	### Get the flagship of the scoped country
+	num_ships_of_group = {
+		input_scopes = { country }
+		output_scope = ship
+		type = scope
+		prefix = num_ships_of_group:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[ship_group]
+	}
+	### Get the power projection value of the scoped formation, unit, or ship
+	power_projection = {
+		input_scopes = { new_combat_unit military_formation ship }
+		output_scope = value
+		type = value
+	}
+	### Compare a ship's armor
+	armor = {
+		input_scopes = { ship }
+		output_scope = value
+		type = value
+	}
+	### Checks that a country has a certain fraction of a specific ship type
+	country_ship_type_fraction = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		prefix = country_ship_type_fraction:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[ship_type]
+	}
+	### Checks that a formation has a certain fraction of a specific ship type
+	formation_ship_type_fraction = {
+		input_scopes = { military_formation }
+		output_scope = value
+		type = value
+		prefix = formation_ship_type_fraction:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[ship_type]
+	}
+	### Compare a ship's current crew
+	crew = {
+		input_scopes = { ship }
+		output_scope = value
+		type = value
+	}
+	### Compare a ship's current crew
+	crew_percent = {
+		input_scopes = { ship }
+		output_scope = value
+		type = value
+	}
+	### Checks the scoped country's interest tier rank in a specific strategic region
+	has_strategic_region_interest_tier = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		prefix = has_strategic_region_interest_tier:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[strategic_region]
+	}
+	### Compares the highest interest tier rank (scope country) among strategic regions where both countries have an interest.
+	highest_overlapping_interest_tier = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		prefix = highest_overlapping_interest_tier:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### Compare a ship's current hit points
+	hit_points = {
+		input_scopes = { ship }
+		output_scope = value
+		type = value
+	}
+	### Compare a ship's current hit points
+	hit_points_percent = {
+		input_scopes = { ship }
+		output_scope = value
+		type = value
+	}
+	### Compares the loyalty in a given state, i.e. the fraction of Loyalists
+	loyalists = {
+		input_scopes = { state }
+		output_scope = value
+		type = value
+	}
+	### Checks the political strength share of a pop type, religion or culture in a country or state.
+	political_strength_share_pop_type = {
+		input_scopes = { country state }
+		output_scope = value
+		type = value
+		prefix = political_strength_share:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[pop_type]
+	}
+	### Checks the political strength share of a pop type, religion or culture in a country or state.
+	political_strength_share_religion = {
+		input_scopes = { country state }
+		output_scope = value
+		type = value
+		prefix = political_strength_share:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[religion]
+	}
+	### Checks the political strength share of a pop type, religion or culture in a country or state.
+	political_strength_share_culture = {
+		input_scopes = { country state }
+		output_scope = value
+		type = value
+		prefix = political_strength_share:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[culture]
+	}
+	### Checks the wealth political strength share of a pop type, religion or culture in a country or state.
+	wealth_share_pop_type = {
+		input_scopes = { country state }
+		output_scope = value
+		type = value
+		prefix = wealth_share:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[pop_type]
+	}
+	### Checks the wealth political strength share of a pop type, religion or culture in a country or state.
+	wealth_share_religion = {
+		input_scopes = { country state }
+		output_scope = value
+		type = value
+		prefix = wealth_share:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[religion]
+	}
+	### Checks the wealth political strength share of a pop type, religion or culture in a country or state.
+	wealth_share_culture = {
+		input_scopes = { country state }
+		output_scope = value
+		type = value
+		prefix = wealth_share:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[culture]
+	}
+	### Compare the potential income of the country (weekly income plus tax waste)
+	potential_income = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Compare a ship's power projection
+	power_projection_value = {
+		input_scopes = { ship }
+		output_scope = value
+		type = value
+	}
+	### Compares the character prominence
+	prominence = {
+		input_scopes = { character }
+		output_scope = value
+		type = value
+	}
+	### Compares the aggregated AI strategy region score for the specified strategic region in country scope
+	region_score = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		prefix = region_score:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[strategic_region]
+	}
+	### Compares the priority of the character role
+	role_priority = {
+		input_scopes = { character_role }
+		output_scope = value
+		type = value
+	}
+	### Compare a ship's speed
+	speed = {
+		input_scopes = { ship }
+		output_scope = value
+		type = value
+	}
+	### Compare the tax waste of the country
+	tax_waste = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Compares the lifetime piracy income of a character
+	lifetime_piracy_income = {
+		input_scopes = { character }
+		output_scope = value
+		type = value
+	}
+	### Compares the military ship maintenance fulfillment ratio of a country
+	military_ship_maintenance_fulfillment = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Compares the supply ship maintenance fulfillment ratio of a country
+	supply_ship_maintenance_fulfillment = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Scope to the country's navy combat power
+	naval_combat_power = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Scope to average damage dealt by this country in naval hostilities it initiated over the lookback period. Returns -1 if no hostilities found.
+	naval_hostility_average_damage_dealt = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Scope to damage points inflicted by this country against another in active naval hostilities
+	naval_hostility_damage = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		prefix = naval_hostility_damage:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### Scope to a country's naval vulnerability score based on trade reliance and coastal GDP share, capped at a define maximum
+	naval_vulnerability = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Get the total marine capacity across all fleets of a country
+	total_marine_capacity = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### AI valuation of a ship in £, equal to the current template-version construction cost times NAI::SHIP_TRANSFER_BASE_VALUE_PER_CONSTRUCTION_POINT
+	ai_ship_value = {
+		input_scopes = { ship }
+		output_scope = value
+		type = value
+	}
+	### Goods-weighted buy/sell ratio for the construction goods of the target ship modification, evaluated against the country-scope's market.
+	ship_modification_market_demand_ratio = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		prefix = ship_modification_market_demand_ratio:
+		from_argument = yes
+		data_source = scope[ship_modification_type]
+	}
+	### Scope to the total average weekly base value of goods pilfered via piracy between two countries in a diplomatic relations scope
+	total_pirated_trade_value = {
+		input_scopes = { diplomatic_relations }
+		output_scope = value
+		type = value
+	}
+	### Scope to the ratio of diplomatic pact expenses to income for this country, clamped 0-1
+	diplomatic_pact_expense_ratio = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Scope to the average weekly base value of goods pilfered from this country by a target country
+	pirated_trade_value_by = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		prefix = pirated_trade_value_by:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### Get the total crew needed by all ships of a country
+	total_crew_needed = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Get the total marine capacity across all fleets of a country
+	total_crew_needed = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Checks the size of a variable map
+	### variable_map_size = { name = X value >= Y }
+	### Where X is the name of the variable map
+	### Where Y is a script value or number
+	global_variable_map_size = {
+		input_scopes = { any }
+		output_scope = value
+		type = value
+		prefix = global_variable_map_size:
+		from_argument = yes
+		argument_separator = pipe
+		data_source = value[global_variable_map]
+	}
+	### Checks the size of a variable map
+	### variable_map_size = { name = X value >= Y }
+	### Where X is the name of the variable map
+	### Where Y is a script value or number
+	local_variable_map_size = {
+		input_scopes = { any }
+		output_scope = value
+		type = value
+		prefix = local_variable_map_size:
+		from_argument = yes
+		argument_separator = pipe
+		data_source = value[local_variable_map]
+	}
+	### Checks the size of a variable map
+	### variable_map_size = { name = X value >= Y }
+	### Where X is the name of the variable map
+	### Where Y is a script value or number
+	variable_map_size = {
+		input_scopes = { any }
+		output_scope = value
+		type = value
+		prefix = variable_map_size:
+		from_argument = yes
+		argument_separator = pipe
+		data_source = value[variable_map]
+	}
+	### Reference a previous set variable via its name eg: "global_variable_map(average_relation_map|c:FRA)"
+	global_variable_map = {
+		input_scopes = { any }
+		output_scope = any
+		type = both
+		prefix = global_variable_map:
+		from_argument = yes
+		argument_separator = pipe
+		data_source = value[global_variable_map]
+		data_source = scope_field
+	}
+	### Reference a previous set variable via its name eg: "global_variable_map(average_relation_map|c:FRA)"
+	global_variable_map_value = {
+		input_scopes = { any }
+		output_scope = any
+		type = both
+		prefix = global_variable_map:
+		from_argument = yes
+		argument_separator = pipe
+		data_source = value[global_variable_map]
+		data_source = scalar
+	}
+	### Reference a previous set variable via its name eg: "local_variable_map(average_relation_map|c:FRA)"
+	local_variable_map = {
+		input_scopes = { any }
+		output_scope = any
+		type = both
+		prefix = local_variable_map:
+		from_argument = yes
+		argument_separator = pipe
+		data_source = value[local_variable_map]
+		data_source = scope_field
+	}
+	### Reference a previous set variable via its name eg: "local_variable_map(average_relation_map|c:FRA)"
+	local_variable_map_value = {
+		input_scopes = { any }
+		output_scope = any
+		type = both
+		prefix = local_variable_map:
+		from_argument = yes
+		argument_separator = pipe
+		data_source = value[local_variable_map]
+		data_source = scalar
+	}
+	### Reference a previous set variable via its name eg: "variable_map(average_relation_map|c:FRA)"
+	variable_map = {
+		input_scopes = { any }
+		output_scope = any
+		type = both
+		prefix = variable_map:
+		from_argument = yes
+		argument_separator = pipe
+		data_source = value[variable_map]
+		data_source = scope_field
+	}
+	### Reference a previous set variable via its name eg: "variable_map(average_relation_map|c:FRA)"
+	variable_map_value = {
+		input_scopes = { any }
+		output_scope = any
+		type = both
+		prefix = variable_map:
+		from_argument = yes
+		argument_separator = pipe
+		data_source = value[variable_map]
+		data_source = scalar
+	}
+	### Get the number of assigned supply ships for a military formation
+	num_assigned_supply_ships = {
+		input_scopes = { military_formation }
+		output_scope = value
+		type = value
+	}
+	### Compares the enactment success chance in scope country for given law but excludes values from enactment modifier
+	enactment_chance_for_law_without_enactment_modifier = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		prefix = enactment_chance_for_law_without_enactment_modifier:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### Compares the number of days since a movement with this identity was last defeated in civil war. Returns max value if never defeated.
+	days_since_movement_defeated = {
+		input_scopes = { political_movement }
+		output_scope = value
+		type = value
+	}
+	### Compares the number of days since a movement of a given identity was last defeated in civil war. Returns max value if never defeated.
+	days_since_movement_type_defeated = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		prefix = days_since_movement_type_defeated:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[political_movement]
+	}
+	### Game date in days from year 0
+	game_date = {
+		input_scopes = { any }
+		output_scope = value
+		type = value
+	}
+	### Scope to the name (as a flag) of a script container (`name ?= flag:<name>`)
+	name = {
+		input_scopes = { container }
+		output_scope = flag
+		type = scope
+	}
+	### Scope to the parent of a script container
+	parent = {
+		input_scopes = { container }
+		output_scope = any
+		type = scope
+	}
+	### Scope to a named script container (example: `container:<name>`)
+	container = {
+		input_scopes = { any }
+		output_scope = container
+		type = scope
+		prefix = container:
+		from_data = yes
+		from_argument = yes
+		data_source = value[container_name]
+	}
+	### Compares the additional war support change the scoped country has accumulated from scripted events in the target diplomatic play
+	additional_war_support_change = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		prefix = additional_war_support_change:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[diplomatic_play]
+	}
+	### Compares the population-weighted average devastation of a country's states (0-1)
+	average_devastation = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Compares the share of the target country's GDP that sits in blockaded states, from the scoped war
+	blockaded_gdp_share = {
+		input_scopes = { war }
+		output_scope = value
+		type = value
+		prefix = blockaded_gdp_share:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### How much the scoped state is currently suffering from the cold, from 0 to 1
+	cold_effect = {
+		input_scopes = { state }
+		output_scope = value
+		type = value
+	}
+	### Compare to the date the scoped AI regional objective was concluded
+	### Only concluded objectives have a date, so check is_completed or is_failed first
+	conclusion_date = {
+		input_scopes = { ai_regional_objective }
+		output_scope = value
+		type = value
+	}
+	### Compares how actively the target country's enemies in the scoped war are pressuring it, from 0 to 1, through occupation, blockade or recent significant battles
+	enemy_pressure = {
+		input_scopes = { war }
+		output_scope = value
+		type = value
+		prefix = enemy_pressure:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### Average weighted occupation of the countries on the enemy side of the scoped war, from the scoped country's perspective (0-1)
+	enemy_side_occupation = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		prefix = enemy_side_occupation:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[war]
+	}
+	### Compares the fraction of GDP the target country has gained or lost since it entered the scoped war
+	gdp_change_since_war_start = {
+		input_scopes = { war }
+		output_scope = value
+		type = value
+		prefix = gdp_change_since_war_start:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### Compares the yearly GDP the specified country owns in the scoped country
+	gdp_owned_by = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		prefix = gdp_owned_by:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### Checks how many levels of a building type the scoped country has in the state it owns in a state region
+	### Counts as 0 when the country owns no state in the region, or when is_incorporated does not match
+	has_building_levels_in_state_region = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		prefix = has_building_levels_in_state_region:
+		from_data = yes
+		from_argument = yes
+		data_source = <state_region>
+		data_source = <building>
+	}
+	### Checks the war support change of the target country in the scoped war
+	has_war_support_change = {
+		input_scopes = { war }
+		output_scope = value
+		type = value
+		prefix = has_war_support_change:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### Compares how much of what the target country's economy was worth on entering the scoped war has since been taken from it by war goal enforcement
+	land_lost_since_war_start = {
+		input_scopes = { war }
+		output_scope = value
+		type = value
+		prefix = land_lost_since_war_start:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### Compares the lowest war support the scoped country has in any war it fights on the same side as its overlord, or the maximum war support if it has no such war
+	lowest_war_support_in_overlord_war = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Checks the number of building levels of a given building group the scoped building own.
+	num_building_assets_of_group = {
+		input_scopes = { building }
+		output_scope = value
+		type = value
+		prefix = num_building_assets_of_group:
+		from_data = yes
+		from_argument = yes
+		data_source = <building_group>
+	}
+	### Checks the number of building levels of a given type the scoped building own.
+	num_building_assets_of_type = {
+		input_scopes = { building }
+		output_scope = value
+		type = value
+		prefix = num_building_assets_of_group:
+		from_data = yes
+		from_argument = yes
+		data_source = <building>
+	}
+	### Number of ended battles in the scoped war that had power projection on both sides
+	num_significant_battles = {
+		input_scopes = { war }
+		output_scope = value
+		type = value
+	}
+	### Determines the fraction of battles the target country has won in the target war, weighted by manpower size of all battles in the war
+	size_weighted_won_battles_fraction = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		prefix = size_weighted_won_battles_fraction:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[war]
+	}
+	### Compare to the date the scoped AI regional objective was rolled
+	start_date = {
+		input_scopes = { ai_regional_objective }
+		output_scope = value
+		type = value
+	}
+	### Does the country have this amount of weekly income from taxation, excluding tariffs, pacts, transfers and other external sources
+	tax_income = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Number of months the scoped war has lasted
+	war_duration_months = {
+		input_scopes = { war }
+		output_scope = value
+		type = value
+	}
+	### How much of their full weight war-goal-driven war support factors currently carry, from zero early in the war to one once it is old
+	war_goal_time_ramp = {
+		input_scopes = { war }
+		output_scope = value
+		type = value
+	}
+	### Determines the war support change a country gets from their degree of cultural acceptance of manpower killed in the war, regardless of what side they were on
+	war_support_from_acceptance_of_dead = {
+		input_scopes = { war }
+		output_scope = value
+		type = value
+		prefix = war_support_from_acceptance_of_dead:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### Signed war support change per beat for the scoped country from war goals it holds (positive) or is targeted by (negative), by progress tier
+	war_support_from_war_goals = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		prefix = war_support_from_war_goals:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[war]
+	}
+	### Compares how many weeks the country can sustain its current deficit before its debt reaches its credit limit
+	weeks_until_bankruptcy = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Scope to the color of the object
+	color = {
+		input_scopes = { country country_definition culture interest_group party power_bloc religion strategic_region }
+		output_scope = color
+		type = scope
+	}
+	### Links from a combat unit scope to the military formation the combat unit belongs to
+	military_formation = {
+		input_scopes = { new_combat_unit }
+		output_scope = military_formation
+		type = scope
+	}
+	### Scope to the country the scoped political movement would secede as, if any.
+	secession_tag = {
+		input_scopes = { political_movement }
+		output_scope = country_definition
+		type = scope
+	}
+	### Share of the target ship's AI ship category sent in the scoped treaty that the receiving country does not want at all, because its navy has no use for that category (example: value = "scope:treaty.ai_ship_purchase_rejected_share(scope:article.input_ship)")
+	ai_ship_purchase_rejected_share = {
+		input_scopes = { treaty_options treaty }
+		output_scope = value
+		type = value
+		prefix = ai_ship_purchase_rejected_share:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[ship]
+	}
+	### How much the receiving country of the target ship's ship transfer article in the scoped treaty values the ship, based on its need for that ship category (example: value = "scope:treaty.ai_ship_purchase_value_multiplier(scope:article.input_ship)")
+	ai_ship_purchase_value_multiplier = {
+		input_scopes = { treaty_options treaty }
+		output_scope = value
+		type = value
+		prefix = ai_ship_purchase_value_multiplier:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[ship]
+	}
+	### Share of its wanted ships in the target ship's AI ship category that the country giving away the ship in the scoped treaty would have left afterwards (example: value = "scope:treaty.ai_ship_sale_remaining_share(scope:article.input_ship)")
+	ai_ship_sale_remaining_share = {
+		input_scopes = { treaty_options treaty }
+		output_scope = value
+		type = value
+		prefix = ai_ship_sale_remaining_share:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[ship]
+	}
+	### Scope to an AI regional objective type from its key (ai_regional_objective_type:ai_regional_objective_acquire_state)
+	ai_regional_objective_type = {
+		input_scopes = { any }
+		output_scope = ai_regional_objective_type
+		type = scope
+		prefix = ai_regional_objective_type:
+		from_data = yes
+		data_source = <ai_regional_objective>
+	}
+	### Scope to an AI regional objective type from its key (aro:ai_regional_objective_acquire_state)
+	aro = {
+		input_scopes = { any }
+		output_scope = ai_regional_objective_type
+		type = scope
+		prefix = aro:
+		from_data = yes
+		data_source = <ai_regional_objective>
+	}
+	### Scope to an AI regional stance type from its key (srs:stance_conquer_region)
+	srs = {
+		input_scopes = { any }
+		output_scope = ai_strategic_region_stance_type
+		type = scope
+		prefix = srs:
+		from_data = yes
+		data_source = <ai_strategic_region_stance_type>
+	}
+	### Get the average yearly predicted GDP per capita of all playable countries, the same set as global_gdp - note that this differs from global_population, which also counts decentralized countries
+	global_average_gdp_per_capita = {
+		input_scopes = { any }
+		output_scope = value
+		type = value
+	}
+	### Total naval carrying capacity of scope country, across all of its fleets.
+	carrying_capacity = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### How realistically scope country can get an army into a target state or country, from 0 to 1.
+	### 1 for a land route through its own territory, its subjects or any chain of military access, or a war goal adjacency.
+	### Subjects that must join the target's wars count as part of the target, for a state only those bordering it.
+	### Otherwise the best landing on a coast of the target's owner, such a subject or a country it can march through,
+	### falling with the supply distance by sea from its closest port and the march distance from the landing to the target;
+	### 0 when no such coast can be reached by a strait-aware sea route.
+	### Naval carrying capacity is not considered. For a country, the best reach to any of its states
+	military_reach = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		prefix = military_reach:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[state]
+	}
+	### Scope to how badly the piracy of a target country hurts this country, as a percentage - the goods it seized last week or its weekly average over the piracy tracking period, whichever is higher, as a share of this country's GDP, scaled the same way as the relations penalty from piracy. 0 below the cutoff for that penalty (example: piracy_grievance_against:root >= 20)
+	piracy_grievance_against = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		prefix = piracy_grievance_against:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### Naval carrying capacity of scope country relative to its standing battalions. A value of 0.5 means it can transport half of them at once. Capped at 1, and returns 0 if the country has no battalions.
+	relative_carrying_capacity = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Army strength scope country can ship at once relative to the army strength of a target country. Strength is army power projection, so unit quality counts, and the shipped share is naval carrying capacity over standing battalions, capped at all of them. A value of 0.5 means it can ship half as much army strength at once as the target has
+	shippable_army_strength_against = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		prefix = shippable_army_strength_against:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### Scope to how badly the strait closures and blocked warships of a target country hurt this country, as a percentage - its dependence on the worst restricted strait, scaled by how harsh the restriction is. 0 when the target closes nothing this country depends on. Refreshed weekly and when a strait setting takes effect (example: strait_access_grievance_against:root >= 20)
+	strait_access_grievance_against = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		prefix = strait_access_grievance_against:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### Scope to how much this country depends on straits controlled by a target country, as a percentage - the larger of its trade dependence across all of them and its military dependence on the single worst one. Military dependence is refreshed weekly (example: strait_dependence_by:root >= 10)
+	strait_dependence_by = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		prefix = strait_dependence_by:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### Scope to how badly the strait tolls of a target country hurt this country, as a percentage - its dependence on the worst tolled strait, scaled by the toll rate. 0 when the target tolls nothing this country depends on, or also closes a strait or blocks warships this country depends on. Refreshed weekly and when a strait setting takes effect (example: strait_toll_grievance_against:root >= 20)
+	strait_toll_grievance_against = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		prefix = strait_toll_grievance_against:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### Scope to how much this country relies on its trade volume through straits controlled by a target country, as a percentage of total reliance. Counts imports and exports, so a pure exporter is included (example: strait_trade_dependence_by:root >= 25)
+	strait_trade_dependence_by = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+		prefix = strait_trade_dependence_by:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### Scope to the largest piracy_grievance_against this country holds against any pirate (example: worst_piracy_grievance >= 20)
+	worst_piracy_grievance = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Scope to the largest strait_access_grievance_against this country holds against any strait controller (example: worst_strait_access_grievance >= 20)
+	worst_strait_access_grievance = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Scope to the largest strait_toll_grievance_against this country holds against any strait controller (example: worst_strait_toll_grievance >= 20)
+	worst_strait_toll_grievance = {
+		input_scopes = { country }
+		output_scope = value
+		type = value
+	}
+	### Scope to the AI regional stance an AI regional objective was rolled under
+	stance = {
+		input_scopes = { ai_regional_objective }
+		output_scope = ai_strategic_region_stance_type
+		type = scope
+	}
+	### Scope to how much a target country depends on this strait, as a percentage - whichever of trade_dependence_for and military_dependence_for is larger (example: dependence_for:root >= 10)
+	dependence_for = {
+		input_scopes = { strait }
+		output_scope = value
+		type = value
+		prefix = dependence_for:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### Scope to how many countries a target controller of this strait would hurt by closing it: like trade_fallout_for, but summing trade plus military dependence over every country that would lose passage, given the permissions that would apply once it is closed (example: fallout_for:root >= 50)
+	fallout_for = {
+		input_scopes = { strait }
+		output_scope = value
+		type = value
+		prefix = fallout_for:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### Scope to how much a target country would be cut off if this strait were closed to it, as a percentage - 100 if it would lose most of the sea it can reach, otherwise the worse of the GDP of its ports cut off from its home waters and the value of the regions its fleets operate in that it could no longer reach. 0 for a country without ports. Refreshed weekly (example: military_dependence_for:root >= 25)
+	military_dependence_for = {
+		input_scopes = { strait }
+		output_scope = value
+		type = value
+		prefix = military_dependence_for:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### Scope to how many countries a target controller of this strait would hurt by blocking warships: like trade_fallout_for, but summing military_dependence_for over every country that would lose passage, given the permissions that would apply once warships are blocked (example: military_fallout_for:root >= 50)
+	military_fallout_for = {
+		input_scopes = { strait }
+		output_scope = value
+		type = value
+		prefix = military_fallout_for:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### Scope to how many countries a target controller of this strait would hurt by letting only its allies through its current restriction: like trade_fallout_for, but summing trade plus military dependence (closed) or military_dependence_for (warships blocked) over every country that would lose passage. 0 while the strait is open (example: only_allies_fallout_for:root >= 50)
+	only_allies_fallout_for = {
+		input_scopes = { strait }
+		output_scope = value
+		type = value
+		prefix = only_allies_fallout_for:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### Scope to how much a target country relies on its trade volume through this strait, as a percentage of total reliance. Counts imports and exports (example: trade_dependence_for:root >= 25)
+	trade_dependence_for = {
+		input_scopes = { strait }
+		output_scope = value
+		type = value
+		prefix = trade_dependence_for:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### Scope to how many countries a target controller of this strait would hurt by charging tolls: the sum of trade_dependence_for over every country not exempt from its tolls, not shut out by its current restriction, not its rival or diplomatic play enemy, and at or above the strait grievance dependence cutoff, each scaled down by its GDP relative to the controller. Multiply by the toll rate for the share of that trade the tolls would take. Refreshed weekly and when a strait setting takes effect (example: trade_fallout_for:root >= 50)
+	trade_fallout_for = {
+		input_scopes = { strait }
+		output_scope = value
+		type = value
+		prefix = trade_fallout_for:
+		from_data = yes
+		from_argument = yes
+		data_source = scope[country]
+	}
+	### Scope to the home state of the character!
+	home_state = {
+		input_scopes = { character }
+		output_scope = state
+		type = scope
+	}
+
+	# script value & static value
+
+    script_value = {
+        input_scopes = { any }
+        output_scope = value
+        type = value
+        from_data = yes
+        data_source = <script_value>
+    }
+    static_value = {
+        input_scopes = { any }
+        output_scope = value
+        type = value
+        from_data = yes
+        data_source = <static_value>
+    }
+}

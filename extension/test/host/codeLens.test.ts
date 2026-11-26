@@ -82,7 +82,7 @@ suite("LSP CodeLens Tests", function () {
 			const command = lensForDefinition(document, lenses, instance)?.command;
 			assert.ok(command, `missing CodeLens for ${instance}`);
 			assert.strictEqual(command.title, `${count} references`);
-			assert.strictEqual(command.command, "cwtools.showReferences");
+			assert.strictEqual(command.command, "cwt.showReferences");
 			const [uri, position, locations] = command.arguments as [
 				string,
 				{ line: number; character: number },
@@ -113,7 +113,7 @@ suite("LSP CodeLens Tests", function () {
 		test(`accepts reference coordinates at the ${coordinate} boundary`, async function () {
 			const uri = document.uri.toString();
 			const position = { line: coordinate, character: coordinate };
-			await vscode.commands.executeCommand("cwtools.showReferences", uri, position, [
+			await vscode.commands.executeCommand("cwt.showReferences", uri, position, [
 				{ uri, range: { start: position, end: position } },
 			]);
 
@@ -147,7 +147,7 @@ suite("LSP CodeLens Tests", function () {
 	];
 	for (const [name, origin, start, locations] of invalidArguments) {
 		test(`does not open references for ${name}`, async function () {
-			await vscode.commands.executeCommand("cwtools.showReferences", origin, start, locations);
+			await vscode.commands.executeCommand("cwt.showReferences", origin, start, locations);
 
 			assert.strictEqual(showReferences.callCount, 0);
 		});

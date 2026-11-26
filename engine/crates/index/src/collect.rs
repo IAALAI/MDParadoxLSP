@@ -107,6 +107,10 @@ fn instance_name_from_children(
 ) -> Option<String> {
     match &td.name_field {
         None => Some(unquote(node_key).to_string()),
+        // CWTools uses "-" to mean "the keyed clause itself". Victoria 3 uses
+        // this for event namespaces and scripted-test last-date entries, whose
+        // instance name is the script key rather than a child leaf.
+        Some(field_name) if field_name == "-" => Some(unquote(node_key).to_string()),
         Some(field_name) => field_value_from_children(field_name, children, arena, table),
     }
 }
@@ -747,6 +751,19 @@ mod tests {
         assert!(index.contains("thing", "yes"));
         assert!(index.contains("thing", "no"));
         assert!(!index.contains("thing", "true"));
+    }
+
+    #[test]
+    fn dash_name_field_uses_the_node_key() {
+        let table = StringTable::new();
+        let parsed = parse_string("my_namespace = { }", &table);
+
+        let mut td = type_def("event_namespace", "events");
+        td.name_field = Some("-".to_string());
+        let rs = ruleset_with(td);
+
+        let result = collect_type_instances(&rs, &parsed, "events/00_namespaces.txt", &table);
+        assert_eq!(names(&result, "event_namespace"), vec!["my_namespace"]);
     }
 
     #[test]

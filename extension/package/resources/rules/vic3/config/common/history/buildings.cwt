@@ -1,0 +1,11 @@
+types = {
+    type[history_building] = {
+        path = "game/common/history/buildings"
+        path_extension = .txt
+
+    }
+}
+
+history_building = {
+    alias_name[effect] = alias_match_left[effect]
+}

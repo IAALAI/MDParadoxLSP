@@ -14,7 +14,7 @@ function diag(overrides: Partial<DiagnosticLike> = {}): DiagnosticLike {
 		severity: 0,
 		code: "CW100",
 		message: "undefined scope",
-		source: "cwtools",
+		source: "cwt",
 		...overrides,
 	};
 }

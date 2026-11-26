@@ -71,12 +71,12 @@ async function updateIgnoredCodes(uriValue: unknown, codeValue: unknown): Promis
 		if (errors.length || (root && root.type !== "object")) {
 			throw new Error(vscode.l10n.t("Workspace settings must be a valid JSONC object."));
 		}
-		const namespace = root && findNodeAtLocation(root, ["cwtools"]);
+		const namespace = root && findNodeAtLocation(root, ["cwt"]);
 		if (namespace && namespace.type !== "object") throw new Error(vscode.l10n.t("The nested cwtools settings must be an object."));
-		const flat = root && findNodeAtLocation(root, ["cwtools.errors.ignore"]);
-		const nested = root && findNodeAtLocation(root, ["cwtools", "errors", "ignore"]);
+		const flat = root && findNodeAtLocation(root, ["cwt.errors.ignore"]);
+		const nested = root && findNodeAtLocation(root, ["cwt", "errors", "ignore"]);
 		const moveFlat = Boolean(flat && namespace && flat.offset < namespace.offset);
-		const inspection = vscode.workspace.getConfiguration("cwtools", folder.uri).inspect<string[]>("errors.ignore");
+		const inspection = vscode.workspace.getConfiguration("cwt", folder.uri).inspect<string[]>("errors.ignore");
 		const inherited = (vscode.workspace.workspaceFile ? inspection?.workspaceValue : undefined) ?? inspection?.globalValue ?? [];
 		const lists: unknown[] = [];
 		for (const node of [flat, nested]) {
@@ -86,7 +86,7 @@ async function updateIgnoredCodes(uriValue: unknown, codeValue: unknown): Promis
 		const ignored: string[] = [];
 		for (const list of lists) {
 			if (!Array.isArray(list) || !list.every((code): code is string => typeof code === "string")) {
-				throw new Error(vscode.l10n.t("cwtools.errors.ignore must be an array of diagnostic codes."));
+				throw new Error(vscode.l10n.t("cwt.errors.ignore must be an array of diagnostic codes."));
 			}
 			for (const code of list) {
 				if (!ignored.some((existing) => existing.toUpperCase() === code.toUpperCase())) ignored.push(code);
@@ -97,11 +97,11 @@ async function updateIgnoredCodes(uriValue: unknown, codeValue: unknown): Promis
 		if (present && !nested && !moveFlat) return true;
 		if (!present) ignored.push(code);
 		const options = { formattingOptions: { insertSpaces: true, tabSize: 4, eol: document?.eol === vscode.EndOfLine.CRLF ? "\r\n" : "\n" } };
-		let updated = nested ? modifySettings(text, ["cwtools", "errors", "ignore"], undefined, options) : text;
-		if (moveFlat) updated = modifySettings(updated, ["cwtools.errors.ignore"], undefined, options);
+		let updated = nested ? modifySettings(text, ["cwt", "errors", "ignore"], undefined, options) : text;
+		if (moveFlat) updated = modifySettings(updated, ["cwt.errors.ignore"], undefined, options);
 		updated = flat && !nested && !moveFlat
-			? modifySettings(updated, ["cwtools.errors.ignore", -1], code, options)
-			: modifySettings(updated, ["cwtools.errors.ignore"], ignored, options);
+			? modifySettings(updated, ["cwt.errors.ignore", -1], code, options)
+			: modifySettings(updated, ["cwt.errors.ignore"], ignored, options);
 		const edit = new vscode.WorkspaceEdit();
 		if (document) {
 			let start = 0;

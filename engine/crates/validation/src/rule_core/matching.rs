@@ -379,7 +379,7 @@ pub(crate) fn field_matches_key(
                             return true;
                         }
                     }
-                    cat.scope_field_idx.is_some() && is_scope_key(key, ruleset, type_index)
+                    !cat.scope_field_indices.is_empty() && is_scope_key(key, ruleset, type_index)
                 }
             }
         }

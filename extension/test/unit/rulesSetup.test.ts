@@ -292,16 +292,16 @@ suite("rulesSetup", () => {
 		const temporaryRoot = await fsPromises.mkdtemp(
 			path.join(os.tmpdir(), "cwtools-invalid-rules-"),
 		);
-		const cacheDir = path.join(temporaryRoot, "cache");
 		const invalidRules = path.join(temporaryRoot, "missing-rules");
+		const bundledRules = path.join(temporaryRoot, "bundled-rules");
+		await fsPromises.mkdir(bundledRules);
 		vi.stubEnv("CWTOOLS_TEST_RULES_FOLDER", invalidRules);
 		try {
-			const setup = await resolveRulesCache("hoi4", cacheDir, temporaryRoot);
-			assert.strictEqual(setup.rulesCache, path.join(cacheDir, "hoi4"));
-			assert.strictEqual(setup.fetchUpstream, true);
-			assert.deepStrictEqual(await fsPromises.readdir(setup.rulesCache), []);
+			const setup = resolveRulesCache("vic3", temporaryRoot, bundledRules);
+			assert.strictEqual(setup.rulesCache, bundledRules);
+			assert.strictEqual(setup.fetchUpstream, false);
 			assert.deepStrictEqual(warnings(), [
-				`CWTools: the rules_folder "${invalidRules}" could not be found (tried "${invalidRules}"). Falling back to the bundled/upstream rules.`,
+				`CWT Victoria 3: the rulesFolder "${invalidRules}" could not be found (tried "${invalidRules}"). Falling back to the bundled rules.`,
 			]);
 		} finally {
 			vi.unstubAllEnvs();
@@ -309,20 +309,21 @@ suite("rulesSetup", () => {
 		}
 	});
 
-	test("regular-file rules_folder warns and falls back to upstream cache", async () => {
+	test("regular-file rulesFolder warns and falls back to upstream cache", async () => {
 		const temporaryRoot = await fsPromises.mkdtemp(
 			path.join(os.tmpdir(), "cwtools-file-rules-"),
 		);
-		const cacheDir = path.join(temporaryRoot, "cache");
 		const invalidRules = path.join(temporaryRoot, "rules.txt");
+		const bundledRules = path.join(temporaryRoot, "bundled-rules");
+		await fsPromises.mkdir(bundledRules);
 		await fsPromises.writeFile(invalidRules, "not a directory");
 		vi.stubEnv("CWTOOLS_TEST_RULES_FOLDER", invalidRules);
 		try {
-			const setup = await resolveRulesCache("hoi4", cacheDir, temporaryRoot);
-			assert.strictEqual(setup.rulesCache, path.join(cacheDir, "hoi4"));
-			assert.strictEqual(setup.fetchUpstream, true);
+			const setup = resolveRulesCache("vic3", temporaryRoot, bundledRules);
+			assert.strictEqual(setup.rulesCache, bundledRules);
+			assert.strictEqual(setup.fetchUpstream, false);
 			assert.deepStrictEqual(warnings(), [
-				`CWTools: the rules_folder "${invalidRules}" could not be found (tried "${invalidRules}"). Falling back to the bundled/upstream rules.`,
+				`CWT Victoria 3: the rulesFolder "${invalidRules}" could not be found (tried "${invalidRules}"). Falling back to the bundled rules.`,
 			]);
 		} finally {
 			vi.unstubAllEnvs();
@@ -330,16 +331,17 @@ suite("rulesSetup", () => {
 		}
 	});
 
-	test("an existing directory rules_folder is selected without upstream fetching", async () => {
+	test("an existing directory rulesFolder is selected without upstream fetching", async () => {
 		const temporaryRoot = await fsPromises.mkdtemp(
 			path.join(os.tmpdir(), "cwtools-directory-rules-"),
 		);
-		const cacheDir = path.join(temporaryRoot, "cache");
 		const rulesDirectory = path.join(temporaryRoot, "rules");
+		const bundledRules = path.join(temporaryRoot, "bundled-rules");
+		await fsPromises.mkdir(bundledRules);
 		await fsPromises.mkdir(rulesDirectory);
 		vi.stubEnv("CWTOOLS_TEST_RULES_FOLDER", rulesDirectory);
 		try {
-			const setup = await resolveRulesCache("hoi4", cacheDir, temporaryRoot);
+			const setup = resolveRulesCache("vic3", temporaryRoot, bundledRules);
 			assert.strictEqual(setup.rulesCache, rulesDirectory);
 			assert.strictEqual(setup.fetchUpstream, false);
 			assert.deepStrictEqual(warnings(), []);
